@@ -27,6 +27,8 @@ jobs:
           persist-credentials: false
       - name: Build, test and verify unsigned Windows packages
         run: .\scripts\Verify.ps1
+      - name: Verify test-only MSIX and offline previews without installing
+        run: .\scripts\Build-Store.ps1 -TestIdentity
       - name: Prepare preview notes without publishing
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         shell: pwsh

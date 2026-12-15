@@ -16,7 +16,9 @@ partial class Duplex {
     static readonly string[] palette={"2454B9","6144CF","00786B","B74415","AD3067","394966"};
     static string[] ColorNames(){return new[]{T("blue"),T("purple"),T("green"),T("orange"),T("pink"),T("graphite")};}
     readonly int[] colors={0,1,2};
+#if !STORE_PACKAGE
     static readonly string Profiles=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"VeeDuplex - Perfis");
+#endif
     static string Arg(int i){return "--profile "+(i+1);}
     static string SignalName(int n){return Instance+".Show"+n;}
     static void SafeDir(string path){
@@ -60,6 +62,7 @@ partial class Duplex {
         }
         return bmp;
     }
+#if !STORE_PACKAGE
     string IconFile(int i){
         string path=Path.Combine(Settings,"profile-"+(i+1)+"-"+colors[i]+".ico");
         if(File.Exists(path)){
@@ -96,6 +99,7 @@ partial class Duplex {
         link.TargetPath=target;link.WorkingDirectory=Root;link.Arguments=Arg(i);
         link.IconLocation=IconFile(i)+",0";link.Description="VeeDuplex • "+names[i];link.Save();
     }
+#endif
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
     [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd,int how);
@@ -140,10 +144,13 @@ partial class Duplex {
             b.Margin=new Thickness(0,0,10,0);swatches.Children.Add(b);
         }
         page.Children.Add(swatches);
+        // MSIX install paths are versioned. Never create or rewrite legacy shortcuts here.
+#if !STORE_PACKAGE
         bool exists=!example&&File.Exists(LinkPath(i,names[i]));
         var shortcut=new CheckBox{Content=T("shortcut"),IsChecked=false,FontSize=14,Foreground=Ink("233052")};
         if(!exists)page.Children.Add(shortcut);
         else page.Children.Add(Text(T("updateShortcut"),13,"465271"));
+#endif
         var actions=new DockPanel{Margin=new Thickness(0,22,0,0)};
         cancelEdit=()=>{editing=false;language.IsEnabled=true;cancelEdit=null;refresh.IsEnabled=true;Render();Note(T("discarded"));};
         var save=Btn(T("save"),true,()=>{
@@ -151,12 +158,17 @@ partial class Duplex {
             if(!Valid(name)){Note(T("invalid"),true);return;}
             for(int n=0;n<3;n++)if(n!=i&&String.Equals(name,names[n],StringComparison.OrdinalIgnoreCase)){Note(T("duplicate"),true);return;}
             try{SaveLabels(i,name,picked);}catch(Exception){Note(T("saveError"),true);return;}
-            bool link=exists||shortcut.IsChecked==true;
+
             editing=false;language.IsEnabled=true;cancelEdit=null;refresh.IsEnabled=true;Render();
+#if STORE_PACKAGE
+            Note(T("customized"));
+#else
+            bool link=exists||shortcut.IsChecked==true;
             try{
                 if(link)Shortcut(i,previous);
                 Note(link?T("search")+(i+1)+" - "+name+T("searchEnd"):T("customized"));
             }catch(Exception){Note(T("shortcutError"),true);}
+#endif
         });
         save.IsDefault=true;Right(actions,save);
         var cancel=Btn(T("cancel"),false,()=>cancelEdit());cancel.HorizontalAlignment=HorizontalAlignment.Left;actions.Children.Add(cancel);
