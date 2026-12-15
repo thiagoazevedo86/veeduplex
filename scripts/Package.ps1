@@ -7,7 +7,7 @@ try {
     if((Get-FileHash $exe).Hash -ne (Get-FileHash VeeDuplex.build.exe).Hash){throw 'Run Build-Installer first'}
     if((Get-Item $setup).LastWriteTimeUtc -lt (Get-Item $exe).LastWriteTimeUtc){throw 'Stale installer'}
     $items=[ordered]@{'VeeDuplex.exe'=$exe;'LICENSE'='LICENSE'}
-    foreach($name in 'SECURITY.md','PRIVACY.md','README.md','README.en.md','README.es.md','docs/distribution.md','docs/painel.png','docs/painel-en.png','docs/painel-es.png','docs/personalizar.png','docs/personalizar-en.png','docs/personalizar-es.png'){
+    foreach($name in 'SECURITY.md','PRIVACY.md','README.md','README.pt-BR.md','README.es.md','docs/distribution.md','docs/painel.png','docs/painel-en.png','docs/painel-es.png','docs/personalizar.png','docs/personalizar-en.png','docs/personalizar-es.png'){
         $items[$name]=$name
     }
     $tmp=Join-Path $PWD ("build\portable-"+[guid]::NewGuid().ToString('N')+".zip")

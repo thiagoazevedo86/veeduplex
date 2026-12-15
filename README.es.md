@@ -1,8 +1,8 @@
-[Português](README.md) · [English](README.en.md) · [Español](README.es.md)
+[English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
 # VeeDuplex
 
-[Sitio y demo](https://veeduplex.veelix.com.br/) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md) · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
+[Sitio y demo](https://veeduplex.veelix.com.br/?lang=es) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md) · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
 
 **Licencia MIT** · Versión preliminar sin firma digital. Consulta SECURITY.md y CONTRIBUTING.md en el repositorio antes de informar de fallos o contribuir. [MIT](LICENSE)
 

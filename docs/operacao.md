@@ -2,7 +2,7 @@
 
 # Diagnóstico e operação manual
 
-Para o uso diário, siga o [guia rápido](../README.md). Os comandos abaixo são para diagnóstico ou testes de desenvolvimento.
+Para o uso diário, siga o [guia rápido](../README.pt-BR.md). Os comandos abaixo são para diagnóstico ou testes de desenvolvimento.
 
 ## Verificar sem abrir o aplicativo
 

@@ -14,7 +14,7 @@ The manager has no telemetry or credential upload feature. The official app has 
 
 Author, reviewer of external contributions and release approver: [@thiagoazevedo86](https://github.com/thiagoazevedo86). Signing requires separate manual approval for every release. See [Privacy](PRIVACY.md).
 
-Current builds are **unsigned**. No signing provider has approved the project. A checksum alone cannot authenticate its publisher. Never disable Windows protections or install a private root certificate to run this project.
+Current builds are **unsigned**. We applied to the SignPath Foundation for free code signing on December 15, 2026. The application is pending. No signing provider has approved the project. A checksum alone cannot authenticate its publisher. Never disable Windows protections or install a private root certificate to run this project.
 
 Before signing, require multifactor authentication for maintainers, review changes to source, dependencies and build definitions, and limit signing approval to the maintainer. Only artifacts traceable to reviewed source from this repository may be submitted. Never sign the official app, arbitrary binaries or pull request artifacts. Verify the expected Authenticode identity, timestamp and final hashes after signing. Publish the provider and signer details here only after acceptance.
 

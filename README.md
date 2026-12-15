@@ -1,70 +1,75 @@
-[Português](README.md) · [English](README.en.md) · [Español](README.es.md)
+[English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
 # VeeDuplex
 
-[Site e demonstração](https://veeduplex.veelix.com.br/) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md) · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
+Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to two more profiles from the system tray or Start menu.
 
-**Licença MIT** · Prévia sem assinatura digital. Veja SECURITY.md e CONTRIBUTING.md no repositório antes de relatar falhas ou contribuir. [MIT](LICENSE)
+**[Download the Windows preview](https://github.com/thiagoazevedo86/veeduplex/releases/tag/v0.2.1-preview)** · [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
 
+![VeeDuplex showing three profiles with Show, Restore and Open controls](docs/painel-en.png)
 
-Abra até três janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras duas têm perfis locais próprios.
+## Choose a download
 
-**Prévia experimental** · Windows 11 x64 · ChatGPT da Microsoft Store · Projeto independente, sem afiliação ou endosso da OpenAI.
+Requires Windows 11 x64 and the official ChatGPT app from the Microsoft Store. Neither option requires administrator rights.
 
-![Exemplo com três perfis e as ações Mostrar, Restaurar e Abrir](docs/painel.png)
+| File | How to use it |
+| --- | --- |
+| **VeeDuplex-Setup.exe** | Install for your Windows user and launch from Start. |
+| **VeeDuplex-Portable.zip** | Extract the folder and run VeeDuplex.exe. |
+| **SHA256SUMS.txt** | Compare the file hashes with the output of Get-FileHash in PowerShell. |
 
-## Idioma
+**This preview is unsigned.** If Windows displays a security warning, stop and keep your protections enabled. Extra profiles can store credentials in local files accessible to other programs running as your Windows user. Read the [privacy policy](PRIVACY.md) and [Code signing policy](SECURITY.md).
 
-Escolha **Português**, **English** ou **Español** no topo do painel. A primeira abertura usa o idioma de exibição do Windows, com inglês como padrão para outros idiomas. A escolha fica salva neste computador. Os nomes dos perfis existentes e o idioma do ChatGPT permanecem iguais.
+VeeDuplex is an independent project, unaffiliated with OpenAI. The official app handles sign-in.
 
-## Como começar
+## Get started
 
-1. Abra o ChatGPT pelo menu Iniciar e deixe a primeira janela aberta.
-2. Escolha uma opção. Execute **VeeDuplex-Setup.exe** e abra **VeeDuplex Desktop** no menu Iniciar. Ou extraia **VeeDuplex-Portable.zip** e abra **VeeDuplex.exe**. Ambas funcionam sem administrador.
-3. Clique em **+ Adicionar perfil**. Leia o aviso de armazenamento local. Se concordar e tiver permissão, confirme.
-4. Entre na outra conta **somente na nova janela do ChatGPT**. Confira o plano em Configurações → Conta.
-5. Quer uma terceira janela? Clique novamente em **+ Adicionar perfil**. Quando os três espaços estão ocupados, esse botão deixa de aparecer.
+1. Open ChatGPT from the Start menu and keep the original window open.
+2. Run **VeeDuplex-Setup.exe** and open **VeeDuplex Desktop** from Start, or extract **VeeDuplex-Portable.zip** and open **VeeDuplex.exe**. Both run without administrator rights.
+3. Select **+ Add profile**. Read the local storage notice. Confirm only if you agree and your organization allows it.
+4. Sign in with another account **only in the new official ChatGPT window**. Check the account and plan in both windows.
+5. Select **+ Add profile** again for a third window. The button disappears when all three slots are in use.
 
-## Personalizar e criar um atalho
+## Choose a language
 
-1. Clique no **lápis** ao lado do nome e escolha um nome curto e uma das seis cores.
-2. Marque **Criar atalho no menu Iniciar** e clique em **Salvar**.
-3. No menu Iniciar, pesquise por VeeDuplex e escolha o perfil pela cor, número e nome. Mantenha a janela original aberta. Nos perfis adicionais, o mesmo atalho seleciona, restaura ou reabre a janela conforme necessário.
+Select **Português**, **English** or **Español** at the top of the panel. The first launch uses the Windows display language and falls back to English. Your choice is saved locally. Profile names and the language of ChatGPT stay unchanged.
 
-![Exemplo do editor de perfil e opção de atalho](docs/personalizar.png)
+## Personalize your profiles
 
-Os números permanecem fixos quando você muda um nome. O nome e a cor aparecem no gerenciador e nos atalhos. A janela oficial do ChatGPT mantém sua aparência original. O VeeDuplex não lê sua identidade. Uma janela marcada como aberta pode estar na tela de login.
+Click the pencil beside a profile, enter a short name and choose a color. Check **Create a Start menu shortcut** and select **Save**. Search for VeeDuplex in Start and choose the numbered shortcut. Keep the original ChatGPT window open.
 
-## Como voltar a uma janela
+![Example profile editor](docs/personalizar-en.png)
 
-Clique no ícone roxo com o V branco e turquesa perto do relógio para abrir o painel. Clique com o botão direito para escolher um perfil diretamente. Se o Windows ocultou o ícone, abra a seta da bandeja. Você também pode abrir VeeDuplex.exe novamente.
+Names and colors appear in the manager and shortcuts. The ChatGPT window keeps its own appearance. VeeDuplex cannot verify your account. An open window may still be waiting for you to sign in.
 
-| No painel | O que fazer |
+## Return to a window
+
+Click the purple V icon near the clock to open the panel, or right-click it to choose a profile. Check the hidden icons arrow if necessary. You can also launch VeeDuplex.exe again.
+
+| Status | Action |
 |---|---|
-| Em segundo plano | Clique em **Restaurar** para recuperar a janela do mesmo processo. |
-| Perfil salvo | Clique em **Abrir**. Se a sessão expirou, o ChatGPT pode solicitar login. |
-| Aberta | Clique em **Mostrar**. Se o Windows conservar o foco na janela anterior, use **Alt + Tab**. |
-| Estado desatualizado | Clique em **Atualizar** e aguarde a verificação. |
+| In the background | **Restore** brings back the existing window. |
+| Saved profile | **Open** starts the profile again. You may need to sign in if your session expired. |
+| Open | **Show** switches to the window. If Windows keeps the current window in front, use Alt + Tab. |
+| Out of date | Select **Refresh** and wait for verification. |
 
-Fechar o painel pelo X apenas o oculta. Para sair do gerenciador, clique com o botão direito no ícone e escolha **Sair do VeeDuplex**. As janelas do ChatGPT continuam abertas.
+The X hides the panel. To exit the manager, right-click the tray icon and choose **Quit VeeDuplex**. ChatGPT windows stay open. To remove a shortcut, remove only the shortcut from the Start menu. Removing the manager does not delete profile data.
 
-- O aplicativo em C# usa bibliotecas Appx e Windows PowerShell do sistema, sem executar scripts. Para desinstalar, saia pela bandeja e use Configurações → Aplicativos instalados. Na portátil, remova a pasta extraída. Os perfis locais permanecem no computador.
+## Before you use it
 
-## Antes de usar
+- Tested with OpenAI.Codex **26.1209.5187.0**. Older builds are blocked. Newer Store builds must pass compatibility checks and require confirmation before launching extra profiles until you quit VeeDuplex. If unsure, select No. Verify your account before working. This preview is unsigned. Keep Windows protections enabled and run as a standard user.
+- The C# app uses built-in Appx and Windows PowerShell libraries without running scripts. Quit from the tray before switching copies. Use Settings → Installed apps to uninstall or remove the extracted folder for portable use. Profiles stay on this PC.
+- Credentials may be stored in files under %LOCALAPPDATA%\VeeDuplex\profiles. Keep this folder private. Profiles share a Windows user. Use separate project directories for concurrent tasks.
+- Stop if an unexpected account appears or the browser cannot identify the destination window. Do not sign out of the original or delete lock files.
+- Two accounts ran tasks concurrently. A third window reached sign-in. Three authenticated accounts, three simultaneous tasks, complete write isolation, Windows restart and two workspaces on one account still need testing.
 
-- Versão testada do pacote OpenAI.Codex **26.1209.5187.0**. Versões anteriores são bloqueadas. Uma versão mais recente da Store precisa passar pelas verificações e pede confirmação antes de iniciar perfis extras. A escolha vale até sair do VeeDuplex. Se tiver dúvidas, escolha Não. Confira a conta antes de trabalhar. Este protótipo não é assinado. Não desative proteções nem execute como administrador.
-- Ao mudar de versão, saia do VeeDuplex pela bandeja e recrie os atalhos personalizados. Para colocar o painel na área de trabalho, clique com o botão direito no executável → Mostrar mais opções → Enviar para → Área de trabalho (criar atalho).
-- Perfis adicionais podem armazenar credenciais em arquivo dentro de %LOCALAPPDATA%\VeeDuplex\profiles. Não compartilhe a pasta. Os perfis compartilham o usuário do Windows. Respeite as políticas da organização e use projetos diferentes para tarefas simultâneas.
-- Se a janela nova apresentar uma conta inesperada ou o navegador não identificar a janela de destino, pare. Não faça logout na original. Não apague marcadores para resolver falhas.
-- Confirmamos duas contas distintas com tarefas simultâneas e uma terceira janela na tela de login. Três contas autenticadas, três tarefas simultâneas, isolamento integral de gravações, reinício do Windows e dois workspaces da mesma conta ainda estão pendentes.
+## Building from source
 
-## Para quem baixou o código-fonte
-
-A partir da pasta raiz no PowerShell comum, execute os comandos abaixo. O build usa o compilador do .NET Framework 4 do Windows e WPF. Feche somente o VeeDuplex antes de recompilar.
+Close only VeeDuplex, open PowerShell in the project root and run the following commands. Building uses the Windows .NET Framework compiler and WPF.
 
 ~~~powershell
 powershell.exe -NoProfile -File .\scripts\Build.ps1
 powershell.exe -NoProfile -File .\scripts\Test-Native.ps1
 ~~~
 
-[Instalação, remoção e compilação](docs/distribution.md)
+[Packaging and troubleshooting in Portuguese](docs/distribution.md)
