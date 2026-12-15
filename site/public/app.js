@@ -125,7 +125,7 @@ const text = [
   ],
   [
    "Já posso baixar o VeeDuplex?",
-   "A prévia 0.2.1 está em testes privados. O download público ainda não foi liberado. A demonstração acima simula o painel no navegador e não pede login."
+   "Os downloads estão temporariamente indisponíveis. A demonstração acima simula o painel no navegador e não pede login."
   ],
   [
    "O que preciso para usar o aplicativo?",
@@ -171,7 +171,7 @@ const text = [
   ],
   [
    "Can I download VeeDuplex yet?",
-   "Preview 0.2.1 is in private testing. A public download is not available yet. The browser demo simulates the panel and requires no login."
+   "Downloads are temporarily unavailable. The browser demo simulates the panel and requires no login."
   ],
   [
    "What do I need?",
@@ -217,7 +217,7 @@ const text = [
   ],
   [
    "¿Ya puedo descargar VeeDuplex?",
-   "La versión preliminar 0.2.1 está en pruebas privadas. La descarga pública aún no está disponible. La demo simula el panel en el navegador sin iniciar sesión."
+   "Las descargas están temporalmente suspendidas. La demo simula el panel en el navegador sin iniciar sesión."
   ],
   [
    "¿Qué necesito para usar la aplicación?",

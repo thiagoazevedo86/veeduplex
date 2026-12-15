@@ -8,6 +8,10 @@ Sirva somente a pasta `site/public` em um servidor HTTP local. Por exemplo, na r
 
 As traduções ficam em `app.js`. Teste também `?lang=en` e `?lang=es`. A demonstração usa dados fictícios e mantém os nomes apenas na memória da página. Ela não abre o aplicativo nem acessa contas. Mantenha capturas livres de dados pessoais e confira os arquivos antes de liberar downloads.
 
+## Downloads
+
+A prévia v0.2.1-preview foi publicada sem assinatura. Para suspender os links, altere publicPreview em release.js para false, revise os textos da seção de perguntas e publique a pasta pública novamente.
+
 ## Publicação manual
 
 A Vercel recebe apenas o diretório público. O repositório permanece privado. Uma alteração no GitHub não atualiza automaticamente o site.

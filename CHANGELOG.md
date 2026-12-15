@@ -1,4 +1,4 @@
-# 0.2.1-preview · Unreleased
+# 0.2.1-preview · 2026-12-15
 
 - Generate the per-user MSI with Windows Installer and MakeCab. No WiX download is required.
 - Keep the existing upgrade family, component identities, paths and Start shortcut. Assign a new product code.
