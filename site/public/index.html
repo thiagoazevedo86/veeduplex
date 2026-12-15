@@ -32,6 +32,7 @@
 <h1><span data-t="title">Um ChatGPT.</span><br><em data-t="accent">Vários perfis.</em></h1>
 <p data-t="lead">Abra até três janelas do ChatGPT no Windows com uma única instalação. Alterne entre suas contas sem precisar sair de nenhuma delas.</p>
 <div class="actions"><button class="primary" id="start"><i data-i="play"></i><span data-t="demo">Experimentar demo</span></button><a class="more" href="#como"><span data-t="how">Como funciona</span><i data-i="down"></i></a></div>
+<div id="preview-status" hidden></div>
 <div class="meta"><i data-i="windows"></i>Windows 11 x64 <span>·</span> <span data-t="mit">Licença MIT</span> <span>·</span> <span data-t="free">Gratuito</span></div>
 </div>
 <div class="stage" id="demo">
@@ -48,8 +49,8 @@
 <section id="recursos"><div class="wrap section feature"><div><small data-t="features">Recursos</small><h2 data-t="featureTitle">Cada perfil do seu jeito</h2><div id="tools"></div></div>
 <div class="shot"><img id="shot" loading="lazy" src="personalizar.png" alt="Editor de perfil do VeeDuplex" width="484" height="518"><button id="alternate"></button></div>
 </div></section>
-<section class="wrap section" id="faq"><small>FAQ</small><h2 data-t="faq">Perguntas frequentes</h2><div id="questions"></div></section>
 <section class="wrap" id="download" hidden></section>
+<section class="wrap section" id="faq"><small>FAQ</small><h2 data-t="faq">Perguntas frequentes</h2><div id="questions"></div></section>
 </main>
 <footer><div class="wrap"><a class="brand" href="#home"><img loading="lazy" src="icon.png" alt="" width="30" height="30">VeeDuplex</a><p data-t="legal">Projeto independente, sem afiliação ou endosso da OpenAI.</p><a class="made" href="https://veelix.com.br/" target="_blank" rel="noopener"><span data-t="made">Criado pela</span> <strong>Veelix</strong> ↗</a></div></footer>
 <dialog id="editor"><form id="edit"><div class="panelHead"><strong data-t="edit">Editar perfil</strong><button type="button" id="close" aria-label="Fechar"><i data-i="close"></i></button></div><label for="name" data-t="name">Nome do perfil</label><input id="name" maxlength="24" required pattern=".*\S.*" autocomplete="off"><button class="primary" data-t="save">Salvar na demo</button></form></dialog>

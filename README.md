@@ -4,7 +4,23 @@
 
 Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to two more profiles from the system tray or Start menu.
 
-**[Download the Windows preview](https://github.com/thiagoazevedo86/veeduplex/releases/tag/v0.2.1-preview)** · [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
+[Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
+
+> [!IMPORTANT]
+> **Unsigned preview 0.2.1**
+>
+> Microsoft is reviewing the Veelix developer account. VeeDuplex is not yet on the Microsoft Store. Our SignPath Foundation application is under review. If Windows warns you, stop and leave security protections on.
+
+**[Download and verify](https://veeduplex.veelix.com.br/?lang=en#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases/tag/v0.2.1-preview)
+
+<details>
+<summary>How to check the installer</summary>
+
+Select the downloaded EXE or ZIP in the verifier. The file stays on your device. A matching SHA-256 confirms the release contents, not the publisher or the absence of malware.
+
+![Example of a matching installer checksum](https://raw.githubusercontent.com/thiagoazevedo86/veeduplex/main/docs/checksum-en.png)
+
+</details>
 
 ![VeeDuplex showing three profiles with Show, Restore and Open controls](docs/painel-en.png)
 
@@ -18,7 +34,7 @@ Requires Windows 11 x64 and the official ChatGPT app from the Microsoft Store. N
 | **VeeDuplex-Portable.zip** | Extract the folder and run VeeDuplex.exe. |
 | **SHA256SUMS.txt** | Compare the file hashes with the output of Get-FileHash in PowerShell. |
 
-**This preview is unsigned.** If Windows displays a security warning, stop and keep your protections enabled. Extra profiles can store credentials in local files accessible to other programs running as your Windows user. Read the [privacy policy](PRIVACY.md) and [Code signing policy](SECURITY.md).
+Extra profiles can store credentials in local files accessible to other programs running as your Windows user. Read the [privacy policy](PRIVACY.md) and [Code signing policy](SECURITY.md).
 
 VeeDuplex is an independent project, unaffiliated with OpenAI. The official app handles sign-in.
 

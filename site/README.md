@@ -12,6 +12,8 @@ As traduções ficam em `app.js`. Teste também `?lang=en` e `?lang=es`. A demon
 
 A prévia v0.2.1-preview foi publicada sem assinatura. Para suspender os links, altere publicPreview em release.js para false, revise os textos da seção de perguntas e publique a pasta pública novamente.
 
+Para uma nova versão, atualizar juntos o destino, o tamanho e o SHA-256 de cada binário em release.js com os valores conferidos no artefato do Actions. Repetir os testes com os arquivos originais e cópias de mesmo tamanho com um byte alterado. Atualizar os avisos nos três idiomas, na release e nos READMEs quando o estado do cadastro ou da assinatura mudar.
+
 ## Publicação manual
 
 A Vercel recebe apenas o diretório público. O repositório permanece privado. Uma alteração no GitHub não atualiza automaticamente o site.

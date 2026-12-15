@@ -2,14 +2,30 @@
 
 # VeeDuplex
 
-[Site e demonstração](https://veeduplex.veelix.com.br/?lang=pt) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md) · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
+[Site e demonstração](https://veeduplex.veelix.com.br/?lang=pt) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md)
 
-**Licença MIT** · Prévia sem assinatura digital. Veja SECURITY.md e CONTRIBUTING.md no repositório antes de relatar falhas ou contribuir. [MIT](LICENSE)
+[MIT](LICENSE)
 
 
 Abra até três janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras duas têm perfis locais próprios.
 
 **Prévia experimental** · Windows 11 x64 · ChatGPT da Microsoft Store · Projeto independente, sem afiliação ou endosso da OpenAI.
+
+> [!IMPORTANT]
+> **Prévia 0.2.1 sem assinatura digital**
+>
+> A Microsoft está verificando o cadastro da Veelix como desenvolvedora. O VeeDuplex ainda não está na Microsoft Store. A solicitação de assinatura à SignPath Foundation está em análise. Se o Windows exibir um alerta, pare e mantenha as proteções ativas.
+
+**[Baixar e verificar](https://veeduplex.veelix.com.br/?lang=pt#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases/tag/v0.2.1-preview)
+
+<details>
+<summary>Como conferir o instalador</summary>
+
+Selecione o EXE ou ZIP baixado no verificador. O arquivo permanece no seu dispositivo. Um SHA-256 igual confirma que o conteúdo corresponde à versão publicada. A comparação não identifica o editor nem garante a ausência de malware.
+
+![Exemplo de verificação do instalador original](https://raw.githubusercontent.com/thiagoazevedo86/veeduplex/main/docs/checksum-pt.png)
+
+</details>
 
 ![Exemplo com três perfis e as ações Mostrar, Restaurar e Abrir](docs/painel.png)
 
