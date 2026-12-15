@@ -1,0 +1,83 @@
+name: Private installation test
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful manual Windows verification run ID from main
+        required: true
+        type: string
+      test_upgrade:
+        description: Test 0.2.1 to disposable 0.2.2 with synthetic profiles and shortcuts
+        type: boolean
+        default: false
+      previous:
+        description: Test migration from the pinned private 0.2.0 artifact instead (requires test_upgrade)
+        type: boolean
+        default: false
+      allow_user_msi:
+        description: Temporarily allow per-user MSI on this disposable server if no explicit policy exists
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  install:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify source run and download private QA artifact
+        shell: pwsh
+        env:
+          PREVIOUS: ${{ inputs.previous }}
+          UPGRADE: ${{ inputs.test_upgrade }}
+          SOURCE_RUN: ${{ inputs.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:SOURCE_RUN -notmatch '^[1-9][0-9]{0,18}\z') { throw 'Invalid run ID' }
+          $api="$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions"
+          $headers=@{ Authorization="Bearer $env:GH_TOKEN" }
+          $url="$api/runs/$env:SOURCE_RUN"
+          $run=Invoke-RestMethod $url -Headers $headers
+          if ($run.head_sha -ne $env:GITHUB_SHA -or $run.path -ne '.github/workflows/windows.yml' -or $run.head_branch -ne 'main' -or
+              $run.event -ne 'workflow_dispatch' -or $run.conclusion -ne 'success' -or
+              $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY -or !$run.repository.private) {
+            throw 'Expected a successful manual main build in this private repository'
+          }
+          $items=@((Invoke-RestMethod "$url/artifacts" -Headers $headers).artifacts |
+            Where-Object { $_.name -eq 'VeeDuplex-unsigned-QA' -and !$_.expired })
+          if ($items.Count -ne 1 -or $items[0].workflow_run.head_sha -ne $run.head_sha) { throw 'Missing or ambiguous artifact' }
+          $a=$items[0]
+          $zip="$env:RUNNER_TEMP\qa.zip"
+          Invoke-WebRequest "$api/artifacts/$($a.id)/zip" -Headers $headers -OutFile $zip
+          if ("sha256:$((Get-FileHash $zip).Hash)" -ne $a.digest) { throw 'Artifact digest mismatch' }
+          Write-Host "Verified run $env:SOURCE_RUN commit $($run.head_sha) artifact $($a.id) $($a.digest)"
+          if ($env:PREVIOUS -eq 'true') {
+            if ($env:UPGRADE -ne 'true') {throw 'Enable test_upgrade for migration'}
+            $old="$env:RUNNER_TEMP\previous.zip"
+            Invoke-WebRequest "$api/artifacts/16804178525/zip" -Headers $headers -OutFile $old
+            if ((Get-FileHash $old).Hash -ne '7488fb80f5a637ac00e22fb261082b7a9a958d83ffbaeb003dfff755f09cea3f') {throw 'Untrusted baseline'}
+            Write-Host 'Verified pinned WiX 0.2.0 baseline from run 49384234637'
+          }
+      - name: Build temporary upgrade candidate
+        if: inputs.test_upgrade
+        shell: powershell
+        env:
+          QA_PREVIOUS: ${{ inputs.previous }}
+          QA_RUNNER: ${{ runner.environment }}
+        run: .\tests\Build-Upgrade.ps1
+      - name: Install, reinstall, render previews and uninstall as a standard user
+        shell: powershell
+        env:
+          QA_UPGRADE: ${{ inputs.test_upgrade }}
+          QA_ALLOW_USER_MSI: ${{ inputs.allow_user_msi }}
+          QA_PREVIOUS: ${{ inputs.previous }}
+          QA_RUNNER: ${{ runner.environment }}
+        run: .\tests\Hosted-Install.ps1

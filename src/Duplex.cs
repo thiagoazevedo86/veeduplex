@@ -1,0 +1,248 @@
+﻿using System;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Forms=System.Windows.Forms;
+using System.Windows.Automation;
+using System.Windows.Input;
+using System.Security.Principal;
+
+partial class Duplex : Window {
+    static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
+    static readonly string Settings=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VeeDuplex.UI");
+    static readonly string Labels=Path.Combine(Settings,"names.txt");
+    static readonly string Instance=@"Local\VeeDuplex."+WindowsIdentity.GetCurrent().User.Value;
+    static Brush Ink(string c){return (Brush)new BrushConverter().ConvertFromString("#"+c);}
+    static TextBlock Text(string s,double size,string color,bool strong=false){
+        return new TextBlock{Text=s,FontSize=size,Foreground=Ink(color),FontWeight=strong?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis};
+    }
+    static Button Btn(string s,bool primary,Action click) {
+        var b=new Button{Content=s,FontSize=13,FontWeight=FontWeights.SemiBold,Height=34,Padding=new Thickness(14,0,14,0),
+            Cursor=Cursors.Hand,Background=Ink(primary?"5146D8":"EFEEFF"),Foreground=Ink(primary?"FFFFFF":"493FC0")};
+        var frame=new FrameworkElementFactory(typeof(Border));
+        frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));
+        frame.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
+        frame.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Control.PaddingProperty));
+        var label=new FrameworkElementFactory(typeof(ContentPresenter));
+        label.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
+        label.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+        frame.AppendChild(label);
+        b.Template=new ControlTemplate(typeof(Button)){VisualTree=frame};
+        b.MouseEnter+=(o,e)=>b.Opacity=.78; b.MouseLeave+=(o,e)=>b.Opacity=1;
+        b.IsEnabledChanged+=(o,e)=>b.Opacity=b.IsEnabled?1:.5;
+        b.Click+=(o,e)=>click();
+        return b;
+    }
+    static void Right(DockPanel panel,FrameworkElement e){DockPanel.SetDock(e,Dock.Right);panel.Children.Add(e);}
+    static Border Card(UIElement child){
+        return new Border{Background=Brushes.White,BorderBrush=Ink("E3E5F0"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(15),Padding=new Thickness(16,14,16,14),Margin=new Thickness(0,0,0,9),Child=child};
+    }
+    readonly StackPanel rows=new StackPanel();
+    readonly TextBlock feedback=Text("",13,"465271");
+    readonly Button refresh;
+    readonly string[] names={T("main"),T("two"),T("three")};
+    readonly TextBlock heading=Text(T("profiles"),25,"151C36",true);
+    readonly TextBlock subtitle=Text("",14,"56617A");
+    int queued;
+    DateTime lastCheck=DateTime.MinValue;
+    string[] states={"Checking","Checking","Checking"};
+    bool working,quitting,editing;
+    Forms.NotifyIcon tray;
+    static bool SafeSettings(){
+        try{ProfileStore.DirectoryCheck(Path.GetDirectoryName(Settings));}catch(Exception){return false;}
+        foreach(var p in new[]{Settings,Labels,LanguagePath})
+            if ((File.Exists(p)||Directory.Exists(p)) && (File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0) return false;
+        return true;
+    }
+    static bool Valid(string s){
+        return System.Text.RegularExpressions.Regex.IsMatch(s,@"^[\p{L}\p{M}\p{Nd} ._()-]{1,24}\z") && s.Trim().Length>0;
+    }
+    readonly bool example;
+    public Duplex(bool demo=false){
+        example=demo;
+        Title="VeeDuplex"; Width=502;SizeToContent=SizeToContent.Height;ResizeMode=ResizeMode.CanMinimize;
+        WindowStartupLocation=WindowStartupLocation.CenterScreen;
+        FontFamily=new FontFamily("Segoe UI");Background=Ink("F6F7FB");
+        var icons=new IconBitmapDecoder(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad); Icon=icons.Frames[icons.Frames.Count-1];
+        try{if(!demo)LoadLabels();}catch(IOException){}catch(UnauthorizedAccessException){}
+        var body=new StackPanel{Margin=new Thickness(24,22,24,18)};
+        var head=new DockPanel{Margin=new Thickness(0,0,0,22)};
+        refresh=Btn(T("refresh"),false,()=>Run(0,"Status"));Right(head,refresh);
+        InstallLanguage(head);
+        head.Children.Add(new Image{Source=Icon,Width=38,Height=38,Margin=new Thickness(0,0,11,0)});
+        head.Children.Add(Text("VeeDuplex",21,"1A2140",true));body.Children.Add(head);
+        body.Children.Add(heading);
+        subtitle.Margin=new Thickness(0,4,0,18);body.Children.Add(subtitle);body.Children.Add(rows);
+        subtitle.TextWrapping=TextWrapping.Wrap;subtitle.TextTrimming=TextTrimming.None;
+        feedback.TextWrapping=TextWrapping.Wrap;feedback.TextTrimming=TextTrimming.None;
+        feedback.Margin=new Thickness(2,5,2,14);feedback.MinHeight=36;body.Children.Add(feedback);
+        var footer=new DockPanel{Margin=new Thickness(0,3,0,0)};
+        hide=Btn(T("hide"),false,Hide);Right(footer,hide);
+        tip=Text(T("trayHint"),12,"56617A");footer.Children.Add(tip);
+        body.Children.Add(footer);
+        Content=new ScrollViewer{Background=Background,Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(310,SystemParameters.WorkArea.Height-75)};
+        Closing+=(o,e)=>{if(!quitting){e.Cancel=true;Hide();}};
+        KeyDown+=(o,e)=>{if(e.Key==Key.Escape){if(editing)cancelEdit();else Hide();}};
+        Render();
+    }
+    void Note(string s,bool error=false){ feedback.Text=s;feedback.Foreground=Ink(error?"A83A26":"465271"); }
+    void Render(){
+        heading.Text=T("profiles");
+        subtitle.Text=T("editHint");
+        rows.Children.Clear();
+        for(int j=0;j<3;j++){
+            int i=j;string state=states[i];
+            if(state=="Create"){
+                var add=Btn(T("add"),true,()=>{
+                    if(ConfirmCreate(i+1)) Run(i+1,"Create");
+                });
+                add.Height=44;add.IsEnabled=!working;rows.Children.Add(add);break;
+            }
+            var row=new DockPanel();
+            var badge=Text((i+1).ToString("00"),16,"FFFFFF",true);badge.HorizontalAlignment=HorizontalAlignment.Center;
+            row.Children.Add(new Border{Width=44,Height=44,CornerRadius=new CornerRadius(22),Background=Ink(palette[colors[i]]),Child=badge,Margin=new Thickness(0,0,14,0)});
+            if(state=="Restore"||state=="Reopen"||state=="Visible"){
+                var open=Btn(state=="Restore"?T("restore"):state=="Visible"?T("show"):T("open"),state!="Visible",()=>Run(i+1,i==0?"Original":"Open"));
+                open.Width=96;open.IsEnabled=!working;
+                AutomationProperties.SetName(open,open.Content+" "+names[i]);Right(row,open);
+            }
+            var stack=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,6,0)};
+            var line=new DockPanel{LastChildFill=false};
+            var name=Text(names[i],16,"1A2140",true);name.MaxWidth=181;name.ToolTip=names[i];line.Children.Add(name);
+            var edit=Btn("\uE70F",false,()=>Edit(i));edit.FontFamily=new FontFamily("Segoe MDL2 Assets");edit.FontSize=13;edit.Height=28;edit.Width=30;
+            edit.Background=Brushes.Transparent;edit.Padding=new Thickness(0);edit.Margin=new Thickness(4,0,0,0);edit.ToolTip=T("editTip");edit.IsEnabled=!working;
+            AutomationProperties.SetName(edit,T("customize")+names[i]);line.Children.Add(edit);stack.Children.Add(line);
+            string desc=state=="Checking"?T("checking"):state=="Blocked"?T("unverified"):state=="Restore"?T("background"):state=="Reopen"?T("saved"):i==0?T("original"):T("visible");
+            stack.Children.Add(Text(desc,13,state=="Visible"?"08734F":"596781"));row.Children.Add(stack);rows.Children.Add(Card(row));
+        }
+    }
+    string consentedVersion;
+    bool ConfirmBuild(string version){
+        return (bool)Dispatcher.Invoke(new Func<bool>(()=>{
+            if(consentedVersion==version)return true;
+            Show();WindowState=WindowState.Normal;Activate();
+            if(MessageBox.Show(this,String.Format(T("newBuild"),version),"VeeDuplex",MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
+            consentedVersion=version;
+            return true;
+        }));
+    }
+    string Call(int slot,string action){return Engine.Call(slot,action,ConfirmBuild);}
+    void Run(int slot,string action){
+        if(working||editing)return;
+        working=true;lastCheck=DateTime.UtcNow;refresh.IsEnabled=false;Render();
+        Note(slot==0?T("checkingAll"):T("locating")+names[slot-1]+"…");
+        System.Threading.Tasks.Task.Run(()=>{
+            string result="Blocked", status="Blocked";
+            try{
+                if(slot!=0)result=Call(slot,action);
+                if(result.StartsWith("Window-")){
+                    bool focused=SwitchTo(result);
+                    Dispatcher.BeginInvoke(new Action(()=>{
+                        working=false;refresh.IsEnabled=true;states[slot-1]="Visible";Render();
+                        Note(focused?T("selected"):T("focus"));
+                        Next();
+                    }));
+                    return;
+                }
+                status=Call(0,"Status");
+            }catch(Exception){}
+            Dispatcher.BeginInvoke(new Action(()=>{
+                working=false;refresh.IsEnabled=true;
+                string[] values=status.Split(',');
+                if(values.Length==2){
+                    states=new[]{"Visible",values[0],values[1]};
+                    if(result=="Declined"){queued=0;Note(T("noLaunch"));}
+                    else if(slot!=0&&result!="Ready"&&result!="Visible") Note(T("unconfirmed"),true);
+                    else if(result=="Ready")Note(T("ready"));
+                    else if(values[0]=="Create")Note(T("first"));
+                    else if(values[1]=="Create")Note(T("third"));
+                    else Note(T("tip"));
+                }else{
+                    states=new[]{"Blocked","Blocked","Blocked"};
+                    Note(status=="OpenOriginal"?T("needOriginal"):status=="Unsupported"?T("unsupported"):status=="PendingLaunch"?T("pending"):T("blocked"),true);
+                }
+                Render();Next();
+            }));
+        });
+    }
+    void Next(){
+        int n=queued;queued=0;
+        if(n>0)Pick(n);
+    }
+    void Pick(int n){
+        if(editing){Show();Activate();Note(T("finishEdit"));return;}
+        if(working){queued=n;return;}
+        Show();WindowState=WindowState.Normal;
+        if(working){queued=n;return;}
+        Run(n,n==1?"Original":"Open");
+    }
+    void Reveal(){Show();WindowState=WindowState.Normal;Activate();Run(0,"Status");}
+    void InstallTray(){
+        tray=new Forms.NotifyIcon{Icon=new System.Drawing.Icon(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),Forms.SystemInformation.SmallIconSize),Text=T("trayTitle")};
+        var menu=new Forms.ContextMenuStrip();
+        menu.Opening+=(o,e)=>{
+            while(menu.Items.Count>0){var item=menu.Items[0];var img=item.Image;menu.Items.RemoveAt(0);item.Dispose();if(img!=null)img.Dispose();}
+            menu.Items.Add(T("manage"),null,(s,a)=>Reveal());
+            for(int i=0;i<3;i++){
+                int n=i+1;
+                if(states[i]=="Create")break;
+                if(states[i]=="Checking"||states[i]=="Blocked")continue;
+                menu.Items.Add(names[i],Badge(i,colors[i],32),(s,a)=>Pick(n));
+            }
+            menu.Items.Add(new Forms.ToolStripSeparator());
+            menu.Items.Add(T("exit"),null,(s,a)=>{
+                if(working||editing){Show();Activate();Note(T("finish"));return;}
+                quitting=true;tray.Visible=false;tray.Dispose();Close();
+            });
+            e.Cancel=false;
+        };
+        Activated+=(s,e)=>{
+            if(IsLoaded&&!editing&&!working&&(DateTime.UtcNow-lastCheck).TotalSeconds>12)
+                Dispatcher.BeginInvoke(new Action(()=>{if(IsActive&&!editing&&!working)Run(0,"Status");}),DispatcherPriority.Background);
+        };
+        tray.ContextMenuStrip=menu;tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)Reveal();};tray.Visible=true;
+    }
+    [STAThread] static void Main(string[] args){
+        if(args.Length>0&&args[0]=="--worker"){Environment.ExitCode=Engine.Worker(args);return;}
+        var app=new Application();
+        InitLanguage(args);
+        if((args.Length==2||args.Length==3)&&(args[0]=="--preview"||args[0]=="--preview-edit")){
+            var preview=new Duplex(true);preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen"};preview.Render();if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
+            var view=(FrameworkElement)preview.Content;view.Measure(new Size(484,700));view.Arrange(new Rect(new Size(484,view.DesiredSize.Height)));view.UpdateLayout();
+            var bitmap=new RenderTargetBitmap(484,(int)Math.Ceiling(view.ActualHeight),96,96,PixelFormats.Pbgra32);bitmap.Render(view);
+            var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bitmap));
+            using(var file=new FileStream(args[1],FileMode.CreateNew)) enc.Save(file);return;
+        }
+        try{Package.StandardUser();}catch(InvalidOperationException){
+            MessageBox.Show(T("standardUser"),"VeeDuplex");Environment.ExitCode=5;return;
+        }
+        int requested=0;
+        if(args.Length>0&&(args.Length!=2||args[0]!="--profile"||!int.TryParse(args[1],out requested)||requested<1||requested>3)) return;
+        bool first;
+        using(var singleton=new Mutex(true,Instance,out first)){
+            if(!first){
+                try{using(var signal=EventWaitHandle.OpenExisting(SignalName(requested))){signal.Set();}}catch(WaitHandleCannotBeOpenedException){}
+                return;
+            }
+            var panel=new Duplex();panel.InstallTray();
+            var signals=new EventWaitHandle[4];var waits=new RegisteredWaitHandle[4];
+            for(int i=0;i<4;i++){
+                int n=i;
+                signals[i]=new EventWaitHandle(false,EventResetMode.AutoReset,SignalName(i));
+                waits[i]=ThreadPool.RegisterWaitForSingleObject(signals[i],(o,b)=>panel.Dispatcher.BeginInvoke(new Action(()=>{
+                    if(n==0)panel.Reveal();else panel.Pick(n);
+                })),null,Timeout.Infinite,false);
+            }
+            panel.Loaded+=(s,e)=>{panel.queued=requested;panel.Run(0,"Status");};
+            app.Run(panel);
+            for(int i=0;i<4;i++){waits[i].Unregister(null);signals[i].Dispose();}
+        }
+    }
+}

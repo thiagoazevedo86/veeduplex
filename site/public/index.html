@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a19">
+<title>VeeDuplex — Perfis do ChatGPT para Windows</title>
+<meta name="description" content="Use até três perfis do ChatGPT no Windows 11 com uma instalação do aplicativo oficial. Experimente a demonstração do VeeDuplex, um projeto independente da Veelix.">
+<meta property="og:title" content="VeeDuplex — Um ChatGPT. Vários perfis.">
+<meta property="og:description" content="Organize suas contas em janelas separadas no Windows 11. Explore a demonstração interativa.">
+<meta property="og:image" content="https://veeduplex.veelix.com.br/vale.webp">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://veeduplex.veelix.com.br/">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="release.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src="icon.png" alt="" width="38" height="38">VeeDuplex</a>
+<nav id="nav"><a href="#como" data-t="how">Como funciona</a><a href="#recursos" data-t="features">Recursos</a><a href="#faq" data-t="faq">Perguntas frequentes</a></nav>
+<div class="right"><label class="lang"><i data-i="globe"></i><select id="lang" aria-label="Idioma / Language / Idioma"><option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option></select><i data-i="chevron"></i></label>
+<a class="external" href="https://veelix.com.br/" target="_blank" rel="noopener">Veelix <i data-i="external"></i></a>
+<button class="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i data-i="menu"></i></button></div>
+</div></header>
+<main id="home">
+<section class="hero"><div class="wrap split">
+<div class="intro">
+<div class="kicker"><span></span><b data-t="preview">Prévia para Windows 11</b></div>
+<h1><span data-t="title">Um ChatGPT.</span><br><em data-t="accent">Vários perfis.</em></h1>
+<p data-t="lead">Abra até três janelas do ChatGPT no Windows com uma única instalação. Alterne entre suas contas sem precisar sair de nenhuma delas.</p>
+<div class="actions"><button class="primary" id="start"><i data-i="play"></i><span data-t="demo">Experimentar demo</span></button><a class="more" href="#como"><span data-t="how">Como funciona</span><i data-i="down"></i></a></div>
+<div class="meta"><i data-i="windows"></i>Windows 11 x64 <span>·</span> <span data-t="mit">Licença MIT</span> <span>·</span> <span data-t="free">Gratuito</span></div>
+</div>
+<div class="stage" id="demo">
+<div class="window">
+<div class="titlebar"><img src="icon.png" width="22" height="22" alt="">VeeDuplex <span class="controls" aria-hidden="true"><i data-i="minus"></i><i data-i="square"></i><i data-i="close"></i></span></div>
+<div class="inside"><div class="panelHead"><strong data-t="profiles">Seus perfis</strong><button id="reset"><i data-i="refresh"></i><span data-t="reset">Reiniciar</span></button></div>
+<div id="rows"></div>
+<div class="notice" role="status"><i data-i="mouse"></i><span id="notice"></span></div></div>
+</div>
+</div>
+</div></section>
+<section class="wrap section" id="como"><small data-t="how">Como funciona</small>
+<h2 data-t="steps">Comece em três passos</h2><div class="grid" id="steps"></div></section>
+<section id="recursos"><div class="wrap section feature"><div><small data-t="features">Recursos</small><h2 data-t="featureTitle">Cada perfil do seu jeito</h2><div id="tools"></div></div>
+<div class="shot"><img id="shot" loading="lazy" src="personalizar.png" alt="Editor de perfil do VeeDuplex" width="484" height="518"><button id="alternate"></button></div>
+</div></section>
+<section class="wrap section" id="faq"><small>FAQ</small><h2 data-t="faq">Perguntas frequentes</h2><div id="questions"></div></section>
+<section class="wrap" id="download" hidden></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><img loading="lazy" src="icon.png" alt="" width="30" height="30">VeeDuplex</a><p data-t="legal">Projeto independente, sem afiliação ou endosso da OpenAI.</p><a class="made" href="https://veelix.com.br/" target="_blank" rel="noopener"><span data-t="made">Criado pela</span> <strong>Veelix</strong> ↗</a></div></footer>
+<dialog id="editor"><form id="edit"><div class="panelHead"><strong data-t="edit">Editar perfil</strong><button type="button" id="close" aria-label="Fechar"><i data-i="close"></i></button></div><label for="name" data-t="name">Nome do perfil</label><input id="name" maxlength="24" required pattern=".*\S.*" autocomplete="off"><button class="primary" data-t="save">Salvar na demo</button></form></dialog>
+</body></html>

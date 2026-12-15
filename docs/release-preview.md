@@ -1,0 +1,13 @@
+# VeeDuplex v0.2.1-preview · Windows 11 x64
+
+Uma instalação do ChatGPT da Microsoft Store, até três janelas com perfis locais. Projeto independente. Esta prévia usa o Windows Installer por usuário e dispensa administrador. Português, English, Español.
+
+**Sem assinatura digital / Unsigned / Sin firma digital.** O Windows pode exibir alertas. Mantenha as proteções ativas e interrompa se houver aviso. Confira os hashes com `Get-FileHash .\VeeDuplex-Setup.exe` ou `Get-FileHash .\VeeDuplex-Portable.zip`. O SHA-256 confere a integridade e não identifica o publicador.
+
+- **VeeDuplex-Setup.exe** · Instale no seu usuário. Para remover, use Aplicativos instalados.
+- **VeeDuplex-Portable.zip** · Extraia e abra VeeDuplex.exe. Para remover, encerre o gerenciador e remova a pasta extraída.
+- **SHA256SUMS.txt** · Manifesto dos dois arquivos acima. Os arquivos de código-fonte gerados pelo GitHub não contêm o programa compilado.
+
+Abra primeiro a janela original. Entre em outras contas apenas pelo aplicativo oficial. Os perfis adicionais podem guardar credenciais em arquivo e são preservados na remoção. Use pastas de trabalho separadas. Três logins simultâneos e o SmartScreen em uma instalação limpa não foram validados. Atualizações do aplicativo oficial podem interromper a compatibilidade.
+
+[Português](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/README.md) · [English](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/README.en.md) · [Español](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/README.es.md) · [Privacy](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/PRIVACY.md) · [Code signing policy](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/SECURITY.md)

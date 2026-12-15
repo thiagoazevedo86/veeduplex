@@ -1,0 +1,13 @@
+# 0.2.1-preview · Unreleased
+
+- Generate the per-user MSI with Windows Installer and MakeCab. No WiX download is required.
+- Keep the existing upgrade family, component identities, paths and Start shortcut. Assign a new product code.
+- Verify the compiled MSI and test upgrades across both packaging pipelines on disposable Windows runners.
+
+# 0.2.0-preview · Unreleased
+
+- Windows x64 profile manager with three slots, tray controls and per-profile shortcuts.
+- Portuguese, English and Spanish interface.
+- C# runtime, per-user setup and portable ZIP. Both packages include the MIT license.
+- Requires the original window. Newer Store builds than 26.1209.5187.0 require compatibility checks and session consent. Launch tickets bind to the package identity.
+- Unsigned preview. Additional profiles may store credentials locally. Removing the manager preserves local settings and sessions.

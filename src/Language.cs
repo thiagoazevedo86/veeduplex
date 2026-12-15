@@ -1,0 +1,156 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Globalization;
+
+partial class Duplex {
+    static readonly string[] Codes={"pt","en","es"};
+    static readonly string LanguagePath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VeeDuplex.UI","language.txt");
+    static int locale;
+    static readonly Dictionary<string,string[]> Copy=new Dictionary<string,string[]>{
+        {"main", new[]{"Principal","Main","Principal"}},
+        {"two", new[]{"Perfil 2","Profile 2","Perfil 2"}},
+        {"three", new[]{"Perfil 3","Profile 3","Perfil 3"}},
+        {"profiles", new[]{"Seus perfis","Your profiles","Tus perfiles"}},
+        {"refresh", new[]{"Atualizar","Refresh","Actualizar"}},
+        {"hide", new[]{"Ocultar","Hide","Ocultar"}},
+        {"trayHint", new[]{"O X mantém o VeeDuplex perto do relógio.","Closing this panel keeps VeeDuplex in the tray.","Al cerrar, VeeDuplex sigue junto al reloj."}},
+        {"editHint", new[]{"Use o lápis para mudar nome, cor e atalho.","Use the pencil to change a name, color or shortcut.","Usa el lápiz para cambiar el nombre, el color o el acceso directo."}},
+        {"add", new[]{"+   Adicionar perfil","+   Add profile","+   Añadir perfil"}},
+        {"question", new[]{"Abrir uma nova janela para fazer login no ChatGPT?\n\nO aplicativo poderá guardar credenciais em arquivo neste computador. Os perfis usam o mesmo usuário do Windows. Confira se sua organização permite esse uso.\n\nFaça login somente no aplicativo oficial.","Open a new window to sign in to ChatGPT?\n\nThe app may save credentials in a file on this computer. Profiles share the same Windows user. Check that your organization allows this.\n\nOnly sign in through the official app.","¿Abrir una ventana nueva para iniciar sesión en ChatGPT?\n\nLa aplicación puede guardar credenciales en un archivo en este equipo. Los perfiles comparten el mismo usuario de Windows. Comprueba que tu organización lo permite.\n\nInicia sesión solo en la aplicación oficial."}},
+        {"create", new[]{"Criar perfil ","Create profile ","Crear perfil "}},
+        {"restore", new[]{"Restaurar","Restore","Restaurar"}},
+        {"show", new[]{"Mostrar","Show","Mostrar"}},
+        {"open", new[]{"Abrir","Open","Abrir"}},
+        {"editTip", new[]{"Nome, cor e atalho","Name, color and shortcut","Nombre, color y acceso directo"}},
+        {"customize", new[]{"Personalizar ","Customize ","Personalizar "}},
+        {"checking", new[]{"Verificando…","Checking…","Verificando…"}},
+        {"unverified", new[]{"Não verificada","Unverified","Sin verificar"}},
+        {"background", new[]{"Em segundo plano","In the background","En segundo plano"}},
+        {"saved", new[]{"Perfil salvo","Saved profile","Perfil guardado"}},
+        {"original", new[]{"Aberta · Original","Open · Original","Abierta · Original"}},
+        {"visible", new[]{"Aberta","Open","Abierta"}},
+        {"checkingAll", new[]{"Conferindo as janelas…","Checking windows…","Verificando las ventanas…"}},
+        {"locating", new[]{"Localizando ","Finding ","Buscando "}},
+        {"selected", new[]{"Janela selecionada.","Window selected.","Ventana seleccionada."}},
+        {"focus", new[]{"O Windows manteve o foco atual. Use Alt + Tab para alternar.","Windows kept the current window in front. Use Alt + Tab to switch.","Windows mantuvo la ventana actual en primer plano. Usa Alt + Tab para cambiar."}},
+        {"unconfirmed", new[]{"Não foi possível confirmar a abertura. Confira as janelas antes de entrar.","Couldn’t confirm that the window opened. Check your windows before signing in.","No se pudo confirmar la apertura. Revisa las ventanas antes de iniciar sesión."}},
+        {"ready", new[]{"Janela aberta. Confira a conta no ChatGPT antes de começar.","Window open. Check your ChatGPT account before you start.","Ventana abierta. Comprueba tu cuenta de ChatGPT antes de empezar."}},
+        {"first", new[]{"Adicione um perfil para entrar com outra conta na nova janela.","Add a profile to sign in with another account in a new window.","Añade un perfil para iniciar sesión con otra cuenta en una ventana nueva."}},
+        {"third", new[]{"Use Adicionar perfil para abrir uma terceira janela.","Select Add profile to open a third window.","Selecciona Añadir perfil para abrir una tercera ventana."}},
+        {"tip", new[]{"Dica: clique com o botão direito no ícone perto do relógio para escolher um perfil.","Right-click the tray icon next to the clock to choose a profile.","Haz clic derecho en el icono junto al reloj para elegir un perfil."}},
+        {"needOriginal", new[]{"Abra o ChatGPT pelo menu Iniciar e clique em Atualizar.","Open ChatGPT from the Start menu, then select Refresh.","Abre ChatGPT desde el menú Inicio y selecciona Actualizar."}},
+        {"unsupported", new[]{"Pacote incompatível. Verifique a instalação oficial do ChatGPT na Microsoft Store.","Incompatible package. Check your official ChatGPT installation in Microsoft Store.","Paquete incompatible. Comprueba tu instalación oficial de ChatGPT en Microsoft Store."}},
+        {"standardUser", new[]{"Abra sem executar como administrador.","Run as a standard user.","Ejecuta sin permisos de administrador."}},
+        {"noLaunch", new[]{"Abertura cancelada. Nenhum perfil foi iniciado.","Canceled. No profile started.","Se canceló la apertura. No se inició ningún perfil."}},
+        {"newBuild", new[]{"ChatGPT {0} ainda não foi testado. A atualização pode misturar sessões. Confira a conta antes de trabalhar e pare se aparecer a conta errada.\n\nPermitir a abertura de perfis extras nesta versão até fechar o VeeDuplex?","ChatGPT {0} is untested. This update may mix sessions. Check your account before working and stop if the wrong account appears.\n\nAllow extra profiles on this version until VeeDuplex exits?","ChatGPT {0} aún no se ha probado. Esta actualización podría mezclar sesiones. Comprueba la cuenta antes de trabajar y detente si aparece otra cuenta.\n\n¿Permitir perfiles adicionales en esta versión hasta cerrar VeeDuplex?"}},
+        {"pending", new[]{"Abertura pendente. Aguarde e atualize. Não apague os perfis.","A window is still opening. Wait and refresh. Keep your profiles intact.","Apertura pendiente. Espera y actualiza. No borres los perfiles."}},
+        {"blocked", new[]{"Não consegui conferir os perfis. Mantenha o ChatGPT original aberto e clique em Atualizar.","Couldn’t verify profiles. Keep the original ChatGPT window open and select Refresh.","No se pudieron verificar los perfiles. Mantén abierta la ventana original de ChatGPT y selecciona Actualizar."}},
+        {"finishEdit", new[]{"Salve ou cancele a edição antes de mudar de perfil.","Save or cancel your changes before switching profiles.","Guarda o cancela los cambios antes de cambiar de perfil."}},
+        {"trayTitle", new[]{"VeeDuplex • Seus perfis","VeeDuplex • Your profiles","VeeDuplex • Tus perfiles"}},
+        {"manage", new[]{"Gerenciar perfis","Manage profiles","Gestionar perfiles"}},
+        {"exit", new[]{"Sair do VeeDuplex","Quit VeeDuplex","Salir de VeeDuplex"}},
+        {"finish", new[]{"Conclua a operação atual antes de sair.","Finish the current action before quitting.","Termina la operación actual antes de salir."}},
+        {"personal", new[]{"Pessoal","Personal","Personal"}},
+        {"study", new[]{"Estudos","Study","Estudios"}},
+        {"blue", new[]{"Azul","Blue","Azul"}},
+        {"purple", new[]{"Violeta","Violet","Violeta"}},
+        {"green", new[]{"Verde","Green","Verde"}},
+        {"orange", new[]{"Laranja","Orange","Naranja"}},
+        {"pink", new[]{"Rosa","Pink","Rosa"}},
+        {"graphite", new[]{"Grafite","Graphite","Grafito"}},
+        {"name", new[]{"Nome do perfil","Profile name","Nombre del perfil"}},
+        {"color", new[]{"Cor de identificação","Profile color","Color del perfil"}},
+        {"chosen", new[]{"Selecionada","Selected","Seleccionado"}},
+        {"shortcut", new[]{"Criar atalho no menu Iniciar","Create a Start menu shortcut","Crear acceso directo en el menú Inicio"}},
+        {"updateShortcut", new[]{"O atalho no menu Iniciar será atualizado.","The Start menu shortcut will be updated.","Se actualizará el acceso directo del menú Inicio."}},
+        {"discarded", new[]{"As alterações foram descartadas.","Changes discarded.","Se descartaron los cambios."}},
+        {"save", new[]{"Salvar","Save","Guardar"}},
+        {"invalid", new[]{"Use até 24 letras, números, espaços, pontos, traços ou parênteses.","Use up to 24 letters, numbers, spaces, periods, dashes or parentheses.","Usa hasta 24 letras, números, espacios, puntos, guiones o paréntesis."}},
+        {"duplicate", new[]{"Esse nome já identifica outro perfil.","Another profile already uses that name.","Otro perfil ya tiene ese nombre."}},
+        {"saveError", new[]{"Não foi possível salvar o perfil neste computador.","Couldn’t save the profile on this computer.","No se pudo guardar el perfil en este equipo."}},
+        {"search", new[]{"Salvo. Procure por “VeeDuplex ","Saved. Search for “VeeDuplex ","Guardado. Busca «VeeDuplex "}},
+        {"searchEnd", new[]{"” no menu Iniciar.","” in the Start menu.","» en el menú Inicio."}},
+        {"customized", new[]{"Perfil personalizado neste computador.","Profile saved on this computer.","Perfil guardado en este equipo."}},
+        {"shortcutError", new[]{"Perfil salvo. Não foi possível atualizar o atalho no menu Iniciar.","Profile saved. Couldn’t update the Start menu shortcut.","Perfil guardado. No se pudo actualizar el acceso directo del menú Inicio."}},
+        {"cancel", new[]{"Cancelar","Cancel","Cancelar"}},
+        {"edit", new[]{"Editar perfil ","Edit profile ","Editar perfil "}},
+        {"local", new[]{"O nome e a cor identificam seu perfil neste computador.","The name and color identify this profile on this computer.","El nombre y el color identifican tu perfil en este equipo."}},
+        {"unchanged", new[]{"Sua conta e o login no ChatGPT continuam iguais.","Your ChatGPT account and sign-in stay the same.","Tu cuenta y tu sesión de ChatGPT no cambian."}},
+        {"language", new[]{"Idioma","Language","Idioma"}},
+        {"languageError", new[]{"Não foi possível salvar o idioma.","Couldn’t save the language setting.","No se pudo guardar el idioma."}},
+        {"switchLanguage", new[]{"Idioma atualizado.","Language updated.","Idioma actualizado."}},
+        {"confirm", new[]{"Criar perfil","Create profile","Crear perfil"}},
+    };
+    static string T(string key){return Copy[key][locale];}
+    readonly bool[] customNames=new bool[3];
+    Button language;
+    static readonly string[] languages={"Português","English","Español"};
+    Button hide;
+    TextBlock tip;
+    static void InitLanguage(string[] args){
+        string code=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        if(args.Length>0 && args[0].StartsWith("--preview"))code=args.Length==3?args[2]:"pt";
+        else try{
+            if(SafeSettings()&&File.Exists(LanguagePath)&&new FileInfo(LanguagePath).Length<=8&&
+               (File.GetAttributes(LanguagePath)&FileAttributes.ReparsePoint)==0){
+                string previous=File.ReadAllText(LanguagePath).Trim();
+                if(Array.IndexOf(Codes,previous)>=0)code=previous;
+            }
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+        locale=Array.IndexOf(Codes,code);if(locale<0)locale=1;
+    }
+    void InstallLanguage(DockPanel head){
+        language=Btn(languages[locale]+"   ▾",false,()=>{
+            var menu=new ContextMenu{PlacementTarget=language,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
+            for(int i=0;i<languages.Length;i++){
+                int n=i;
+                var option=new MenuItem{Header=languages[i],IsChecked=locale==i};
+                option.Click+=(o,e)=>ChangeLanguage(n);
+                menu.Items.Add(option);
+            }
+            menu.IsOpen=true;
+        });
+        language.Margin=new Thickness(0,0,8,0);
+        language.Background=System.Windows.Media.Brushes.White;
+        AutomationProperties.SetName(language,T("language"));language.ToolTip=T("language");
+        Right(head,language);
+    }
+    void ChangeLanguage(int n){
+
+            if(n<0||n==locale)return;
+            try{
+                if(!SafeSettings())throw new IOException();
+                SafeDir(Settings);
+                string tmp=Path.Combine(Settings,Guid.NewGuid().ToString("N")+".tmp");
+                using(var w=new StreamWriter(new FileStream(tmp,FileMode.CreateNew))) w.Write(Codes[n]);
+                if(File.Exists(LanguagePath)){
+                    if((File.GetAttributes(LanguagePath)&FileAttributes.ReparsePoint)!=0)throw new IOException();
+                    File.Replace(tmp,LanguagePath,null);
+                }else File.Move(tmp,LanguagePath);
+            }catch(Exception){Note(T("languageError"),true);return;}
+            locale=n;language.Content=languages[n]+"   ▾";
+            for(int i=0;i<3;i++)if(!customNames[i])names[i]=T(i==0?"main":i==1?"two":"three");
+            refresh.Content=T("refresh");hide.Content=T("hide");tip.Text=T("trayHint");
+            if(tray!=null)tray.Text=T("trayTitle");
+            AutomationProperties.SetName(language,T("language"));language.ToolTip=T("language");
+            Render();Note(T("switchLanguage"));
+            if(!working)Run(0,"Status");
+    }
+    bool ConfirmCreate(int slot){
+        var dlg=new Window{Owner=this,Title=T("create")+slot,WindowStartupLocation=WindowStartupLocation.CenterOwner,
+            Width=408,SizeToContent=SizeToContent.Height,Background=Background,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false};
+        var box=new StackPanel{Margin=new Thickness(22)};
+        var info=Text(T("question"),14,"233052");info.TextWrapping=TextWrapping.Wrap;info.TextTrimming=TextTrimming.None;
+        box.Children.Add(info);
+        var buttons=new DockPanel{Margin=new Thickness(0,20,0,0)};
+        var ok=Btn(T("confirm"),true,()=>dlg.DialogResult=true);
+        var cancel=Btn(T("cancel"),false,()=>dlg.DialogResult=false);
+        cancel.IsCancel=true;cancel.IsDefault=true;cancel.HorizontalAlignment=HorizontalAlignment.Left;
+        Right(buttons,ok);buttons.Children.Add(cancel);box.Children.Add(buttons);dlg.Content=box;
+        return dlg.ShowDialog()==true;
+    }
+}
