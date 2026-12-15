@@ -27,3 +27,6 @@ codex-home/
 user-data/
 auth.json
 *.sqlite*
+*.msix
+*.msixupload
+*.appx
