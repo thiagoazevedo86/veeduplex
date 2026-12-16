@@ -2,11 +2,15 @@
 
 # VeeDuplex
 
+[Apoyar el proyecto](https://veeduplex.veelix.com.br/?lang=es#support)
+
+El código de la versión 0.2.4 Beta admite un cuarto perfil local. La descarga 0.2.3 admite tres. Tras configurar el perfil 3, vuelve a usar **Añadir perfil**.
+
 [Sitio y demo](https://veeduplex.veelix.com.br/?lang=es) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md)
 
 [MIT](LICENSE)
 
-Abre hasta tres ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras dos usan perfiles locales separados.
+**0.2.3** · Abre hasta tres ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras dos usan perfiles locales separados.
 
 Si la ventana ya se abrió, espera o pulsa **Revisar**. El gestor vuelve a comprobarla sin abrir otra copia.
 
@@ -42,7 +46,7 @@ Selecciona **Português**, **English** o **Español** en la parte superior del p
 2. Ejecuta **VeeDuplex-Setup.exe** y abre **VeeDuplex Desktop** desde Inicio, o extrae **VeeDuplex-Portable.zip** y abre **VeeDuplex.exe**. Ambas opciones funcionan sin permisos de administrador.
 3. Selecciona **+ Añadir perfil**. Lee el aviso sobre almacenamiento local. Confirma solo si estás de acuerdo y tu organización lo permite.
 4. Inicia sesión con otra cuenta **solo en la ventana nueva de la aplicación oficial de ChatGPT**. Comprueba la cuenta y el plan en ambas ventanas.
-5. Si quieres una tercera ventana, selecciona **+ Añadir perfil** de nuevo. El botón desaparece cuando los tres espacios están ocupados.
+5. Si quieres una tercera ventana, selecciona **+ Añadir perfil** de nuevo. El botón desaparece cuando todos los espacios están ocupados.
 
 ## Personaliza tus perfiles
 

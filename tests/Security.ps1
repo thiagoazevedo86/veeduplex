@@ -31,7 +31,7 @@ foreach($file in Get-ChildItem .github\workflows\*.yml){
 }
 $catalog=Get-Content src\Language.cs -Raw -Encoding UTF8
 $keys=@([regex]::Matches($catalog,'\{"([A-Za-z]+)", new\[\]\{"[^"]+","[^"]+","[^"]+"\}\}') | ForEach-Object {$_.Groups[1].Value})
-if($keys.Count -ne 90 -or ($keys | Sort-Object -Unique).Count -ne $keys.Count){throw 'Invalid translations'}
+if($keys.Count -ne 93 -or ($keys | Sort-Object -Unique).Count -ne $keys.Count){throw 'Invalid translations'}
 foreach($match in [regex]::Matches(((Get-Content src\*.cs -Encoding UTF8) -join ' '),'\bT\("([a-zA-Z]+)"\)')){
     if($match.Groups[1].Value -cnotin $keys){throw 'Missing translation'}
 }

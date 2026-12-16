@@ -46,12 +46,12 @@ partial class Duplex : Window {
     readonly StackPanel rows=new StackPanel();
     readonly TextBlock feedback=Text("",13,"465271");
     readonly Button refresh;
-    readonly string[] names={T("main"),T("two"),T("three")};
+    readonly string[] names={T("main"),T("two"),T("three"),T("four")};
     readonly TextBlock heading=Text(T("profiles"),25,"151C36",true);
     readonly TextBlock subtitle=Text("",14,"56617A");
     int queued;
     DateTime lastCheck=DateTime.MinValue;
-    string[] states={"Checking","Checking","Checking"};
+    string[] states={"Checking","Checking","Checking","Checking"};
     bool working,quitting,editing;
     Forms.NotifyIcon tray;
     static bool SafeSettings(){
@@ -97,7 +97,7 @@ partial class Duplex : Window {
         heading.Text=T("profiles");
         subtitle.Text=T("editHint");
         rows.Children.Clear();
-        for(int j=0;j<3;j++){
+        for(int j=0;j<names.Length;j++){
             int i=j;string state=states[i];
             if(state=="Create"){
                 var add=Btn(T("add"),true,()=>{
@@ -173,8 +173,8 @@ partial class Duplex : Window {
             Dispatcher.BeginInvoke(new Action(()=>{
                 working=false;refresh.IsEnabled=true;
                 string[] values=status.Split(',');
-                if(values.Length==2){
-                    states=new[]{"Visible",values[0],values[1]};
+                if(values.Length==names.Length-1){
+                    states=new[]{"Visible",values[0],values[1],values[2]};
                     if(result=="Confirmed"){queued=0;Note(T("ready"));}
                     else if(result=="Recovered"){queued=0;Note(T("recovered"));}
                     else if(result=="Declined"){queued=0;Note(T("noLaunch"));}
@@ -182,9 +182,10 @@ partial class Duplex : Window {
                     else if(result=="Ready")Note(T("ready"));
                     else if(values[0]=="Create")Note(T("first"));
                     else if(values[1]=="Create")Note(T("third"));
+                    else if(values[2]=="Create")Note(T("fourth"));
                     else Note(T("tip"));
                 }else{
-                    queued=0;states=new[]{"Blocked","Blocked","Blocked"};
+                    queued=0;states=new[]{"Blocked","Blocked","Blocked","Blocked"};
                     Note(status=="OpenOriginal"?T("needOriginal"):status=="Unsupported"?T("unsupported"):status=="PendingLaunch"?T("pending"):T("blocked"),true);
                 }
                 Render();Next();
@@ -209,7 +210,7 @@ partial class Duplex : Window {
         menu.Opening+=(o,e)=>{
             while(menu.Items.Count>0){var item=menu.Items[0];var img=item.Image;menu.Items.RemoveAt(0);item.Dispose();if(img!=null)img.Dispose();}
             menu.Items.Add(T("manage"),null,(s,a)=>Reveal());
-            for(int i=0;i<3;i++){
+            for(int i=0;i<names.Length;i++){
                 int n=i+1;
                 if(states[i]=="Create")break;
                 if(states[i]=="Checking"||states[i]=="Blocked")continue;
@@ -234,7 +235,7 @@ partial class Duplex : Window {
         var app=new Application();
         InitLanguage(args);
         if((args.Length==2||args.Length==3)&&(args[0]=="--preview"||args[0]=="--preview-about"||args[0]=="--preview-edit")){
-            var preview=new Duplex(true);preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen"};preview.Render();if(args[0]=="--preview-about")preview.About();else if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
+            var preview=new Duplex(true);preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen","Reopen"};preview.Render();if(args[0]=="--preview-about")preview.About();else if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
             var view=(FrameworkElement)preview.Content;view.Measure(new Size(484,700));view.Arrange(new Rect(new Size(484,view.DesiredSize.Height)));view.UpdateLayout();
             var bitmap=new RenderTargetBitmap(484,(int)Math.Ceiling(view.ActualHeight),96,96,PixelFormats.Pbgra32);bitmap.Render(view);
             var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bitmap));
@@ -244,7 +245,7 @@ partial class Duplex : Window {
             MessageBox.Show(T("standardUser"),"VeeDuplex");Environment.ExitCode=5;return;
         }
         int requested=0;
-        if(args.Length>0&&(args.Length!=2||args[0]!="--profile"||!int.TryParse(args[1],out requested)||requested<1||requested>3)) return;
+        if(args.Length>0&&(args.Length!=2||args[0]!="--profile"||!int.TryParse(args[1],out requested)||requested<1||requested>ProfileStore.Last)) return;
         bool first;
         using(var singleton=new Mutex(true,Instance,out first)){
             string marker=Instance+".Version."+Current;
@@ -265,8 +266,8 @@ partial class Duplex : Window {
                 });
             }catch{requested=0;MessageBox.Show(T("repairError"),"VeeDuplex");}
             panel.InstallTray();
-            var signals=new EventWaitHandle[4];var waits=new RegisteredWaitHandle[4];
-            for(int i=0;i<4;i++){
+            var signals=new EventWaitHandle[ProfileStore.Last+1];var waits=new RegisteredWaitHandle[ProfileStore.Last+1];
+            for(int i=0;i<signals.Length;i++){
                 int n=i;
                 signals[i]=new EventWaitHandle(false,EventResetMode.AutoReset,SignalName(i));
                 waits[i]=ThreadPool.RegisterWaitForSingleObject(signals[i],(o,b)=>panel.Dispatcher.BeginInvoke(new Action(()=>{
@@ -275,7 +276,7 @@ partial class Duplex : Window {
             }
             panel.Loaded+=(s,e)=>{panel.queued=requested;panel.Run(0,"Status");};
             app.Run(panel);
-            for(int i=0;i<4;i++){waits[i].Unregister(null);signals[i].Dispose();}
+            for(int i=0;i<signals.Length;i++){waits[i].Unregister(null);signals[i].Dispose();}
             }
         }
     }

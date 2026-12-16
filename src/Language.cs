@@ -30,6 +30,9 @@ partial class Duplex {
         {"repairError", new[]{"Não foi possível concluir a revisão dos atalhos.","Could not finish checking shortcuts.","No se pudo completar la revisión de accesos."}},
         {"main", new[]{"Principal","Main","Principal"}},
         {"two", new[]{"Perfil 2","Profile 2","Perfil 2"}},
+        {"four", new[]{"Perfil 4","Profile 4","Perfil 4"}},
+        {"support", new[]{"Apoiar o projeto","Support the project","Apoyar el proyecto"}},
+        {"fourth", new[]{"Use Adicionar perfil para abrir a quarta janela.","Select Add profile to open a fourth window.","Selecciona Añadir perfil para abrir la cuarta ventana."}},
         {"three", new[]{"Perfil 3","Profile 3","Perfil 3"}},
         {"profiles", new[]{"Seus perfis","Your profiles","Tus perfiles"}},
         {"refresh", new[]{"Rever","Refresh","Revisar"}},
@@ -103,7 +106,7 @@ partial class Duplex {
         {"confirm", new[]{"Criar perfil","Create profile","Crear perfil"}},
     };
     static string T(string key){return Copy[key][locale];}
-    readonly bool[] customNames=new bool[3];
+    readonly bool[] customNames=new bool[ProfileStore.Last];
     Button language;
     static readonly string[] languages={"Português","English","Español"};
     Button hide;
@@ -150,7 +153,7 @@ partial class Duplex {
                 }else File.Move(tmp,LanguagePath);
             }catch(Exception){Note(T("languageError"),true);return;}
             locale=n;language.Content=languages[n]+"   ▾";
-            for(int i=0;i<3;i++)if(!customNames[i])names[i]=T(i==0?"main":i==1?"two":"three");
+            for(int i=0;i<names.Length;i++)if(!customNames[i])names[i]=T(i==0?"main":i==1?"two":i==2?"three":"four");
             aboutButton.Content=T("about");refresh.Content=T("refresh");hide.Content=T("hide");tip.Text=T("trayHint");
             if(tray!=null)tray.Text=T("trayTitle");
             AutomationProperties.SetName(language,T("language"));language.ToolTip=T("language");

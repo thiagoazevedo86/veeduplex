@@ -45,6 +45,8 @@ partial class Duplex {
         links.Children.Add(Btn("veelix.com.br",false,()=>Visit("https://veelix.com.br/")));
         var social=Btn("X  @thiagoazevedo",false,()=>Visit("https://x.com/thiagoazevedo"));
         social.Margin=new Thickness(8,0,0,0);links.Children.Add(social);body.Children.Add(links);
+        var support=Btn(T("support"),false,()=>Visit("https://veeduplex.veelix.com.br/?lang="+Codes[locale]+"#support"));
+        support.Margin=new Thickness(0,8,0,0);body.Children.Add(support);
         var status=Paragraph(T("manual"));body.Children.Add(status);
         var check=Btn(T("updates"),true,()=>{});
         var releases=Btn(T("downloads"),false,()=>Visit("https://github.com/thiagoazevedo86/veeduplex/releases"));

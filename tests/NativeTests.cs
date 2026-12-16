@@ -13,7 +13,7 @@ internal static class NativeTests {
         catch(InvalidOperationException){Check(true,label);return;}
         throw new Exception("Accepted "+label);
     }
-    static void Late(int slot){
+    static void Late(int slot,bool legacy=false){
         string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Late "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         var p=new ProfileStore(root,slot);p.Create();
@@ -31,13 +31,19 @@ internal static class NativeTests {
             return s;
         };
         var prior=snapshot();prior.Apps[slot]=null;
-        string ticket=id+"|Reopen|"+prior.Fingerprint()+"|"+pkg;
+        string fingerprint=prior.Fingerprint();
+        if(legacy)fingerprint=fingerprint.Substring(0,fingerprint.Length-2);
+        string ticket=id+"|Reopen|"+fingerprint+"|"+pkg;
         Action<string,string> put=(file,value)=>{
             File.WriteAllText(p.PathOf(file),value);
             File.SetLastWriteTimeUtc(p.PathOf(file),start);
         };
         put("reopen.pending",ticket);put(id+".claim",id);put(id+".started","200");put(id+".ready","200");
         Action finish=()=>Recovery.FinishLive(p,slot,snapshot(),pkg,snapshot);
+        if(legacy){
+            var extra=snapshot();extra.Residue[4]=true;
+            Reject(()=>Recovery.FinishLive(p,slot,extra,pkg,snapshot),"legacy receipt excludes fourth residue");
+        }
         foreach(var bad in new[]{ticket.Replace("Reopen","Create"),ticket.Replace("Reopen","Restore"),ticket+"x",ticket.Replace("2500","2499")}){
             put("reopen.pending",bad);Reject(finish,"wrong ticket "+slot);
         }
@@ -49,7 +55,7 @@ internal static class NativeTests {
         foreach(var change in new Action<DesktopState>[]{
             s=>s.Apps[slot].Visible=false,s=>s.Apps[slot].Responding=false,s=>s.Apps[slot].Server=false,
             s=>s.Apps[slot].Backend="other",s=>s.Apps[1].Key="other",s=>s.Apps[slot]=null,
-            s=>s.Apps[5-slot]=new DesktopState.App(300,start)}){
+            s=>s.Apps[slot==2?3:2]=new DesktopState.App(300,start)}){
             Reject(()=>Recovery.FinishLive(p,slot,snapshot(),pkg,()=>{var s=snapshot();change(s);return s;}),"unstable process "+slot);
         }
         put(id+".complete","other");Reject(finish,"conflicting record");File.Delete(p.PathOf(id+".complete"));
@@ -98,15 +104,15 @@ internal static class NativeTests {
         Reject(()=>Engine.VerifyTicket(ticket,now,now.AddSeconds(-5),"n","Restore","state",name),"future ticket");
     }
     static void Run(bool live){
-        Compatibility();Late(2);Late(3);
+        Compatibility();Late(2);Late(3);Late(4);Late(2,true);
         string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"QA perfis "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         Reject(()=>new ProfileStore(root,1),"original reserved");
-        Reject(()=>new ProfileStore(root,4),"limit");
+        Reject(()=>new ProfileStore(root,5),"limit");
         Reject(()=>new ProfileStore(root+"%TMP%",2),"expansion");
         var p=new ProfileStore(root,2);
         var q=new ProfileStore(root,3);
-        p.Create();q.Create();
+        p.Create();q.Create();var fourth=new ProfileStore(root,4);fourth.Create();fourth.Validate(true);
         p.Validate(true);q.Validate(true);
         Check(p.Home!=q.Home&&new FileInfo(p.PathOf("attempt")).Length==0,"private new profiles");
         Reject(p.Create,"duplicate creation");
@@ -148,11 +154,12 @@ internal static class NativeTests {
         Check(p.Read("reopen.pending")=="ticket","exclusive write");
         ProfileStore.WriteNew(p.PathOf("failed"),"");
         Reject(()=>p.Validate(false),"failure marker");
-        var slots=new ProfileStore[]{null,null,p,q};
+        var slots=new ProfileStore[]{null,null,p,q,fourth};
         string exe=@"C:\Sample App\ChatGPT.exe",cmd="\""+exe+"\"";
         Check(DesktopState.Identify(exe,cmd,slots)==1,"original");
         Check(DesktopState.Identify(exe,cmd+" "+p.Argument,slots)==2,"second");
         Check(DesktopState.Identify(exe,cmd+" "+q.Argument,slots)==3,"third");
+        Check(DesktopState.Identify(exe,cmd+" "+fourth.Argument,slots)==4,"fourth");
         Check(DesktopState.Identify(exe,cmd+" --type=renderer",slots)==0,"renderer");
         Reject(()=>DesktopState.Identify(exe,cmd+" "+q.Argument+" --extra",slots),"ambiguous flags");
         string token=Guid.NewGuid().ToString("N");
@@ -163,7 +170,7 @@ internal static class NativeTests {
         if(live){
             var state=Engine.Call(0,"Status");
             Console.WriteLine(state);
-            Check(System.Text.RegularExpressions.Regex.IsMatch(state,"^(Visible|Restore|Reopen|Create),(Visible|Restore|Reopen|Create)$"),"live status");
+            Check(System.Text.RegularExpressions.Regex.IsMatch(state,"^(Visible|Restore|Reopen|Create)(,(Visible|Restore|Reopen|Create)){2}$"),"live status");
             Check(Engine.Call(1,"Original").StartsWith("Window-"),"live original");
         }
         Console.WriteLine("Passed "+passed);

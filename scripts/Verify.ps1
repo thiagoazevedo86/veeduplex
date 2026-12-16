@@ -33,6 +33,20 @@ try {
     $root=Join-Path $dir 'VeeDuplex'
     if((Get-FileHash "$root\LICENSE").Hash -ne (Get-FileHash LICENSE).Hash){throw 'License mismatch'}
     if((Get-FileHash "$root\VeeDuplex.exe").Hash -ne (Get-FileHash VeeDuplex.build.exe).Hash){throw 'Portable mismatch'}
+    # Exercise both label formats in memory, without opening the user's panel or settings.
+    $panel=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes("$root\VeeDuplex.exe")).GetType('Duplex',$true)
+    $legacy=[string[]]@('Casa','Equipe','Estudos','2','4','1')
+    $labels=[string[]]@('A','B','C','Profile 4')
+    $colors=[int[]]@(0,1,2,4)
+    $custom=[bool[]]::new(4)
+    $read=$panel.GetMethod('ReadLabels',[Reflection.BindingFlags]'NonPublic,Static')
+    $read.Invoke($null,@($legacy,$labels,$colors,$custom))
+    if(($labels -join ',') -ne 'Casa,Equipe,Estudos,Profile 4' -or ($colors -join ',') -ne '2,4,1,4' -or $custom[3]){throw 'Legacy labels changed'}
+    $saved=$panel.GetMethod('LabelLines',[Reflection.BindingFlags]'NonPublic,Static').Invoke($null,@($labels,$colors,3,'Projetos',5))
+    if(($saved -join ',') -ne 'Casa,Equipe,Estudos,2,4,1,Projetos,5'){throw 'Profile 4 overwrote legacy labels'}
+    $read.Invoke($null,@($saved,$labels,$colors,$custom))
+    if($labels[3] -ne 'Projetos' -or $colors[3] -ne 5 -or !$custom[3]){throw 'Profile 4 labels lost'}
+    Write-Host 'PASS label migration and profile 4 round trip'
     foreach($guide in Get-ChildItem "$root\README*.md"){
         foreach($link in [regex]::Matches([IO.File]::ReadAllText($guide.FullName),'\]\(([^)]+)\)')){
             $target=$link.Groups[1].Value

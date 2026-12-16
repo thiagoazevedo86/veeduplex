@@ -6,13 +6,13 @@ using System.Text.RegularExpressions;
 using System.Threading;
 
 internal sealed class Engine {
-    internal readonly ProfileStore[] Profiles=new ProfileStore[4];
+    internal readonly ProfileStore[] Profiles=new ProfileStore[ProfileStore.Last+1];
     internal readonly string Exe;
     readonly Package package;
     internal Engine(){
         package=Package.Discover();Exe=package.Exe;
         string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        for(int i=2;i<=3;i++)Profiles[i]=new ProfileStore(local,i);
+        for(int i=2;i<=ProfileStore.Last;i++)Profiles[i]=new ProfileStore(local,i);
     }
     DesktopState Capture(){var s=new DesktopState(Exe,Profiles);s.Native();return s;}
     internal string Mode(int slot,DesktopState state){
@@ -33,13 +33,13 @@ internal sealed class Engine {
         try{
             var engine=new Engine();
             var before=engine.Capture();
-            if(action=="Status")return engine.Mode(2,before)+","+engine.Mode(3,before);
+            if(action=="Status")return String.Join(",",Enumerable.Range(2,ProfileStore.Last-1).Select(i=>engine.Mode(i,before)));
             if(action=="Original"&&slot==1)return "Window-"+before.Apps[1].Key;
-            Package.Require((slot==2||slot==3)&&(action=="Create"||action=="Open"));
+            Package.Require(ProfileStore.Extra(slot)&&(action=="Create"||action=="Open"));
             string mode=engine.Mode(slot,before);
             Package.Require((mode=="Create")==(action=="Create"));
             if(mode=="Visible")return "Window-"+before.Apps[slot].Key;
-            if(slot==3&&mode=="Create")engine.Profiles[2].Validate(false);
+            if(mode=="Create")for(int i=2;i<slot;i++)engine.Profiles[i].Validate(false);
             if(!Package.Approved(engine.package.Build,confirm))return "Declined";
             return engine.Launch(slot,mode,before);
         }catch(InvalidOperationException e){
@@ -51,14 +51,14 @@ internal sealed class Engine {
         try{
             var engine=new Engine();
             var before=engine.Capture();
-            int slot=engine.Profiles[2].Pending?2:3;
+            int slot=Enumerable.Range(2,ProfileStore.Last-1).Single(i=>engine.Profiles[i].Pending);
             var profile=engine.Profiles[slot];
             if(!profile.Pending||before.Apps[slot]==null)return false;
-            engine.Mode(5-slot,before);
+            for(int i=2;i<=ProfileStore.Last;i++)if(i!=slot)engine.Mode(i,before);
             Recovery.FinishLive(profile,slot,before,engine.package.FullName,()=>{
                 Thread.Sleep(350);
                 var current=engine.Capture();
-                engine.Mode(5-slot,current);
+                for(int i=2;i<=ProfileStore.Last;i++)if(i!=slot)engine.Mode(i,current);
                 engine.package.Recheck();
                 return current;
             });
@@ -69,7 +69,7 @@ internal sealed class Engine {
         try{
             var engine=new Engine();
             var before=engine.Capture();
-            for(int slot=2;slot<=3;slot++){
+            for(int slot=2;slot<=ProfileStore.Last;slot++){
                 var profile=engine.Profiles[slot];
                 if(!profile.Pending)continue;
                 var boot=Recovery.Boot();
@@ -136,13 +136,14 @@ internal sealed class Engine {
     }
     internal static int Worker(string[] args){
         try{
-            if(args.Length!=3||args[0]!="--worker"||(args[1]!="2"&&args[1]!="3")||!ValidRequest(args[2]))return 2;
+            if(args.Length!=3||args[0]!="--worker"||(args[1]!="2"&&args[1]!="3"&&args[1]!="4")||!ValidRequest(args[2]))return 2;
             var engine=new Engine();
             engine.package.CheckIdentity();
             int slot=Int32.Parse(args[1]);string request=args[2];
             var profile=engine.Profiles[slot];
             var state=engine.Capture();
             string mode=state.Apps[slot]!=null?"Restore":File.Exists(profile.PathOf("started"))?"Reopen":"Create";
+            if(mode=="Create")for(int i=2;i<slot;i++)engine.Profiles[i].Validate(false);
             profile.Validate(mode=="Create");
             var ticket=ProfileStore.CheckFile(profile.PathOf("reopen.pending"),512);
             VerifyTicket(profile.Read("reopen.pending"),ticket.LastWriteTimeUtc,DateTime.UtcNow,request,mode,state.Fingerprint(),engine.package.FullName);

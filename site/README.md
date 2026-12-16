@@ -26,3 +26,10 @@ A Vercel recebe apenas o diretório público. O repositório permanece privado. 
 ## Validação de 15/12/2026
 
 Chrome em produção, HTTPS 200. Sem transbordamento horizontal nas larguras 320, 390, 860, 1024 e 1440 px em português, inglês e espanhol. Interações testadas em 320, 390 e 1440 px nos três idiomas. Nenhum erro de console ou resposta HTTP 4xx/5xx observado. O teste abrange a página e sua simulação. Não valida a instalação do aplicativo.
+
+## Project support
+
+The About button and the three repository guides point to the localized #support section.
+Until payouts are approved, only the public repository is linked. Support is voluntary and unlocks no features.
+
+Before enabling payments, verify the beneficiary and tax setup, confirm the public Sponsors page for thiagoazevedo86 while signed out, then enable sponsorsEnabled in public/app.js. Add a .github/FUNDING.yml file containing `github: [thiagoazevedo86]` only after approval. Test both states in all languages and review Store policy before submitting an MSIX. Never commit payout credentials or tax documents.
