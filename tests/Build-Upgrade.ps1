@@ -12,19 +12,19 @@ try {
         [void][IO.Directory]::CreateDirectory("$PWD\build\payload")
         Copy-Item build\previous\VeeDuplex\VeeDuplex.exe build\payload
     } else {
-        $oldCode='6116A014-532E-4672-813E-60139851E379'
+        $oldCode='C6B9EBE4-28B6-4C22-9685-3545299D7034'
         $newCode='24A3EB05-BB2B-4559-93D9-2F5C30962588'
         foreach($path in 'installer\New-Msi.ps1','installer\Setup.cs','src\AssemblyInfo.cs','src\app.manifest'){
             $file=(Resolve-Path $path).Path
             $text=[IO.File]::ReadAllText($file)
-            if(!$text.Contains('0.2.1')){throw "Revisit fixture version in $path"}
+            if(!$text.Contains('0.2.2')){throw "Revisit fixture version in $path"}
             if($path.EndsWith('.ps1') -and !$text.Contains($oldCode)){throw 'Unexpected product code'}
-            [IO.File]::WriteAllText($file,$text.Replace('0.2.1','0.2.2').Replace($oldCode,$newCode),[Text.Encoding]::UTF8)
+            [IO.File]::WriteAllText($file,$text.Replace('0.2.2','0.2.3').Replace($oldCode,$newCode),[Text.Encoding]::UTF8)
         }
         & .\scripts\Build.ps1 -PreviewOnly
         & .\scripts\Build-Installer.ps1
     }
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:build\UpgradeProbe.exe tests\UpgradeProbe.cs
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /r:Microsoft.CSharp.dll /out:build\UpgradeProbe.exe tests\UpgradeProbe.cs
     if($LASTEXITCODE){throw 'Probe compile failed'}
     Write-Host "Expected upgrade EXE: $((Get-FileHash build\payload\VeeDuplex.exe).Hash)"
 } finally {Pop-Location}

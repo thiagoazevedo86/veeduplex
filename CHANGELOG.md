@@ -1,5 +1,10 @@
 # 0.2.1-preview · 2026-12-15
 
+## 0.2.2 Preview
+
+- Added About with manual GitHub update checks and optional remembered ChatGPT consent.
+- Detect conflicting panels, offer backed-up shortcut repairs and archive interrupted reopens with explicit permission.
+
 - Generate the per-user MSI with Windows Installer and MakeCab. No WiX download is required.
 - Keep the existing upgrade family, component identities, paths and Start shortcut. Assign a new product code.
 - Verify the compiled MSI and test upgrades across both packaging pipelines on disposable Windows runners.

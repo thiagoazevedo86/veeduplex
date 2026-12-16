@@ -20,4 +20,4 @@ Before signing, require multifactor authentication for maintainers, review chang
 
 ## Compatibility and review
 
-See the review notes in the source repository in Portuguese. Only the original Store baseline has prior live evidence. Later versions require structural checks and session consent. Decline if uncertain. Verify the account before using any extra profile. Stop if histories or identities do not match. Never remove pending markers to force another launch.
+See the review notes in the source repository in Portuguese. Only the original Store baseline has prior live evidence. Later versions require structural checks and consent. Users can opt into remembering consent for that Store package version and higher versions passing the checks. Reset this in About. Decline if uncertain. Verify the account before using any extra profile. Stop if histories or identities do not match. Never remove pending markers to force another launch.

@@ -1,4 +1,4 @@
-name: Private installation test
+name: Hosted installation test
 
 on:
   workflow_dispatch:
@@ -8,11 +8,11 @@ on:
         required: true
         type: string
       test_upgrade:
-        description: Test 0.2.1 to disposable 0.2.2 with synthetic profiles and shortcuts
+        description: Test 0.2.2 to disposable 0.2.3 with synthetic profiles and shortcuts
         type: boolean
         default: false
       previous:
-        description: Test migration from the pinned private 0.2.0 artifact instead (requires test_upgrade)
+        description: Test migration from the pinned 0.2.1 release instead (requires test_upgrade)
         type: boolean
         default: false
       allow_user_msi:
@@ -26,14 +26,14 @@ permissions:
 
 jobs:
   install:
-    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    if: github.ref == 'refs/heads/main' && github.repository == 'thiagoazevedo86/veeduplex' && github.actor == 'thiagoazevedo86' && github.ref_protected
     runs-on: windows-2025
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify source run and download private QA artifact
+      - name: Verify source run and download QA artifact
         shell: pwsh
         env:
           PREVIOUS: ${{ inputs.previous }}
@@ -48,8 +48,8 @@ jobs:
           $run=Invoke-RestMethod $url -Headers $headers
           if ($run.head_sha -ne $env:GITHUB_SHA -or $run.path -ne '.github/workflows/windows.yml' -or $run.head_branch -ne 'main' -or
               $run.event -ne 'workflow_dispatch' -or $run.conclusion -ne 'success' -or
-              $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY -or !$run.repository.private) {
-            throw 'Expected a successful manual main build in this private repository'
+              $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY) {
+            throw 'Expected a successful manual main build in this repository'
           }
           $items=@((Invoke-RestMethod "$url/artifacts" -Headers $headers).artifacts |
             Where-Object { $_.name -eq 'VeeDuplex-unsigned-QA' -and !$_.expired })
@@ -62,9 +62,17 @@ jobs:
           if ($env:PREVIOUS -eq 'true') {
             if ($env:UPGRADE -ne 'true') {throw 'Enable test_upgrade for migration'}
             $old="$env:RUNNER_TEMP\previous.zip"
-            Invoke-WebRequest "$api/artifacts/16804178525/zip" -Headers $headers -OutFile $old
-            if ((Get-FileHash $old).Hash -ne '7488fb80f5a637ac00e22fb261082b7a9a958d83ffbaeb003dfff755f09cea3f') {throw 'Untrusted baseline'}
-            Write-Host 'Verified pinned WiX 0.2.0 baseline from run 49384234637'
+            $folder=New-Item -ItemType Directory "$env:RUNNER_TEMP/previous"
+            $pins=@{
+              'VeeDuplex-Setup.exe'='5d0e483c86ac7cc04fd45906d5bdd56e4eef254def9d35c39d6a676a9a45c8ef'
+              'VeeDuplex-Portable.zip'='0f4d23e77dd50bb71f0488e8165fe1749c7e6ee7d6c3ff195ef784dadcd44ede'
+              'SHA256SUMS.txt'='66bad52ba98f8758c4f266ab271cbd625af0fe9306cee8f63e81936470476de1'
+            }
+            foreach($name in $pins.Keys){
+              Invoke-WebRequest "https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.1-preview/$name" -OutFile "$folder/$name"
+              if ((Get-FileHash "$folder/$name").Hash -ne $pins[$name]) {throw 'Untrusted baseline'}
+            }
+            Compress-Archive -Path "$folder/*" -DestinationPath $old
           }
       - name: Build temporary upgrade candidate
         if: inputs.test_upgrade

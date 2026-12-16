@@ -14,6 +14,13 @@ internal static class NativeTests {
         throw new Exception("Accepted "+label);
     }
     static void Compatibility(){
+        Check(Package.Covered("27.0.0.1","26.1212.2500.0")&&!Package.Covered("26.1212.2499.0","26.1212.2500.0")&&!Package.Covered("27.0.0.1","invalid"),"opt-in update floor");
+        var json=System.Text.Encoding.UTF8.GetBytes(@"[{""tag_name"":""v0.2.10-preview"",""draft"":false},{""tag_name"":""v0.2.9"",""draft"":false},{""tag_name"":""v1.0.0"",""draft"":true},{""tag_name"":""x"",""draft"":false}]");
+        Check(Updates.Latest(new MemoryStream(json))==new Version(0,2,10),"published preview ordering");
+        foreach(var data in new[]{new byte[1048577],System.Text.Encoding.UTF8.GetBytes("[]")}){
+            try{Updates.Latest(new MemoryStream(data));throw new Exception("invalid response accepted");}
+            catch(InvalidDataException){Check(true,"invalid release list");}
+        }
         string name="OpenAI.Codex_26.1209.5187.0_x64__2p2nqsd0c76g0";
         string next=name.Replace(Package.Baseline,"27.1.2.3");
         Check(Package.SelectMain(new[]{name})==name,"baseline identity");
@@ -72,6 +79,21 @@ internal static class NativeTests {
             Reject(()=>p.Validate(false),"invalid configuration");
         }
         File.WriteAllText(p.Config,ProfileStore.StoreLine);
+        string id=Guid.NewGuid().ToString("N"),ticketText=id+"|Reopen|1-2-3-4_-_-";
+        ProfileStore.WriteNew(p.PathOf("reopen.pending"),ticketText);
+        DateTime boot=DateTime.UtcNow.AddHours(2);
+        Reject(()=>Recovery.Inspect(p,2,boot,false,false),"missing receipts");
+        ProfileStore.WriteNew(p.PathOf(id+".claim"),id);
+        ProfileStore.WriteNew(p.PathOf(id+".started"),"123");
+        ProfileStore.WriteNew(p.PathOf(id+".ready"),"123");
+        Reject(()=>Recovery.Inspect(p,2,DateTime.UtcNow,false,false),"same boot");
+        Reject(()=>Recovery.Inspect(p,2,boot,true,false),"active app");
+        Reject(()=>Recovery.Inspect(p,2,boot,false,true),"process residue");
+        Reject(()=>Recovery.Inspect(p,3,boot,false,false),"wrong slot");
+        Reject(()=>Recovery.Archive(p,ticketText,()=>ticketText+"x"),"approval race");
+        Check(Recovery.Inspect(p,2,boot,false,false)==ticketText,"legacy interrupted launch");
+        Recovery.Archive(p,ticketText,()=>Recovery.Inspect(p,2,boot,false,false));
+        Check(!p.Pending&&File.ReadAllText(p.PathOf(id+".interrupted"))==ticketText,"archive without relaunch");
         ProfileStore.WriteNew(p.PathOf("reopen.pending"),"ticket");
         Check(p.Pending,"pending");
         try{ProfileStore.WriteNew(p.PathOf("reopen.pending"),"replaced");}

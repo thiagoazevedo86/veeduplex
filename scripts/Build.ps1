@@ -7,7 +7,7 @@ $appx="$gac\Microsoft.Windows.Appx.PackageManager.Commands\v4.0_10.0.0.0__31bf38
 Push-Location (Split-Path $PSScriptRoot)
 try {
     if (!(Test-Path -LiteralPath assets\VeeDuplex.ico)) { & "$PSScriptRoot\Build-Icon.ps1" }
-    & "$fx\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /out:VeeDuplex.build.exe /win32manifest:src\app.manifest /win32icon:assets\VeeDuplex.ico /resource:assets\VeeDuplex.ico,VeeDuplex.ico "/r:$sma" "/r:$appx" /r:System.Xml.Linq.dll /r:System.Management.dll "/reference:$fx\WPF\PresentationFramework.dll" "/reference:$fx\WPF\PresentationCore.dll" "/reference:$fx\WPF\WindowsBase.dll" "/reference:$fx\System.Xaml.dll" /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:Microsoft.CSharp.dll src\*.cs
+    & "$fx\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /out:VeeDuplex.build.exe /win32manifest:src\app.manifest /win32icon:assets\VeeDuplex.ico /resource:assets\VeeDuplex.ico,VeeDuplex.ico "/r:$sma" "/r:$appx" /r:System.Xml.Linq.dll /r:System.Management.dll /r:System.Runtime.Serialization.dll "/reference:$fx\WPF\PresentationFramework.dll" "/reference:$fx\WPF\PresentationCore.dll" "/reference:$fx\WPF\WindowsBase.dll" "/reference:$fx\System.Xaml.dll" /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:Microsoft.CSharp.dll src\*.cs
     if ($LASTEXITCODE) { throw 'Build failed. Close only VeeDuplex before building.' }
     if ($PreviewOnly) { return }
     if (Get-Process VeeDuplex -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq (Join-Path $PWD 'VeeDuplex.exe')}) {

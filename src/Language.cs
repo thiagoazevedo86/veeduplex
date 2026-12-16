@@ -11,11 +11,28 @@ partial class Duplex {
     static readonly string LanguagePath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VeeDuplex.UI","language.txt");
     static int locale;
     static readonly Dictionary<string,string[]> Copy=new Dictionary<string,string[]>{
+        {"about", new[]{"Sobre","About","Acerca de"}},
+        {"by", new[]{"Criado por Thiago Azevedo na Veelix. Desenvolvemos software para simplificar o seu dia a dia.","Created by Thiago Azevedo at Veelix. We build software to simplify everyday work.","Creado por Thiago Azevedo en Veelix. Desarrollamos software para simplificar tu día a día."}},
+        {"manual", new[]{"Consulte o GitHub para verificar a versão do VeeDuplex. A instalação é manual.","Check GitHub for VeeDuplex releases. Installation is manual.","Consulta GitHub para verificar la versión de VeeDuplex. La instalación es manual."}},
+        {"updates", new[]{"Verificar atualizações","Check for updates","Buscar actualizaciones"}},
+        {"downloads", new[]{"Ver versões no GitHub","View releases on GitHub","Ver versiones en GitHub"}},
+        {"available", new[]{"VeeDuplex {0} disponível no GitHub.","VeeDuplex {0} is available on GitHub.","VeeDuplex {0} disponible en GitHub."}},
+        {"current", new[]{"VeeDuplex atualizado.","VeeDuplex is up to date.","VeeDuplex está actualizado."}},
+        {"offline", new[]{"Não foi possível verificar. Tente novamente.","Could not check for updates. Try again.","No se pudo comprobar. Inténtalo de nuevo."}},
+        {"resetConsent", new[]{"Voltar a pedir confirmação do ChatGPT","Ask about ChatGPT updates again","Volver a preguntar por cambios en ChatGPT"}},
+        {"cleared", new[]{"Preferência redefinida.","Preference reset.","Preferencia restablecida."}},
+        {"saveError", new[]{"Não foi possível salvar a preferência.","Could not save preference.","No se pudo guardar la preferencia."}},
+        {"remember", new[]{"Lembrar para este pacote e futuras versões que passarem nas verificações. Desfaça em Sobre.","Remember for this package and later versions that pass checks. Reset in About.","Recordar para este paquete y versiones posteriores que pasen las comprobaciones. Revoca en Acerca de."}},
+        {"recover", new[]{"Arquivar o registro de reabertura interrompida antes da última inicialização? O perfil ficará fechado.","Archive the interrupted launch record from before the last boot? The profile will remain closed.","¿Archivar el registro de reapertura interrumpida antes del último arranque? El perfil seguirá cerrado."}},
+        {"recovered", new[]{"Registro arquivado. Confira o perfil antes de abrir.","Record archived. Check the profile before opening.","Registro archivado. Comprueba el perfil antes de abrir."}},
+        {"legacy", new[]{"Outra versão do VeeDuplex está em execução. Encerre apenas o VeeDuplex perto do relógio e tente novamente.","Another VeeDuplex version is running. Exit only VeeDuplex from the tray and retry.","Otra versión de VeeDuplex está abierta. Cierra solo VeeDuplex junto al reloj y vuelve a intentarlo."}},
+        {"repair", new[]{"Rever {0} atalho(s) antigo(s) para a instalação atual? Uma cópia será guardada em VeeDuplex.Backups nos dados locais.","Update {0} old shortcut(s) to this installation? Copies will be kept in VeeDuplex.Backups in local app data.","¿Revisar {0} acceso(s) antiguo(s) a esta instalación? Se guardarán copias en VeeDuplex.Backups en los datos locales."}},
+        {"repairError", new[]{"Não foi possível concluir a revisão dos atalhos.","Could not finish checking shortcuts.","No se pudo completar la revisión de accesos."}},
         {"main", new[]{"Principal","Main","Principal"}},
         {"two", new[]{"Perfil 2","Profile 2","Perfil 2"}},
         {"three", new[]{"Perfil 3","Profile 3","Perfil 3"}},
         {"profiles", new[]{"Seus perfis","Your profiles","Tus perfiles"}},
-        {"refresh", new[]{"Atualizar","Refresh","Actualizar"}},
+        {"refresh", new[]{"Rever","Refresh","Revisar"}},
         {"hide", new[]{"Ocultar","Hide","Ocultar"}},
         {"trayHint", new[]{"O X mantém o VeeDuplex perto do relógio.","Closing this panel keeps VeeDuplex in the tray.","Al cerrar, VeeDuplex sigue junto al reloj."}},
         {"editHint", new[]{"Use o lápis para mudar nome, cor e atalho.","Use the pencil to change a name, color or shortcut.","Usa el lápiz para cambiar el nombre, el color o el acceso directo."}},
@@ -42,13 +59,13 @@ partial class Duplex {
         {"first", new[]{"Adicione um perfil para entrar com outra conta na nova janela.","Add a profile to sign in with another account in a new window.","Añade un perfil para iniciar sesión con otra cuenta en una ventana nueva."}},
         {"third", new[]{"Use Adicionar perfil para abrir uma terceira janela.","Select Add profile to open a third window.","Selecciona Añadir perfil para abrir una tercera ventana."}},
         {"tip", new[]{"Dica: clique com o botão direito no ícone perto do relógio para escolher um perfil.","Right-click the tray icon next to the clock to choose a profile.","Haz clic derecho en el icono junto al reloj para elegir un perfil."}},
-        {"needOriginal", new[]{"Abra o ChatGPT pelo menu Iniciar e clique em Atualizar.","Open ChatGPT from the Start menu, then select Refresh.","Abre ChatGPT desde el menú Inicio y selecciona Actualizar."}},
+        {"needOriginal", new[]{"Abra o ChatGPT pelo menu Iniciar e clique em Rever.","Open ChatGPT from the Start menu, then select Refresh.","Abre ChatGPT desde el menú Inicio y selecciona Revisar."}},
         {"unsupported", new[]{"Pacote incompatível. Verifique a instalação oficial do ChatGPT na Microsoft Store.","Incompatible package. Check your official ChatGPT installation in Microsoft Store.","Paquete incompatible. Comprueba tu instalación oficial de ChatGPT en Microsoft Store."}},
         {"standardUser", new[]{"Abra sem executar como administrador.","Run as a standard user.","Ejecuta sin permisos de administrador."}},
         {"noLaunch", new[]{"Abertura cancelada. Nenhum perfil foi iniciado.","Canceled. No profile started.","Se canceló la apertura. No se inició ningún perfil."}},
-        {"newBuild", new[]{"ChatGPT {0} ainda não foi testado. A atualização pode misturar sessões. Confira a conta antes de trabalhar e pare se aparecer a conta errada.\n\nPermitir a abertura de perfis extras nesta versão até fechar o VeeDuplex?","ChatGPT {0} is untested. This update may mix sessions. Check your account before working and stop if the wrong account appears.\n\nAllow extra profiles on this version until VeeDuplex exits?","ChatGPT {0} aún no se ha probado. Esta actualización podría mezclar sesiones. Comprueba la cuenta antes de trabajar y detente si aparece otra cuenta.\n\n¿Permitir perfiles adicionales en esta versión hasta cerrar VeeDuplex?"}},
+        {"newBuild", new[]{"ChatGPT {0} ainda não foi testado. A atualização pode misturar sessões. Confira a conta antes de trabalhar e pare se aparecer a conta errada.\n\nPermitir a abertura de perfis extras com este pacote?","ChatGPT {0} is untested. This update may mix sessions. Check your account before working and stop if the wrong account appears.\n\nAllow extra profiles on this package?","ChatGPT {0} aún no se ha probado. Esta actualización podría mezclar sesiones. Comprueba la cuenta antes de trabajar y detente si aparece otra cuenta.\n\n¿Permitir perfiles adicionales con este paquete?"}},
         {"pending", new[]{"Abertura pendente. Aguarde e atualize. Não apague os perfis.","A window is still opening. Wait and refresh. Keep your profiles intact.","Apertura pendiente. Espera y actualiza. No borres los perfiles."}},
-        {"blocked", new[]{"Não consegui conferir os perfis. Mantenha o ChatGPT original aberto e clique em Atualizar.","Couldn’t verify profiles. Keep the original ChatGPT window open and select Refresh.","No se pudieron verificar los perfiles. Mantén abierta la ventana original de ChatGPT y selecciona Actualizar."}},
+        {"blocked", new[]{"Não consegui conferir os perfis. Mantenha o ChatGPT original aberto e clique em Rever.","Couldn’t verify profiles. Keep the original ChatGPT window open and select Refresh.","No se pudieron verificar los perfiles. Mantén abierta la ventana original de ChatGPT y selecciona Revisar."}},
         {"finishEdit", new[]{"Salve ou cancele a edição antes de mudar de perfil.","Save or cancel your changes before switching profiles.","Guarda o cancela los cambios antes de cambiar de perfil."}},
         {"trayTitle", new[]{"VeeDuplex • Seus perfis","VeeDuplex • Your profiles","VeeDuplex • Tus perfiles"}},
         {"manage", new[]{"Gerenciar perfis","Manage profiles","Gestionar perfiles"}},
@@ -134,7 +151,7 @@ partial class Duplex {
             }catch(Exception){Note(T("languageError"),true);return;}
             locale=n;language.Content=languages[n]+"   ▾";
             for(int i=0;i<3;i++)if(!customNames[i])names[i]=T(i==0?"main":i==1?"two":"three");
-            refresh.Content=T("refresh");hide.Content=T("hide");tip.Text=T("trayHint");
+            aboutButton.Content=T("about");refresh.Content=T("refresh");hide.Content=T("hide");tip.Text=T("trayHint");
             if(tray!=null)tray.Text=T("trayTitle");
             AutomationProperties.SetName(language,T("language"));language.ToolTip=T("language");
             Render();Note(T("switchLanguage"));

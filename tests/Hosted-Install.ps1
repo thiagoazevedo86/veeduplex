@@ -139,9 +139,9 @@ try {
     $exe=Join-Path $base 'VeeDuplex.exe'
     $link=Join-Path $start 'VeeDuplex Desktop.lnk'
     $key='HKCU:\Software\Veelix\VeeDuplex'
-    $current='{6116A014-532E-4672-813E-60139851E379}'
-    $product=if($Previous){'{CFBB50A7-5184-4C91-B993-A1C37019C826}'}else{$current}
-    $baseline=if($Previous){'0.2.0'}else{'0.2.1'}
+    $current='{C6B9EBE4-28B6-4C22-9685-3545299D7034}'
+    $product=if($Previous){'{6116A014-532E-4672-813E-60139851E379}'}else{$current}
+    $baseline=if($Previous){'0.2.1'}else{'0.2.2'}
     $portable=Join-Path $homeDir ('QA port'+[char]225+'til')
     Expand-Archive "$PSScriptRoot\VeeDuplex-Portable.zip" $portable
     $expected=(Get-FileHash "$portable\VeeDuplex\VeeDuplex.exe").Hash

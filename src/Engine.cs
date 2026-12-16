@@ -47,6 +47,27 @@ internal sealed class Engine {
         }catch(Exception){}
         return "Blocked";
     }
+    internal static bool TryRecover(Func<int,bool> confirm){
+        try{
+            var engine=new Engine();
+            var before=engine.Capture();
+            for(int slot=2;slot<=3;slot++){
+                var profile=engine.Profiles[slot];
+                if(!profile.Pending)continue;
+                var boot=Recovery.Boot();
+                var approved=Recovery.Inspect(profile,slot,boot,before.Apps[slot]!=null,before.Residue[slot]);
+                if(!confirm(slot))return false;
+                Recovery.Archive(profile,approved,()=>{
+                    engine.package.Recheck();
+                    var now=engine.Capture();
+                    now.Unchanged(before);
+                    return Recovery.Inspect(profile,slot,boot,now.Apps[slot]!=null,now.Residue[slot]);
+                });
+                return true;
+            }
+        }catch(Exception){ /* Keep the profile blocked if any evidence is missing. */ }
+        return false;
+    }
     string Launch(int slot,string mode,DesktopState before){
         var profile=Profiles[slot];
         string request=Guid.NewGuid().ToString("N");

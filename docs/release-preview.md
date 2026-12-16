@@ -1,4 +1,8 @@
-# VeeDuplex v0.2.1-preview · Windows 11 x64
+# VeeDuplex v0.2.2-preview · Windows 11 x64
+
+**About → Check for updates** queries GitHub on demand. This preview adds optional remembered compatibility consent, older panel detection, backed-up shortcut repair and conservative recovery after an interrupted reopen. Exit the old VeeDuplex panel from the tray before updating. Keep ChatGPT open. Verify your account after every update.
+
+Unsigned Windows preview. Stop if Windows warns you. Keep protections enabled. The portable ZIP and per-user installer preserve local profiles. Extra profiles may store credentials in files.
 
 Uma instalação do ChatGPT da Microsoft Store, até três janelas com perfis locais. Projeto independente. Esta prévia usa o Windows Installer por usuário e dispensa administrador. Português, English, Español.
 
@@ -10,4 +14,4 @@ Uma instalação do ChatGPT da Microsoft Store, até três janelas com perfis lo
 
 Abra primeiro a janela original. Entre em outras contas apenas pelo aplicativo oficial. Os perfis adicionais podem guardar credenciais em arquivo e são preservados na remoção. Use pastas de trabalho separadas. Três logins simultâneos e o SmartScreen em uma instalação limpa não foram validados. Atualizações do aplicativo oficial podem interromper a compatibilidade.
 
-[Português](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/README.md) · [English](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/README.en.md) · [Español](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/README.es.md) · [Privacy](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/PRIVACY.md) · [Code signing policy](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.1-preview/SECURITY.md)
+[Português](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.2-preview/README.pt-BR.md) · [English](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.2-preview/README.md) · [Español](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.2-preview/README.es.md) · [Privacy](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.2-preview/PRIVACY.md) · [Code signing policy](https://github.com/thiagoazevedo86/veeduplex/blob/v0.2.2-preview/SECURITY.md)

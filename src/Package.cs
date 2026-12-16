@@ -24,6 +24,11 @@ internal sealed class Package {
             new[]{v.Major,v.Minor,v.Build,v.Revision}.Max()<=65535&&v>=new Version(Baseline),"Unsupported");
         return String.Join("_",parts);
     }
+    internal static bool Covered(string version,string minimum){
+        Version floor,build;
+        return Version.TryParse(minimum,out floor)&&floor.Revision>=0&&floor.ToString()==minimum&&floor>new Version(Baseline)&&
+            Version.TryParse(version,out build)&&build>=floor;
+    }
     internal static bool Approved(string version,Func<string,bool> confirm){
         return version==Baseline||(confirm!=null&&confirm(version));
     }

@@ -1,7 +1,7 @@
 # Called by the non-admin guest of Hosted-Install.ps1 only.
 if (!$Guest -or $admin -or !$identity.Name.Split('\')[-1].StartsWith('VeeQA')) {throw 'Guest only'}
 $newProduct=if($Previous){$current}else{'{24A3EB05-BB2B-4559-93D9-2F5C30962588}'}
-$candidate=if($Previous){'0.2.1'}else{'0.2.2'}
+$candidate=if($Previous){'0.2.2'}else{'0.2.3'}
 $next=Get-Content "$PSScriptRoot\expected.txt" -Raw
 $next=$next.Trim()
 if ($next -eq $expected -or $next -notmatch '^[A-F0-9]{64}$') {throw 'Need distinct builds'}
@@ -71,6 +71,8 @@ Invoke-TestProgram "$PSScriptRoot\NextSetup.exe" '--quiet'
 Assert-Upgrade 'reinstall'
 Invoke-TestProgram "$PSScriptRoot\VeeDuplex-Setup.exe" '--quiet' 1603
 Assert-Upgrade 'downgrade rejected with 1603'
+Invoke-ProfileProbe 'repair'
+Record 'PASS custom link ignored, decline, repair, backup and repeat'
 Invoke-TestProgram "$env:SystemRoot\System32\msiexec.exe" "/x $newProduct /qn /norestart"
 Assert-Clean
 if (@($installer.ProductsEx($newProduct,'',2)).Count -ne 0 -or (Compare-Object $before @(Get-ProfileSnapshot))) {

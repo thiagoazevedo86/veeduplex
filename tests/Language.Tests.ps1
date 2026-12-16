@@ -4,7 +4,7 @@ Describe 'Languages and icon' {
     $entries=[regex]::Matches($catalog,'\{"([A-Za-z]+)", new\[\]\{"([^"]+)","([^"]+)","([^"]+)"\}\}')
     $keys=@($entries | ForEach-Object {$_.Groups[1].Value})
     It 'provides three nonempty translations for each entry' {
-        $keys.Count | Should Be 73
+        $keys.Count | Should Be 90
         @($keys | Sort-Object -Unique).Count | Should Be $keys.Count
         foreach ($entry in $entries) {
             foreach($index in 2,3,4) { [bool]$entry.Groups[$index].Value.Trim() | Should Be $true }

@@ -14,7 +14,7 @@ internal class UpgradeProbe {
         try {
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             Require(WindowsIdentity.GetCurrent().Name.Split('\\').Last().StartsWith("VeeQA"));
-            Require(args.Length == 1 && (args[0]=="seed" || args[0]=="check"));
+            Require(args.Length == 1 && (args[0]=="seed" || args[0]=="check" || args[0]=="repair"));
             bool seed = args[0]=="seed";
             string folder = Path.Combine(local, "VeeDuplex Desktop");
             Require(Path.GetFullPath(folder+"\\")==AppDomain.CurrentDomain.BaseDirectory);
@@ -53,6 +53,30 @@ internal class UpgradeProbe {
             }
             Require(names.SequenceEqual((string[])type.GetField("names",Instance).GetValue(panel)));
             Require(colors.SequenceEqual((int[])type.GetField("colors",Instance).GetValue(panel)));
+            var old=Path.Combine(local,"Legacy","VeeDuplex.exe");
+            if(seed){
+                Directory.CreateDirectory(Path.GetDirectoryName(old));
+                File.Copy(Path.Combine(folder,"VeeDuplex.exe"),old);
+            }
+            if(args[0]=="repair"){
+                dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+                var path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"VeeDuplex.lnk");
+                dynamic link=shell.CreateShortcut(path);
+                link.TargetPath=old;link.Arguments="--custom";link.Save();
+                var method=type.GetMethod("RepairLinks",Instance);
+                Func<int,bool> unexpected=n=>{throw new Exception("Unexpected repair");};
+                method.Invoke(panel,new object[]{unexpected});
+                link.Arguments="";link.Save();
+                var bytes=File.ReadAllBytes(path);
+                int asked=0;
+                Func<int,bool> prompt=n=>{Require(n==1);return ++asked==2;};
+                method.Invoke(panel,new object[]{prompt});
+                Require(asked==1&&File.ReadAllBytes(path).SequenceEqual(bytes));
+                method.Invoke(panel,new object[]{prompt});
+                Require(asked==2&&(string)shell.CreateShortcut(path).TargetPath==Path.Combine(folder,"VeeDuplex.exe"));
+                Require(File.ReadAllBytes(Directory.GetFiles(Path.Combine(local,"VeeDuplex.Backups")).Single()).SequenceEqual(bytes));
+                method.Invoke(panel,new object[]{unexpected});
+            }
             return 0;
         } catch(Exception ex) {
             File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"ProbeError.txt"),ex.GetBaseException().ToString());

@@ -66,7 +66,7 @@ partial class Duplex : Window {
     readonly bool example;
     public Duplex(bool demo=false){
         example=demo;
-        Title="VeeDuplex"; Width=502;SizeToContent=SizeToContent.Height;ResizeMode=ResizeMode.CanMinimize;
+        Title="VeeDuplex "+Current; Width=502;SizeToContent=SizeToContent.Height;ResizeMode=ResizeMode.CanMinimize;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         FontFamily=new FontFamily("Segoe UI");Background=Ink("F6F7FB");
         var icons=new IconBitmapDecoder(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad); Icon=icons.Frames[icons.Frames.Count-1];
@@ -84,7 +84,8 @@ partial class Duplex : Window {
         feedback.Margin=new Thickness(2,5,2,14);feedback.MinHeight=36;body.Children.Add(feedback);
         var footer=new DockPanel{Margin=new Thickness(0,3,0,0)};
         hide=Btn(T("hide"),false,Hide);Right(footer,hide);
-        tip=Text(T("trayHint"),12,"56617A");footer.Children.Add(tip);
+        aboutButton=Btn(T("about"),false,About);aboutButton.Margin=new Thickness(4,0,6,0);Right(footer,aboutButton);
+        tip=Text(T("trayHint"),12,"56617A");tip.TextWrapping=TextWrapping.Wrap;footer.Children.Add(tip);
         body.Children.Add(footer);
         Content=new ScrollViewer{Background=Background,Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(310,SystemParameters.WorkArea.Height-75)};
         Closing+=(o,e)=>{if(!quitting){e.Cancel=true;Hide();}};
@@ -122,13 +123,13 @@ partial class Duplex : Window {
             stack.Children.Add(Text(desc,13,state=="Visible"?"08734F":"596781"));row.Children.Add(stack);rows.Children.Add(Card(row));
         }
     }
+    bool askedRecovery;
     string consentedVersion;
     bool ConfirmBuild(string version){
         return (bool)Dispatcher.Invoke(new Func<bool>(()=>{
-            if(consentedVersion==version)return true;
+            if(consentedVersion==version||Package.Covered(version,Floor()))return true;
             Show();WindowState=WindowState.Normal;Activate();
-            if(MessageBox.Show(this,String.Format(T("newBuild"),version),"VeeDuplex",MessageBoxButton.YesNo,
-                MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
+            if(!AskBuild(version))return false;
             consentedVersion=version;
             return true;
         }));
@@ -152,20 +153,29 @@ partial class Duplex : Window {
                     return;
                 }
                 status=Call(0,"Status");
+                if(slot==0&&status=="PendingLaunch"&&!askedRecovery&&Engine.TryRecover(n=>
+                    (bool)Dispatcher.Invoke(new Func<bool>(()=>{
+                        askedRecovery=true;queued=0;
+                        return MessageBox.Show(this,names[n-1]+"\n\n"+T("recover"),"VeeDuplex",
+                            MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+                    })))){
+                    result="Recovered";status=Call(0,"Status");
+                }
             }catch(Exception){}
             Dispatcher.BeginInvoke(new Action(()=>{
                 working=false;refresh.IsEnabled=true;
                 string[] values=status.Split(',');
                 if(values.Length==2){
                     states=new[]{"Visible",values[0],values[1]};
-                    if(result=="Declined"){queued=0;Note(T("noLaunch"));}
+                    if(result=="Recovered"){queued=0;Note(T("recovered"));}
+                    else if(result=="Declined"){queued=0;Note(T("noLaunch"));}
                     else if(slot!=0&&result!="Ready"&&result!="Visible") Note(T("unconfirmed"),true);
                     else if(result=="Ready")Note(T("ready"));
                     else if(values[0]=="Create")Note(T("first"));
                     else if(values[1]=="Create")Note(T("third"));
                     else Note(T("tip"));
                 }else{
-                    states=new[]{"Blocked","Blocked","Blocked"};
+                    queued=0;states=new[]{"Blocked","Blocked","Blocked"};
                     Note(status=="OpenOriginal"?T("needOriginal"):status=="Unsupported"?T("unsupported"):status=="PendingLaunch"?T("pending"):T("blocked"),true);
                 }
                 Render();Next();
@@ -197,6 +207,7 @@ partial class Duplex : Window {
                 menu.Items.Add(names[i],Badge(i,colors[i],32),(s,a)=>Pick(n));
             }
             menu.Items.Add(new Forms.ToolStripSeparator());
+            menu.Items.Add(T("about"),null,(s,a)=>{Show();Activate();About();});
             menu.Items.Add(T("exit"),null,(s,a)=>{
                 if(working||editing){Show();Activate();Note(T("finish"));return;}
                 quitting=true;tray.Visible=false;tray.Dispose();Close();
@@ -227,11 +238,24 @@ partial class Duplex : Window {
         if(args.Length>0&&(args.Length!=2||args[0]!="--profile"||!int.TryParse(args[1],out requested)||requested<1||requested>3)) return;
         bool first;
         using(var singleton=new Mutex(true,Instance,out first)){
+            string marker=Instance+".Version."+Current;
             if(!first){
+                Mutex existing;
+                if(!Mutex.TryOpenExisting(marker,out existing)){MessageBox.Show(T("legacy"),"VeeDuplex");return;}
+                existing.Dispose();
                 try{using(var signal=EventWaitHandle.OpenExisting(SignalName(requested))){signal.Set();}}catch(WaitHandleCannotBeOpenedException){}
                 return;
             }
-            var panel=new Duplex();panel.InstallTray();
+            using(var versionLock=new Mutex(false,marker)){
+            var panel=new Duplex();
+            try{
+                panel.RepairLinks(count=>{
+                    requested=0;
+                    return MessageBox.Show(String.Format(T("repair"),count),"VeeDuplex",MessageBoxButton.YesNo,
+                        MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+                });
+            }catch{requested=0;MessageBox.Show(T("repairError"),"VeeDuplex");}
+            panel.InstallTray();
             var signals=new EventWaitHandle[4];var waits=new RegisteredWaitHandle[4];
             for(int i=0;i<4;i++){
                 int n=i;
@@ -243,6 +267,7 @@ partial class Duplex : Window {
             panel.Loaded+=(s,e)=>{panel.queued=requested;panel.Run(0,"Status");};
             app.Run(panel);
             for(int i=0;i<4;i++){waits[i].Unregister(null);signals[i].Dispose();}
+            }
         }
     }
 }
