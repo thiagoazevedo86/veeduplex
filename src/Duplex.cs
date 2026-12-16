@@ -224,8 +224,8 @@ partial class Duplex : Window {
         if(args.Length>0&&args[0]=="--worker"){Environment.ExitCode=Engine.Worker(args);return;}
         var app=new Application();
         InitLanguage(args);
-        if((args.Length==2||args.Length==3)&&(args[0]=="--preview"||args[0]=="--preview-edit")){
-            var preview=new Duplex(true);preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen"};preview.Render();if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
+        if((args.Length==2||args.Length==3)&&(args[0]=="--preview"||args[0]=="--preview-about"||args[0]=="--preview-edit")){
+            var preview=new Duplex(true);preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen"};preview.Render();if(args[0]=="--preview-about")preview.About();else if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
             var view=(FrameworkElement)preview.Content;view.Measure(new Size(484,700));view.Arrange(new Rect(new Size(484,view.DesiredSize.Height)));view.UpdateLayout();
             var bitmap=new RenderTargetBitmap(484,(int)Math.Ceiling(view.ActualHeight),96,96,PixelFormats.Pbgra32);bitmap.Render(view);
             var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bitmap));

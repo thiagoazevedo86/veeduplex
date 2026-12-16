@@ -35,7 +35,7 @@ partial class Duplex {
     void About(){
         if(!IsEnabled||working)return;
         var body=new StackPanel{Margin=new Thickness(22)};
-        var dlg=Dialog(T("about")+" VeeDuplex",body);
+
         var brand=new DockPanel();
         brand.Children.Add(new Image{Source=Icon,Width=40,Height=40,Margin=new Thickness(0,0,12,0)});
         brand.Children.Add(Text("VeeDuplex "+Current+" Preview",20,"151C36",true));
@@ -59,17 +59,19 @@ partial class Duplex {
         };
         body.Children.Add(check);body.Children.Add(releases);
         var reset=Btn(T("resetConsent"),false,()=>{
-            consentedVersion=null;status.Text=Remember("")?T("cleared"):T("saveError");
+            consentedVersion=null;status.Text=Remember("")?T("cleared"):T("preferenceError");
         });
         reset.Margin=new Thickness(0,8,0,0);body.Children.Add(reset);
-        dlg.ShowDialog();
+        if(example){body.Width=398;Content=body;return;}
+        Dialog(T("about")+" VeeDuplex",body).ShowDialog();
     }
     bool AskBuild(string version){
         var body=new StackPanel{Margin=new Thickness(22)};
         var dlg=Dialog("VeeDuplex",body);
         body.Children.Add(Text("ChatGPT · "+version,19,"151C36",true));
         body.Children.Add(Paragraph(String.Format(T("newBuild"),version)));
-        var remember=new CheckBox{Content=Paragraph(T("remember")),VerticalContentAlignment=VerticalAlignment.Center};
+        var choice=Paragraph(T("remember"));choice.Width=320;
+        var remember=new CheckBox{Content=choice,VerticalContentAlignment=VerticalAlignment.Center};
         body.Children.Add(remember);
         var actions=new DockPanel();
         Right(actions,Btn(T("open"),true,()=>dlg.DialogResult=true));
@@ -77,7 +79,7 @@ partial class Duplex {
         cancel.IsDefault=true;cancel.IsCancel=true;cancel.HorizontalAlignment=HorizontalAlignment.Left;
         actions.Children.Add(cancel);body.Children.Add(actions);
         if(dlg.ShowDialog()!=true)return false;
-        if(remember.IsChecked==true&&!Remember(version))MessageBox.Show(this,T("saveError"),"VeeDuplex");
+        if(remember.IsChecked==true&&!Remember(version))MessageBox.Show(this,T("preferenceError"),"VeeDuplex");
         return true;
     }
 }

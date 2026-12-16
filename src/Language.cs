@@ -21,7 +21,7 @@ partial class Duplex {
         {"offline", new[]{"Não foi possível verificar. Tente novamente.","Could not check for updates. Try again.","No se pudo comprobar. Inténtalo de nuevo."}},
         {"resetConsent", new[]{"Voltar a pedir confirmação do ChatGPT","Ask about ChatGPT updates again","Volver a preguntar por cambios en ChatGPT"}},
         {"cleared", new[]{"Preferência redefinida.","Preference reset.","Preferencia restablecida."}},
-        {"saveError", new[]{"Não foi possível salvar a preferência.","Could not save preference.","No se pudo guardar la preferencia."}},
+        {"preferenceError", new[]{"Não foi possível salvar a preferência.","Could not save preference.","No se pudo guardar la preferencia."}},
         {"remember", new[]{"Lembrar para este pacote e futuras versões que passarem nas verificações. Desfaça em Sobre.","Remember for this package and later versions that pass checks. Reset in About.","Recordar para este paquete y versiones posteriores que pasen las comprobaciones. Revoca en Acerca de."}},
         {"recover", new[]{"Arquivar o registro de reabertura interrompida antes da última inicialização? O perfil ficará fechado.","Archive the interrupted launch record from before the last boot? The profile will remain closed.","¿Archivar el registro de reapertura interrumpida antes del último arranque? El perfil seguirá cerrado."}},
         {"recovered", new[]{"Registro arquivado. Confira o perfil antes de abrir.","Record archived. Check the profile before opening.","Registro archivado. Comprueba el perfil antes de abrir."}},
