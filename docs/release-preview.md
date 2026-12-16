@@ -1,6 +1,6 @@
 # VeeDuplex 0.2.4 Beta · Windows 11 x64
 
-Use **Add profile** to open a fourth window. Existing profiles keep their folders and labels. **About → Support the project** opens the project website.
+Use **Add profile** to open a fourth window. Existing profiles keep their folders and labels. **About → Support the project** opens the maintainer’s GitHub Sponsors profile in your browser.
 
 **About → Check for updates** queries GitHub on demand. If a saved window opened but its confirmation was delayed, the manager now verifies both processes and their servers twice before completing the record. It never replays the launch. If the records disagree, the panel stays blocked. Exit the old VeeDuplex panel from the tray before updating. Keep ChatGPT open. Verify your account after every update.
 

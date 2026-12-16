@@ -2,7 +2,7 @@
 
 # VeeDuplex · Beta
 
-[Support the project](https://veeduplex.veelix.com.br/?lang=en#support)
+[Support on GitHub Sponsors](https://github.com/sponsors/thiagoazevedo86) · One-time or monthly contributions are optional. All features remain free.
 
 The 0.2.4 Beta source adds a fourth local profile. The 0.2.3 download supports three. Use **Add profile** again after setting up profile 3.
 

@@ -31,7 +31,7 @@ partial class Duplex {
         {"main", new[]{"Principal","Main","Principal"}},
         {"two", new[]{"Perfil 2","Profile 2","Perfil 2"}},
         {"four", new[]{"Perfil 4","Profile 4","Perfil 4"}},
-        {"support", new[]{"Apoiar o projeto","Support the project","Apoyar el proyecto"}},
+        {"support", new[]{"Apoiar no GitHub Sponsors","Support via GitHub Sponsors","Apoyar en GitHub Sponsors"}},
         {"fourth", new[]{"Use Adicionar perfil para abrir a quarta janela.","Select Add profile to open a fourth window.","Selecciona Añadir perfil para abrir la cuarta ventana."}},
         {"three", new[]{"Perfil 3","Profile 3","Perfil 3"}},
         {"profiles", new[]{"Seus perfis","Your profiles","Tus perfiles"}},

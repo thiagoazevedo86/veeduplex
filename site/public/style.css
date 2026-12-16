@@ -42,5 +42,6 @@ h1{font-size:clamp(58px,5.9vw,84px);letter-spacing:-.029em;line-height:1.04;font
 #support{border-top:1px solid #ffffff20}
 #support p{max-width:54ch;margin:0 auto 24px;line-height:1.6}
 #support a{display:inline-flex;max-width:100%;padding:12px 18px}
-#support [hidden]{display:none}
+#give::before{content:"♡";font-size:1.4em;line-height:1}
+#support a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 #supportLink{color:inherit}

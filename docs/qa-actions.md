@@ -92,3 +92,7 @@ The fourth slot uses lab-03. Older label files retain their original six lines, 
 The local Chrome demo was tested at 320, 390, 768, 1024 and 1440 CSS pixels in Portuguese, English and Spanish. Opening and renaming the fourth simulated profile, navigating to support and hiding the pending payment link passed. Keep the public downloads at 0.2.3 until real fourth-window creation, restore, persistence and hosted MSI upgrade tests pass. The website should be deployed with the support anchor before the app is released.
 
 Local verification passed 146 synthetic checks, legacy label migration, installer payload, portable checksums and nine localized previews. One raw status read returned Blocked between successful checks. Four subsequent read-only runs passed all 148 checks. The cause was not determined. Retain the existing bounded status retries and never retry a launch automatically.
+
+## GitHub Sponsors integration
+
+Verified the public maintainer page signed out. The funding file, three READMEs, About action and website target thiagoazevedo86. Windows verification checks these destinations before building. Local checks passed 146 synthetic tests, migration, unsigned package integrity and nine previews. The Chrome demo passed in all three languages at 320, 390, 768, 1024 and 1440 pixels, including the visible link and localized voluntary support message. No financial transaction was performed. The previous hidden-link check above describes the earlier staging state.

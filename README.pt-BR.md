@@ -2,7 +2,7 @@
 
 # VeeDuplex
 
-[Apoiar o projeto](https://veeduplex.veelix.com.br/?lang=pt#support)
+[Apoiar no GitHub Sponsors](https://github.com/sponsors/thiagoazevedo86) · Contribuições avulsas ou mensais são opcionais. Todos os recursos continuam gratuitos.
 
 O código da versão 0.2.4 Beta permite um quarto perfil local. O download 0.2.3 oferece três. Após configurar o perfil 3, use **Adicionar perfil** novamente.
 

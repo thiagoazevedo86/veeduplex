@@ -1,6 +1,13 @@
 $ErrorActionPreference='Stop'
 Push-Location (Split-Path $PSScriptRoot)
 try {
+    $support='https://github.com/sponsors/thiagoazevedo86'
+    if((Get-Content .github/FUNDING.yml -Raw).Trim() -cne 'github: [thiagoazevedo86]'){throw 'Unexpected funding account'}
+    foreach($file in 'README.md','README.pt-BR.md','README.es.md','src/About.cs','site/public/index.html'){
+        $target=if($file.EndsWith('.cs')){'Visit("'+$support+'")'}elseif($file.EndsWith('.html')){'id="give" href="'+$support+'" target="_blank" rel="noopener noreferrer"'}else{']('+$support+')'}
+        if(!(Get-Content -Raw -LiteralPath $file).Contains($target)){throw "Invalid Sponsors link in $file"}
+    }
+    Write-Host 'PASS GitHub Sponsors destinations'
     & .\scripts\Build.ps1 -PreviewOnly
     & .\scripts\Test-Native.ps1
     & .\scripts\Build-Installer.ps1

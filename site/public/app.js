@@ -285,24 +285,18 @@ function activate(i,start=false){
  row.classList.add('flash')
  row.querySelector('.act').focus({preventScroll:true})
 }
-// Enable only after the maintainer has verified the public payout profile.
-const sponsorsEnabled=false
 function support(id){
  const [demo,link,title,description,give,star]=[
-  ['Prévia 0.2.4 · 3 perfis na versão 0.2.3','Apoiar','Apoie o VeeDuplex','O VeeDuplex é gratuito. Uma estrela no GitHub ajuda outras pessoas a encontrar o projeto.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
-  ['0.2.4 preview · 3 profiles in 0.2.3','Support','Support VeeDuplex','VeeDuplex is free. A star on GitHub helps others discover the project.','Support via GitHub Sponsors','Star on GitHub'],
-  ['Avance de 0.2.4 · 3 perfiles en 0.2.3','Apoyar','Apoya VeeDuplex','VeeDuplex es gratuito. Una estrella en GitHub ayuda a otras personas a descubrir el proyecto.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
+  ['Prévia 0.2.4 · 3 perfis na versão 0.2.3','Apoiar','Apoie o VeeDuplex','Apoie o desenvolvimento e os testes do VeeDuplex com uma contribuição avulsa ou mensal. O apoio é opcional e todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
+  ['0.2.4 preview · 3 profiles in 0.2.3','Support','Support VeeDuplex','Help develop and test VeeDuplex with a one-time or monthly contribution. Support is optional and every feature stays free.','Support via GitHub Sponsors','Star on GitHub'],
+  ['Avance de 0.2.4 · 3 perfiles en 0.2.3','Apoyar','Apoya VeeDuplex','Apoya el desarrollo y las pruebas de VeeDuplex con una aportación única o mensual. El apoyo es opcional y todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
  ][id]
  $('#demoVersion').textContent=demo
  $('#supportLink').textContent=link
  $('#supportTitle').textContent=title
  $('#supportText').textContent=description
  $('#star').textContent=star+' ↗'
- if(sponsorsEnabled){
-  $('#give').href='https://github.com/sponsors/thiagoazevedo86'
-  $('#give').textContent=give+' ↗'
-  $('#give').hidden=false
- }
+ $('#give').textContent=give+' ↗'
 }
 function translate(){
  const id=languages.indexOf(lang.value)
