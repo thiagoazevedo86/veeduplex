@@ -12,14 +12,14 @@ try {
         [void][IO.Directory]::CreateDirectory("$PWD\build\payload")
         Copy-Item build\previous\VeeDuplex\VeeDuplex.exe build\payload
     } else {
-        $oldCode='7BAD7C56-2297-4295-9137-04BDB46458F0'
+        $oldCode='EC7BE807-9237-4709-B7D5-FF32897AF78B'
         $newCode='24A3EB05-BB2B-4559-93D9-2F5C30962588'
         foreach($path in 'installer\New-Msi.ps1','installer\Setup.cs','src\AssemblyInfo.cs','src\app.manifest'){
             $file=(Resolve-Path $path).Path
             $text=[IO.File]::ReadAllText($file)
-            if(!$text.Contains('0.2.3')){throw "Revisit fixture version in $path"}
+            if(!$text.Contains('0.2.4')){throw "Revisit fixture version in $path"}
             if($path.EndsWith('.ps1') -and !$text.Contains($oldCode)){throw 'Unexpected product code'}
-            [IO.File]::WriteAllText($file,$text.Replace('0.2.3','0.2.4').Replace($oldCode,$newCode),[Text.Encoding]::UTF8)
+            [IO.File]::WriteAllText($file,$text.Replace('0.2.4','0.2.5').Replace($oldCode,$newCode),[Text.Encoding]::UTF8)
         }
         & .\scripts\Build.ps1 -PreviewOnly
         & .\scripts\Build-Installer.ps1

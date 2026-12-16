@@ -2,9 +2,13 @@
 
 # VeeDuplex · Beta
 
+[Support on GitHub Sponsors](https://github.com/sponsors/thiagoazevedo86) · One-time or monthly contributions are optional. All features remain free.
+
+The 0.2.4 Beta source adds a fourth local profile. The 0.2.3 download supports three. Use **Add profile** again after setting up profile 3.
+
 If a saved window opens before the panel confirms it, wait or select **Refresh**. The manager checks the existing window again without launching another copy.
 
-Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to two more profiles from the system tray or Start menu.
+**0.2.3** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to two more profiles from the system tray or Start menu.
 
 [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
 
@@ -48,7 +52,7 @@ VeeDuplex is an independent project, unaffiliated with OpenAI. The official app 
 2. Run **VeeDuplex-Setup.exe** and open **VeeDuplex Desktop** from Start, or extract **VeeDuplex-Portable.zip** and open **VeeDuplex.exe**. Both run without administrator rights.
 3. Select **+ Add profile**. Read the local storage notice. Confirm only if you agree and your organization allows it.
 4. Sign in with another account **only in the new official ChatGPT window**. Check the account and plan in both windows.
-5. Select **+ Add profile** again for a third window. The button disappears when all three slots are in use.
+5. Select **+ Add profile** again for a third window. The button disappears when all available slots are in use.
 
 ## Choose a language
 

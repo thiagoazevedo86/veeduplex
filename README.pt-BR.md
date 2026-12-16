@@ -2,12 +2,16 @@
 
 # VeeDuplex
 
+[Apoiar no GitHub Sponsors](https://github.com/sponsors/thiagoazevedo86) · Contribuições avulsas ou mensais são opcionais. Todos os recursos continuam gratuitos.
+
+O código da versão 0.2.4 Beta permite um quarto perfil local. O download 0.2.3 oferece três. Após configurar o perfil 3, use **Adicionar perfil** novamente.
+
 [Site e demonstração](https://veeduplex.veelix.com.br/?lang=pt) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md)
 
 [MIT](LICENSE)
 
 
-Abra até três janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras duas têm perfis locais próprios.
+**0.2.3** · Abra até três janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras duas têm perfis locais próprios.
 
 Se a janela já abriu, aguarde ou clique em **Rever**. O painel verifica novamente a janela sem abrir outra cópia.
 
@@ -43,7 +47,7 @@ Escolha **Português**, **English** ou **Español** no topo do painel. A primeir
 2. Escolha uma opção. Execute **VeeDuplex-Setup.exe** e abra **VeeDuplex Desktop** no menu Iniciar. Ou extraia **VeeDuplex-Portable.zip** e abra **VeeDuplex.exe**. Ambas funcionam sem administrador.
 3. Clique em **+ Adicionar perfil**. Leia o aviso de armazenamento local. Se concordar e tiver permissão, confirme.
 4. Entre na outra conta **somente na nova janela do ChatGPT**. Confira o plano em Configurações → Conta.
-5. Quer uma terceira janela? Clique novamente em **+ Adicionar perfil**. Quando os três espaços estão ocupados, esse botão deixa de aparecer.
+5. Quer uma terceira janela? Clique novamente em **+ Adicionar perfil**. Quando todos os espaços estão ocupados, esse botão deixa de aparecer.
 
 ## Personalizar e criar um atalho
 

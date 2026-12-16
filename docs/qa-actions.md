@@ -84,3 +84,15 @@ A live 0.2.2 window had matching launch receipts but its pending file prevented 
 The [build](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785403230) passed 106 native checks and nine renders. The [clean install](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785516573), [migration from 0.2.2](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785520311) and [simulated 0.2.4](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785523931) ran on disposable Windows Server guests. No live login or clean Windows 11 SmartScreen test was performed.
 
 GitHub uses the preview tag suffix so existing 0.2.2 clients can discover the beta. The installed 0.2.2 checker returned 0.2.3. Public downloads matched the tested artifacts. Chrome exceeded the initial five-second page-load timeout. With a longer timeout Chrome passed, as did Edge. Each browser checked three languages, five widths and both original and modified files.
+
+## 0.2.4 Beta working branch
+
+The fourth slot uses lab-03. Older label files retain their original six lines, followed by the new name and color when saved. A three-slot live receipt can only be reconciled without a fourth process or residue. Synthetic tests include a fourth delayed launch and rejection of a fifth profile. Read-only Windows checks returned Visible,Visible,Create for the extra slots, with the original open. No fourth login was attempted.
+
+The local Chrome demo was tested at 320, 390, 768, 1024 and 1440 CSS pixels in Portuguese, English and Spanish. Opening and renaming the fourth simulated profile, navigating to support and hiding the pending payment link passed. Keep the public downloads at 0.2.3 until real fourth-window creation, restore, persistence and hosted MSI upgrade tests pass. The website should be deployed with the support anchor before the app is released.
+
+Local verification passed 146 synthetic checks, legacy label migration, installer payload, portable checksums and nine localized previews. One raw status read returned Blocked between successful checks. Four subsequent read-only runs passed all 148 checks. The cause was not determined. Retain the existing bounded status retries and never retry a launch automatically.
+
+## GitHub Sponsors integration
+
+Verified the public maintainer page signed out. The funding file, three READMEs, About action and website target thiagoazevedo86. Windows verification checks these destinations before building. Local checks passed 146 synthetic tests, migration, unsigned package integrity and nine previews. The Chrome demo passed in all three languages at 320, 390, 768, 1024 and 1440 pixels, including the visible link and localized voluntary support message. No financial transaction was performed. The previous hidden-link check above describes the earlier staging state.

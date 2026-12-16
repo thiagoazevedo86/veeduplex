@@ -51,8 +51,8 @@ internal class UpgradeProbe {
                     type.GetMethod("Shortcut",Instance).Invoke(panel,new object[]{i,names[i]});
                 }
             }
-            Require(names.SequenceEqual((string[])type.GetField("names",Instance).GetValue(panel)));
-            Require(colors.SequenceEqual((int[])type.GetField("colors",Instance).GetValue(panel)));
+            Require(names.SequenceEqual(((string[])type.GetField("names",Instance).GetValue(panel)).Take(3)));
+            Require(colors.SequenceEqual(((int[])type.GetField("colors",Instance).GetValue(panel)).Take(3)));
             var old=Path.Combine(local,"Legacy","VeeDuplex.exe");
             if(seed){
                 Directory.CreateDirectory(Path.GetDirectoryName(old));

@@ -37,3 +37,11 @@ h1{font-size:clamp(58px,5.9vw,84px);letter-spacing:-.029em;line-height:1.04;font
 .proof a,.verify-panel a,#questions details a{color:#cec5ff;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:900px){#download:not([hidden]){grid-template-columns:1fr;gap:32px;padding-block:48px}.packages a{flex:1 1 200px}}
 @media(max-width:475px){.packages a{width:100%}}
+
+#demoVersion{font-size:.82rem;color:#574397;margin:0 0 10px}
+#support{border-top:1px solid #ffffff20}
+#support p{max-width:54ch;margin:0 auto 24px;line-height:1.6}
+#support a{display:inline-flex;max-width:100%;padding:12px 18px}
+#give::before{content:"♡";font-size:1.4em;line-height:1}
+#support a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+#supportLink{color:inherit}

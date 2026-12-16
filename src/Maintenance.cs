@@ -36,7 +36,7 @@ partial class Duplex {
             string folder=Environment.GetFolderPath(dir);
             if(folder!="")files[Path.Combine(folder,"VeeDuplex.lnk")]=-1;
         }
-        for(int i=0;i<3;i++)files[LinkPath(i,names[i])]=i;
+        for(int i=0;i<names.Length;i++)files[LinkPath(i,names[i])]=i;
         foreach(var file in files){
             if(OldLink(file.Key,file.Value<0?"":Arg(file.Value)))stale.Add(file.Key,File.ReadAllBytes(file.Key));
         }

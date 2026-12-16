@@ -15,7 +15,7 @@ using G=System.Drawing;
 partial class Duplex {
     static readonly string[] palette={"2454B9","6144CF","00786B","B74415","AD3067","394966"};
     static string[] ColorNames(){return new[]{T("blue"),T("purple"),T("green"),T("orange"),T("pink"),T("graphite")};}
-    readonly int[] colors={0,1,2};
+    readonly int[] colors={0,1,2,4};
     static readonly string Profiles=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"VeeDuplex - Perfis");
     static string Arg(int i){return "--profile "+(i+1);}
     static string SignalName(int n){return Instance+".Show"+n;}
@@ -24,28 +24,37 @@ partial class Duplex {
         Directory.CreateDirectory(path);
         if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException();
     }
+    // Keep the original three names and three colors at their legacy offsets.
+    static int NameIndex(int i){return i<3?i:6+2*(i-3);}
+    static int ColorIndex(int i){return i<3?3+i:NameIndex(i)+1;}
     void LoadLabels(){
         if(!SafeSettings()||!File.Exists(Labels)||new FileInfo(Labels).Length>1024)return;
-        string[] lines=File.ReadAllLines(Labels);
-        for(int i=0;i<3;i++){
-            if(lines.Length>i&&Valid(lines[i])) { names[i]=lines[i]; customNames[i]=true; }
+        ReadLabels(File.ReadAllLines(Labels),names,colors,customNames);
+    }
+    static void ReadLabels(string[] lines,string[] names,int[] colors,bool[] customNames){
+        for(int i=0;i<names.Length;i++){
+            if(lines.Length>NameIndex(i)&&Valid(lines[NameIndex(i)])) { names[i]=lines[NameIndex(i)]; customNames[i]=true; }
             int n;
-            if(lines.Length>3+i&&int.TryParse(lines[3+i],out n)&&n>=0&&n<palette.Length)colors[i]=n;
+            if(lines.Length>ColorIndex(i)&&int.TryParse(lines[ColorIndex(i)],out n)&&n>=0&&n<palette.Length)colors[i]=n;
         }
+    }
+    static string[] LabelLines(string[] names,int[] colors,int index,string name,int color){
+        string[] lines=new string[names.Length*2];
+        for(int i=0;i<names.Length;i++){
+            lines[NameIndex(i)]=i==index?name:names[i];
+            lines[ColorIndex(i)]=(i==index?color:colors[i]).ToString();
+        }
+        return lines;
     }
     void SaveLabels(int index,string name,int color){
         if(!SafeSettings())throw new IOException();
         SafeDir(Settings);
-        string[] lines=new string[6];
-        for(int i=0;i<3;i++){
-            lines[i]=i==index?name:names[i];
-            lines[3+i]=(i==index?color:colors[i]).ToString();
-        }
+        var lines=LabelLines(names,colors,index,name,color);
         string tmp=Path.Combine(Settings,Guid.NewGuid().ToString("N")+".tmp");
         using(var f=new StreamWriter(new FileStream(tmp,FileMode.CreateNew),Encoding.UTF8))
             foreach(string line in lines)f.WriteLine(line);
         if(File.Exists(Labels))File.Replace(tmp,Labels,null);else File.Move(tmp,Labels);
-        names[index]=name;colors[index]=color;for(int j=0;j<3;j++)customNames[j]=true;
+        names[index]=name;colors[index]=color;for(int j=0;j<names.Length;j++)customNames[j]=true;
     }
     static G.Bitmap Badge(int i,int color,int size){
         var bmp=new G.Bitmap(size,size);
@@ -149,7 +158,7 @@ partial class Duplex {
         var save=Btn(T("save"),true,()=>{
             string name=box.Text.Trim(),previous=names[i];
             if(!Valid(name)){Note(T("invalid"),true);return;}
-            for(int n=0;n<3;n++)if(n!=i&&String.Equals(name,names[n],StringComparison.OrdinalIgnoreCase)){Note(T("duplicate"),true);return;}
+            for(int n=0;n<names.Length;n++)if(n!=i&&String.Equals(name,names[n],StringComparison.OrdinalIgnoreCase)){Note(T("duplicate"),true);return;}
             try{SaveLabels(i,name,picked);}catch(Exception){Note(T("saveError"),true);return;}
             bool link=exists||shortcut.IsChecked==true;
             editing=false;language.IsEnabled=true;cancelEdit=null;refresh.IsEnabled=true;Render();

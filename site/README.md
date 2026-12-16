@@ -16,7 +16,7 @@ Para uma nova versão, atualizar juntos o destino, o tamanho e o SHA-256 de cada
 
 ## Publicação manual
 
-A Vercel recebe apenas o diretório público. O repositório permanece privado. Uma alteração no GitHub não atualiza automaticamente o site.
+A Vercel recebe apenas o diretório público. Uma alteração no GitHub não atualiza automaticamente o site.
 
 1. Com a CLI da Vercel autenticada, entre em `site/public`.
 2. Execute `vercel link --project veeduplex --scope thiago-azevedos-projects` no primeiro uso e confira o projeto.
@@ -26,3 +26,7 @@ A Vercel recebe apenas o diretório público. O repositório permanece privado. 
 ## Validação de 15/12/2026
 
 Chrome em produção, HTTPS 200. Sem transbordamento horizontal nas larguras 320, 390, 860, 1024 e 1440 px em português, inglês e espanhol. Interações testadas em 320, 390 e 1440 px nos três idiomas. Nenhum erro de console ou resposta HTTP 4xx/5xx observado. O teste abrange a página e sua simulação. Não valida a instalação do aplicativo.
+
+## Project support
+
+The website, About dialog, three repository guides and GitHub funding button point to the maintainer's public GitHub Sponsors profile. Contributions are optional. No payment information is collected in VeeDuplex. Prices and frequency are managed on GitHub. Review the Store policy before submitting an MSIX. Never commit payout credentials or tax documents.

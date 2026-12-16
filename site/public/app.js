@@ -22,7 +22,7 @@ const labels = [
   "Salvar na demo",
   "Fechar",
   "Demo interativa. Clique em um perfil para testar.",
-  "Pessoal|Trabalho|Estudos",
+  "Pessoal|Trabalho|Estudos|Perfil 4",
   "Aberto · Original|Em segundo plano|Perfil salvo|Aberto",
   "Mostrar|Restaurar|Abrir|Ocultar",
   " na janela principal.| voltou à tela.| abriu em uma nova janela.| continua em segundo plano.",
@@ -54,7 +54,7 @@ const labels = [
   "Save in demo",
   "Close",
   "Interactive demo. Try a profile above.",
-  "Personal|Work|Study",
+  "Personal|Work|Study|Profile 4",
   "Open · Original|In background|Saved profile|Open",
   "Show|Restore|Open|Hide",
   " is the main window.| is back on screen.| opened in a new window.| is running in the background.",
@@ -86,7 +86,7 @@ const labels = [
   "Guardar en la demo",
   "Cerrar",
   "Demo interactiva. Prueba uno de los perfiles.",
-  "Personal|Trabajo|Estudios",
+  "Personal|Trabajo|Estudios|Perfil 4",
   "Abierto · Original|En segundo plano|Perfil guardado|Abierto",
   "Mostrar|Restaurar|Abrir|Ocultar",
   " es la ventana principal.| vuelve a estar visible.| se abrió en otra ventana.| sigue en segundo plano.",
@@ -255,7 +255,7 @@ function icon(k){
 const $=q=>document.querySelector(q)
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i))
 const keys='preview title accent lead demo how features faq mit free profiles reset steps featureTitle legal made edit name save close hint names status actions messages started updated original alt page'.split(' ')
-let t, names=[],states=[0,1,2],editing=0
+let t, names=[],states=[0,1,2,2],editing=0
 const languages=['pt','en','es']
 const choice=new URL(location.href).searchParams.get('lang')
 const lang=$('#lang')
@@ -265,7 +265,7 @@ function render(message=t.hint){
  states.forEach((state,i)=>{
    const row=document.createElement('div')
    row.className='profile'
-   row.style.setProperty('--t',['#345dd0','#7349de','#078778'][i])
+   row.style.setProperty('--t',['#345dd0','#7349de','#078778','#ad3067'][i])
    row.innerHTML='<span class="num">0'+(i+1)+'</span><div class="details"><div class="pname"><span></span><button>'+icon('edit')+'</button></div><div class="status s'+state+'">'+t.status[state]+'</div></div><button class="act '+(state===1?'active':'')+'">'+t.actions[state]+'</button>'
    const name=names[i]||t.names[i]
    row.querySelector('.pname span').textContent=name
@@ -285,8 +285,22 @@ function activate(i,start=false){
  row.classList.add('flash')
  row.querySelector('.act').focus({preventScroll:true})
 }
+function support(id){
+ const [demo,link,title,description,give,star]=[
+  ['Prévia 0.2.4 · 3 perfis na versão 0.2.3','Apoiar','Apoie o VeeDuplex','Apoie o desenvolvimento e os testes do VeeDuplex com uma contribuição avulsa ou mensal. O apoio é opcional e todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
+  ['0.2.4 preview · 3 profiles in 0.2.3','Support','Support VeeDuplex','Help develop and test VeeDuplex with a one-time or monthly contribution. Support is optional and every feature stays free.','Support via GitHub Sponsors','Star on GitHub'],
+  ['Avance de 0.2.4 · 3 perfiles en 0.2.3','Apoyar','Apoya VeeDuplex','Apoya el desarrollo y las pruebas de VeeDuplex con una aportación única o mensual. El apoyo es opcional y todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
+ ][id]
+ $('#demoVersion').textContent=demo
+ $('#supportLink').textContent=link
+ $('#supportTitle').textContent=title
+ $('#supportText').textContent=description
+ $('#star').textContent=star+' ↗'
+ $('#give').textContent=give+' ↗'
+}
 function translate(){
  const id=languages.indexOf(lang.value)
+ support(id)
  t=Object.fromEntries(keys.map((k,i)=>[k,labels[id][i]]))
  for(const k of ['names','status','actions','messages'])t[k]=t[k].split('|')
  document.documentElement.lang=['pt-BR','en','es'][id]
@@ -306,8 +320,8 @@ function translate(){
  render()
 }
 lang.onchange=()=>{let u=new URL(location.href);u.searchParams.set('lang',lang.value);history.replaceState(null,'',u);translate()}
-$('#reset').onclick=()=>{names=[];states=[0,1,2];render()}
-$('#start').onclick=()=>{states=[0,1,2];activate(1,true);$('#demo').scrollIntoView({block:'nearest'})}
+$('#reset').onclick=()=>{names=[];states=[0,1,2,2];render()}
+$('#start').onclick=()=>{states=[0,1,2,2];activate(1,true);$('#demo').scrollIntoView({block:'nearest'})}
 $('#edit').onsubmit=e=>{e.preventDefault();let n=$('#name').value.trim();if(!n)return;names[editing]=n;$('#editor').close();render(t.updated);$('#rows').children[editing].querySelector('button').focus({preventScroll:true})}
 $('#close').onclick=()=>$('#editor').close()
 function menu(open){$('#nav').classList.toggle('open',open);$('.burger').setAttribute('aria-expanded',String(open))}

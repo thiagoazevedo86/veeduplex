@@ -8,13 +8,19 @@ using System.Security.AccessControl;
 using System.Diagnostics;
 
 internal sealed class ProfileStore {
+    internal const int Last=4;
+    internal static bool Extra(int slot){return slot>=2&&slot<=Last;}
+    internal static string Folder(int slot){
+        Package.Require(Extra(slot));
+        return "lab-"+(slot-1).ToString("00",System.Globalization.CultureInfo.InvariantCulture);
+    }
     internal readonly string Base, Home;
     internal const string StoreLine="cli_auth_credentials_store = \"file\"";
     readonly SecurityIdentifier user=WindowsIdentity.GetCurrent().User;
     internal ProfileStore(string local,int slot){
-        Package.Require((slot==2||slot==3)&&Regex.IsMatch(local,@"^[a-zA-Z]:\\")&&local.IndexOfAny(new[]{'%','"'})<0);
+        Package.Require(Extra(slot)&&Regex.IsMatch(local,@"^[a-zA-Z]:\\")&&local.IndexOfAny(new[]{'%','"'})<0);
         Base=Path.Combine(local,"VeeDuplex","profiles");
-        Home=Path.Combine(Base,slot==2?"lab-01":"lab-02");
+        Home=Path.Combine(Base,Folder(slot));
     }
     internal string PathOf(string part){return Path.Combine(Home,part);}
     internal string UserData{get{return PathOf("user-data");}}
@@ -57,7 +63,7 @@ internal sealed class ProfileStore {
         var dirs=Parents(Home);
         DirectoryCheck(Path.GetDirectoryName(dirs[0]));
         for(int i=0;i<dirs.Length;i++){
-            if(Directory.Exists(dirs[i]))Package.Require(i<2&&Home.EndsWith("lab-02"));
+            if(Directory.Exists(dirs[i]))Package.Require(i<2&&Path.GetFileName(Home)!=Folder(2));
             else Directory.CreateDirectory(dirs[i],PrivateAcl());
             CheckDir(dirs[i]);
         }

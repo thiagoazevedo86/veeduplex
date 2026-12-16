@@ -124,7 +124,7 @@ internal sealed class Package {
     internal void Recheck(){Require(Registered()==FullName,"Unsupported");}
     // Direct, strongly typed call to the Windows Appx component. No script, command string or PowerShell host.
     internal void Activate(int slot,string request){
-        Require((slot==2||slot==3)&&System.Text.RegularExpressions.Regex.IsMatch(request,@"\A[a-f0-9]{32}\z"));
+        Require(ProfileStore.Extra(slot)&&System.Text.RegularExpressions.Regex.IsMatch(request,@"\A[a-f0-9]{32}\z"));
         Recheck();
         var command=new InvokeCommandInDesktopPackage{
             AppId="App",PackageFamilyName=Family,PreventBreakaway=true,

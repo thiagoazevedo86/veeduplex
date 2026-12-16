@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 internal static class Recovery {
     // Reconcile an already running window only. Never activate a package here.
     static string InspectLive(ProfileStore profile,int slot,DesktopState state,string package){
-        Package.Require((slot==2||slot==3)&&Path.GetFileName(profile.Home)==(slot==2?"lab-01":"lab-02"));
+        Package.Require(ProfileStore.Extra(slot)&&Path.GetFileName(profile.Home)==ProfileStore.Folder(slot));
         state.Native();
         var app=state.Apps[slot];
         Package.Require(app!=null&&app.Visible&&app.Responding&&app.Server&&!String.IsNullOrEmpty(app.Backend));
@@ -17,7 +17,12 @@ internal static class Recovery {
         Package.Require(Engine.ValidRequest(id)&&Package.SelectMain(new[]{package})==package);
         var windows=state.Fingerprint().Split('_');
         windows[slot-1]="-";
-        Package.Require(ticket==id+"|Reopen|"+String.Join("_",windows)+"|"+package);
+        string expected;
+        // 0.2.3 had three slots. Its receipt cannot attest to a fourth process.
+        if(slot<4&&state.Apps[4]==null&&!state.Residue[4]&&ticket.Split('|').Length==4&&ticket.Split('|')[2].Split('_').Length==3)
+            expected=String.Join("_",windows,0,3);
+        else expected=String.Join("_",windows);
+        Package.Require(ticket==id+"|Reopen|"+expected+"|"+package);
         // A late acknowledgement is allowed, a late process start is not.
         double delay=(app.Start-stamp).TotalSeconds;
         Package.Require(delay>=-1&&delay<=30&&app.Start<=DateTime.UtcNow.AddSeconds(1));
@@ -64,8 +69,8 @@ internal static class Recovery {
         Package.Require(f.LastWriteTimeUtc<boot.AddMinutes(-1)&&f.CreationTimeUtc<boot.AddMinutes(-1));
     }
     internal static string Inspect(ProfileStore profile,int slot,DateTime boot,bool active,bool residue){
-        Package.Require(!active&&!residue&&(slot==2||slot==3));
-        Package.Require(Path.GetFileName(profile.Home)==(slot==2?"lab-01":"lab-02"));
+        Package.Require(!active&&!residue&&ProfileStore.Extra(slot));
+        Package.Require(Path.GetFileName(profile.Home)==ProfileStore.Folder(slot));
         profile.Validate(false);
         var pending=ProfileStore.CheckFile(profile.PathOf("reopen.pending"),512);
         BeforeBoot(pending,boot);
@@ -74,7 +79,7 @@ internal static class Recovery {
         Package.Require((parts.Length==3||parts.Length==4)&&Engine.ValidRequest(parts[0])&&parts[1]=="Reopen");
         if(parts.Length==4)Package.Require(Package.SelectMain(new[]{parts[3]})==parts[3]);
         var windows=parts[2].Split('_');
-        Package.Require(windows.Length==3&&windows[slot-1]=="-"&&windows[0]!="-");
+        Package.Require((windows.Length==3||windows.Length==ProfileStore.Last)&&slot<=windows.Length&&windows[slot-1]=="-"&&windows[0]!="-");
         foreach(string item in windows)Package.Require(item=="-"||Regex.IsMatch(item,@"\A[1-9][0-9]{0,9}-[0-9]{1,19}-[1-9][0-9]{0,9}-[0-9]{1,19}\z"));
         string id=parts[0];
         foreach(string ext in new[]{".failed",".complete",".restored",".activation",".interrupted"})

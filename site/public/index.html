@@ -39,6 +39,7 @@
 <div class="window">
 <div class="titlebar"><img src="icon.png" width="22" height="22" alt="">VeeDuplex <span class="controls" aria-hidden="true"><i data-i="minus"></i><i data-i="square"></i><i data-i="close"></i></span></div>
 <div class="inside"><div class="panelHead"><strong data-t="profiles">Seus perfis</strong><button id="reset"><i data-i="refresh"></i><span data-t="reset">Reiniciar</span></button></div>
+<div id="demoVersion"></div>
 <div id="rows"></div>
 <div class="notice" role="status"><i data-i="mouse"></i><span id="notice"></span></div></div>
 </div>
@@ -51,7 +52,13 @@
 </div></section>
 <section class="wrap" id="download" hidden></section>
 <section class="wrap section" id="faq"><small>FAQ</small><h2 data-t="faq">Perguntas frequentes</h2><div id="questions"></div></section>
+<section id="support" class="wrap section" aria-labelledby="supportTitle">
+<h2 id="supportTitle">Apoie o VeeDuplex</h2>
+<p id="supportText"></p>
+<a class="primary" id="give" href="https://github.com/sponsors/thiagoazevedo86" target="_blank" rel="noopener noreferrer">Apoiar pelo GitHub Sponsors ↗</a>
+<a class="more" id="star" href="https://github.com/thiagoazevedo86/veeduplex" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#home"><img loading="lazy" src="icon.png" alt="" width="30" height="30">VeeDuplex</a><p data-t="legal">Projeto independente, sem afiliação ou endosso da OpenAI.</p><a class="made" href="https://veelix.com.br/" target="_blank" rel="noopener"><span data-t="made">Criado pela</span> <strong>Veelix</strong> ↗</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="#home"><img loading="lazy" src="icon.png" alt="" width="30" height="30">VeeDuplex</a><a id="supportLink" href="#support">Apoiar</a><p data-t="legal">Projeto independente, sem afiliação ou endosso da OpenAI.</p><a class="made" href="https://veelix.com.br/" target="_blank" rel="noopener"><span data-t="made">Criado pela</span> <strong>Veelix</strong> ↗</a></div></footer>
 <dialog id="editor"><form id="edit"><div class="panelHead"><strong data-t="edit">Editar perfil</strong><button type="button" id="close" aria-label="Fechar"><i data-i="close"></i></button></div><label for="name" data-t="name">Nome do perfil</label><input id="name" maxlength="24" required pattern=".*\S.*" autocomplete="off"><button class="primary" data-t="save">Salvar na demo</button></form></dialog>
 </body></html>

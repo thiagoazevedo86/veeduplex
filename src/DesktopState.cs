@@ -26,12 +26,12 @@ internal sealed partial class DesktopState {
         public string Path,Args;
     }
     static readonly int Session=Process.GetCurrentProcess().SessionId;
-    internal readonly App[] Apps=new App[4];
-    internal readonly bool[] Residue=new bool[4];
+    internal readonly App[] Apps=new App[ProfileStore.Last+1];
+    internal readonly bool[] Residue=new bool[ProfileStore.Last+1];
     internal static int Identify(string exe,string args,ProfileStore[] slots){
         Package.Require(!String.IsNullOrEmpty(args));
         if(Regex.IsMatch(args,@"\s--type="))return 0;
-        for(int i=2;i<=3;i++)if(args=="\""+exe+"\" "+slots[i].Argument)return i;
+        for(int i=2;i<=ProfileStore.Last;i++)if(args=="\""+exe+"\" "+slots[i].Argument)return i;
         Package.Require(args.IndexOf("--user-data-dir",StringComparison.OrdinalIgnoreCase)<0 &&
             args.IndexOf(slots[2].Base,StringComparison.OrdinalIgnoreCase)<0);
         return 1;
@@ -47,7 +47,7 @@ internal sealed partial class DesktopState {
                 if(desktop)Package.Require(String.Equals(row.Path,exe,StringComparison.OrdinalIgnoreCase)&&!String.IsNullOrEmpty(row.Args));
                 if(row.Args==null)continue;
                 rows.Add(row);
-                for(int n=2;n<=3;n++)if(row.Args.IndexOf(slots[n].Home,StringComparison.OrdinalIgnoreCase)>=0)Residue[n]=true;
+                for(int n=2;n<=ProfileStore.Last;n++)if(row.Args.IndexOf(slots[n].Home,StringComparison.OrdinalIgnoreCase)>=0)Residue[n]=true;
                 if(!desktop)continue;
                 int index=Identify(exe,row.Args,slots);
                 if(index==0)continue;
@@ -74,7 +74,7 @@ internal sealed partial class DesktopState {
     }
     internal void Unchanged(DesktopState before){
         Native();
-        for(int i=1;i<=3;i++){
+        for(int i=1;i<=ProfileStore.Last;i++){
             var old=before.Apps[i];if(old==null)continue;
             var now=Apps[i];
             Package.Require(now!=null&&now.Key==old.Key&&now.Backend==old.Backend&&(!old.Visible||now.Visible));
