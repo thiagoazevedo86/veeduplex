@@ -1,7 +1,7 @@
 'use strict'
 const labels = [
  [
-  "Prévia para Windows 11",
+  "Beta para Windows 11",
   "Um ChatGPT.",
   "Vários perfis.",
   "Abra até três janelas do ChatGPT no Windows com uma única instalação. Alterne entre suas contas sem precisar sair de nenhuma delas.",
@@ -33,7 +33,7 @@ const labels = [
   "VeeDuplex — Perfis do ChatGPT para Windows"
  ],
  [
-  "Windows 11 preview",
+  "Windows 11 Beta",
   "One ChatGPT.",
   "More profiles.",
   "Open up to three ChatGPT windows on Windows with one installation. Switch between accounts without signing out.",
@@ -65,7 +65,7 @@ const labels = [
   "VeeDuplex — ChatGPT profiles for Windows"
  ],
  [
-  "Vista previa para Windows 11",
+  "Beta para Windows 11",
   "Un ChatGPT.",
   "Varios perfiles.",
   "Abre hasta tres ventanas de ChatGPT en Windows con una sola instalación. Cambia de cuenta sin cerrar sesión.",
@@ -290,7 +290,7 @@ function translate(){
  t=Object.fromEntries(keys.map((k,i)=>[k,labels[id][i]]))
  for(const k of ['names','status','actions','messages'])t[k]=t[k].split('|')
  document.documentElement.lang=['pt-BR','en','es'][id]
- document.title=t.page
+ document.title=t.page.replace('VeeDuplex','VeeDuplex Beta')
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t])
  $('#shot').src='personalizar'+(id?'-'+lang.value:'')+'.png'
  $('#shot').alt=t.alt

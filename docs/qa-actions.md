@@ -75,3 +75,12 @@ Limites: os arquivos de estado são amostras sem credenciais. Não houve login, 
 Hosted Windows Server 2025 passed [clean installation](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49782037674), [0.2.1 migration](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49782042893) and [simulated next upgrade](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49782048955). The standard-user probes verified profile hashes and ACLs, colors, shortcuts, declined repairs, backups and downgrade rejection. Recovery used simulated records. No real ChatGPT credentials, new Store build sign-ins or clean Windows 11 SmartScreen checks were involved.
 
 All three public downloads matched the CI artifact. Local site QA checked both packages in three languages at five widths. All 30 originals matched and all 30 altered copies failed.
+
+
+## 0.2.3 Beta · 2026-12-16
+
+A live 0.2.2 window had matching launch receipts but its pending file prevented other profiles from opening. Completing the verified record restored access and the owner confirmed the correct Business login. The original interruption was not traced. To avoid disrupting real sessions, the new fault injection used synthetic data for both extra slots. Tests covered delayed confirmation, changed process and server identity, mismatched package, duplicate receipts, rollback and failure markers. Read-only status checks detected all three open windows on the original Windows 11 host.
+
+The [build](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785403230) passed 106 native checks and nine renders. The [clean install](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785516573), [migration from 0.2.2](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785520311) and [simulated 0.2.4](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49785523931) ran on disposable Windows Server guests. No live login or clean Windows 11 SmartScreen test was performed.
+
+GitHub uses the preview tag suffix so existing 0.2.2 clients can discover the beta. The installed 0.2.2 checker returned 0.2.3. Public downloads matched the tested artifacts. Chrome exceeded the initial five-second page-load timeout. With a longer timeout Chrome passed, as did Edge. Each browser checked three languages, five widths and both original and modified files.
