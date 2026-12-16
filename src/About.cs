@@ -62,7 +62,7 @@ partial class Duplex {
             consentedVersion=null;status.Text=Remember("")?T("cleared"):T("preferenceError");
         });
         reset.Margin=new Thickness(0,8,0,0);body.Children.Add(reset);
-        if(example){body.Width=398;Content=body;return;}
+        if(example){Content=new Border{Width=484,Padding=new Thickness(42,0,42,0),Background=Background,Child=body};return;}
         Dialog(T("about")+" VeeDuplex",body).ShowDialog();
     }
     bool AskBuild(string version){
