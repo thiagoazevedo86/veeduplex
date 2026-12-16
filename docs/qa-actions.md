@@ -66,3 +66,12 @@ Resultados do servidor descartável Windows Server 2025 com usuário padrão:
 - A remoção final retirou o atalho principal e o registro MSI. As pastas de usuário e os atalhos personalizados ficaram preservados. Esses atalhos precisam do aplicativo reinstalado no mesmo caminho para voltar a funcionar. O servidor restaurou a política e removeu a conta temporária.
 
 Limites: os arquivos de estado são amostras sem credenciais. Não houve login, abertura do ChatGPT, clique nos atalhos ou migração de formato de banco de dados. Repetir com a próxima versão real antes de distribuir.
+
+
+## 0.2.2 Preview · 2026-12-16
+
+[Windows build](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49781888138) at 49e14ca passed 68 native checks, nine renders, MSI and ZIP checks. The first two PR attempts caught a duplicate translation and a cropped About preview. Both were corrected. The live manual release query returned 0.2.1 before publication and 0.2.2 afterwards.
+
+Hosted Windows Server 2025 passed [clean installation](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49782037674), [0.2.1 migration](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49782042893) and [simulated next upgrade](https://github.com/thiagoazevedo86/veeduplex/actions/runs/49782048955). The standard-user probes verified profile hashes and ACLs, colors, shortcuts, declined repairs, backups and downgrade rejection. Recovery used simulated records. No real ChatGPT credentials, new Store build sign-ins or clean Windows 11 SmartScreen checks were involved.
+
+All three public downloads matched the CI artifact. Local site QA checked both packages in three languages at five widths. All 30 originals matched and all 30 altered copies failed.
