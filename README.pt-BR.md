@@ -12,11 +12,13 @@ Abra até três janelas do ChatGPT no Windows usando uma única instalação. A 
 **Prévia experimental** · Windows 11 x64 · ChatGPT da Microsoft Store · Projeto independente, sem afiliação ou endosso da OpenAI.
 
 > [!IMPORTANT]
-> **Prévia 0.2.1 sem assinatura digital**
+> **Prévia 0.2.2 sem assinatura digital**
 >
 > A Microsoft está verificando o cadastro da Veelix como desenvolvedora. O VeeDuplex ainda não está na Microsoft Store. A solicitação de assinatura à SignPath Foundation está em análise. Se o Windows exibir um alerta, pare e mantenha as proteções ativas.
 
-**[Baixar e verificar](https://veeduplex.veelix.com.br/?lang=pt#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases/tag/v0.2.1-preview)
+**[Baixar e verificar](https://veeduplex.veelix.com.br/?lang=pt#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
+
+**Sobre → Verificar atualizações** consulta as versões do VeeDuplex no GitHub, inclusive prévias. A instalação é manual. Antes de atualizar, encerre apenas o VeeDuplex pela bandeja. Com sua permissão, o painel instalado guarda cópias e corrige atalhos antigos reconhecidos.
 
 <details>
 <summary>Como conferir o instalador</summary>
@@ -60,7 +62,7 @@ Clique no ícone roxo com o V branco e turquesa perto do relógio para abrir o p
 | Em segundo plano | Clique em **Restaurar** para recuperar a janela do mesmo processo. |
 | Perfil salvo | Clique em **Abrir**. Se a sessão expirou, o ChatGPT pode solicitar login. |
 | Aberta | Clique em **Mostrar**. Se o Windows conservar o foco na janela anterior, use **Alt + Tab**. |
-| Estado desatualizado | Clique em **Atualizar** e aguarde a verificação. |
+| Estado desatualizado | Clique em **Rever** e aguarde a verificação. |
 
 Fechar o painel pelo X apenas o oculta. Para sair do gerenciador, clique com o botão direito no ícone e escolha **Sair do VeeDuplex**. As janelas do ChatGPT continuam abertas.
 
@@ -68,7 +70,7 @@ Fechar o painel pelo X apenas o oculta. Para sair do gerenciador, clique com o b
 
 ## Antes de usar
 
-- Versão testada do pacote OpenAI.Codex **26.1209.5187.0**. Versões anteriores são bloqueadas. Uma versão mais recente da Store precisa passar pelas verificações e pede confirmação antes de iniciar perfis extras. A escolha vale até sair do VeeDuplex. Se tiver dúvidas, escolha Não. Confira a conta antes de trabalhar. Este protótipo não é assinado. Não desative proteções nem execute como administrador.
+- Versão testada do pacote OpenAI.Codex **26.1209.5187.0**. Versões anteriores são bloqueadas. Uma versão mais recente da Store precisa passar pelas verificações e pede confirmação antes de iniciar perfis extras. Você pode lembrar a escolha para esse pacote e versões posteriores que passem nas verificações. Desfaça em Sobre. Se tiver dúvidas, cancele. Confira a conta antes de trabalhar. Este protótipo não é assinado. Não desative proteções nem execute como administrador.
 - Ao mudar de versão, saia do VeeDuplex pela bandeja e recrie os atalhos personalizados. Para colocar o painel na área de trabalho, clique com o botão direito no executável → Mostrar mais opções → Enviar para → Área de trabalho (criar atalho).
 - Perfis adicionais podem armazenar credenciais em arquivo dentro de %LOCALAPPDATA%\VeeDuplex\profiles. Não compartilhe a pasta. Os perfis compartilham o usuário do Windows. Respeite as políticas da organização e use projetos diferentes para tarefas simultâneas.
 - Se a janela nova apresentar uma conta inesperada ou o navegador não identificar a janela de destino, pare. Não faça logout na original. Não apague marcadores para resolver falhas.

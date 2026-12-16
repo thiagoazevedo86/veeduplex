@@ -11,11 +11,13 @@ Abre hasta tres ventanas de ChatGPT en Windows con una sola instalación. La ven
 **Versión preliminar experimental** · Windows 11 x64 · ChatGPT de Microsoft Store · Proyecto independiente, sin afiliación ni respaldo de OpenAI.
 
 > [!IMPORTANT]
-> **Versión preliminar 0.2.1 sin firma digital**
+> **Versión preliminar 0.2.2 sin firma digital**
 >
 > Microsoft está verificando la cuenta de desarrollador de Veelix. VeeDuplex aún no está en Microsoft Store. La solicitud a SignPath Foundation está en revisión. Si Windows muestra una alerta, detente y mantén activas las protecciones.
 
-**[Descargar y verificar](https://veeduplex.veelix.com.br/?lang=es#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases/tag/v0.2.1-preview)
+**[Descargar y verificar](https://veeduplex.veelix.com.br/?lang=es#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
+
+**Acerca de → Buscar actualizaciones** consulta las versiones de VeeDuplex en GitHub, incluidas las preliminares. La instalación es manual. Antes de actualizar, cierra solo VeeDuplex desde la bandeja. Con tu permiso, el panel instalado guarda copias y corrige accesos antiguos reconocidos.
 
 <details>
 <summary>Cómo verificar el instalador</summary>
@@ -57,13 +59,13 @@ Haz clic en el icono morado con la V junto al reloj para abrir el panel, o haz c
 | En segundo plano | **Restaurar** recupera la ventana existente. |
 | Perfil guardado | **Abrir** vuelve a iniciar el perfil. Si la sesión caducó, ChatGPT puede pedirte que inicies sesión. |
 | Abierta | **Mostrar** trae la ventana al frente. Si Windows mantiene la anterior, usa Alt + Tab. |
-| Estado desactualizado | Pulsa **Actualizar** y espera la verificación. |
+| Estado desactualizado | Pulsa **Revisar** y espera la verificación. |
 
 La X oculta el panel. Para cerrar el gestor, haz clic derecho en el icono y elige **Salir de VeeDuplex**. Las ventanas de ChatGPT seguirán abiertas. Para quitar un acceso directo, elimina solo el acceso en el menú Inicio. Quitar el gestor conserva los datos de los perfiles.
 
 ## Antes de usarlo
 
-- Versión probada de OpenAI.Codex **26.1209.5187.0**. Las versiones anteriores se bloquean. Las versiones más recientes de la Store deben superar las comprobaciones y requieren confirmación para iniciar perfiles adicionales hasta salir de VeeDuplex. Si tienes dudas, elige No. Comprueba tu cuenta antes de trabajar. Esta versión preliminar no tiene firma digital. Mantén las protecciones de Windows y usa una cuenta sin elevar privilegios.
+- Versión probada de OpenAI.Codex **26.1209.5187.0**. Las versiones anteriores se bloquean. Las versiones más recientes de la Store deben superar las comprobaciones y requieren confirmación para iniciar perfiles adicionales. Puedes recordar la decisión para este paquete y versiones posteriores que pasen las comprobaciones. Revoca en Acerca de. Si tienes dudas, cancela. Comprueba tu cuenta antes de trabajar. Esta versión preliminar no tiene firma digital. Mantén las protecciones de Windows y usa una cuenta sin elevar privilegios.
 - La aplicación en C# usa las bibliotecas Appx y Windows PowerShell de Windows sin ejecutar scripts. Sal desde la bandeja antes de cambiar de copia. Para desinstalar usa Configuración → Aplicaciones instaladas o elimina la carpeta extraída de la versión portátil. Los perfiles permanecen en el equipo.
 - Las credenciales pueden guardarse en archivos bajo %LOCALAPPDATA%\VeeDuplex\profiles. No compartas esa carpeta. Los perfiles usan el mismo usuario de Windows. Usa carpetas de proyecto separadas para tareas simultáneas.
 - Si aparece una cuenta inesperada o no está claro a qué ventana volverá el navegador, detente. No cierres la sesión original ni borres archivos de bloqueo.
