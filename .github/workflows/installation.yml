@@ -8,11 +8,11 @@ on:
         required: true
         type: string
       test_upgrade:
-        description: Test 0.2.2 to disposable 0.2.3 with synthetic profiles and shortcuts
+        description: Test 0.2.3 to disposable 0.2.4 with synthetic profiles and shortcuts
         type: boolean
         default: false
       previous:
-        description: Test migration from the pinned 0.2.1 release instead (requires test_upgrade)
+        description: Test migration from the pinned 0.2.2 release instead (requires test_upgrade)
         type: boolean
         default: false
       allow_user_msi:
@@ -64,12 +64,12 @@ jobs:
             $old="$env:RUNNER_TEMP\previous.zip"
             $folder=New-Item -ItemType Directory "$env:RUNNER_TEMP/previous"
             $pins=@{
-              'VeeDuplex-Setup.exe'='5d0e483c86ac7cc04fd45906d5bdd56e4eef254def9d35c39d6a676a9a45c8ef'
-              'VeeDuplex-Portable.zip'='0f4d23e77dd50bb71f0488e8165fe1749c7e6ee7d6c3ff195ef784dadcd44ede'
-              'SHA256SUMS.txt'='66bad52ba98f8758c4f266ab271cbd625af0fe9306cee8f63e81936470476de1'
+              'VeeDuplex-Setup.exe'='feeb45e3828f7e4b9a1907b1c5f7d0b674f90bfbe79d84122c1fb81734d35506'
+              'VeeDuplex-Portable.zip'='2749cdffa2053ab7de4d8734a8c6cdb6a947b07004c0a657ebb25a458eb2d5c9'
+              'SHA256SUMS.txt'='90cf4f76929a89f791806ddd2de484ed26b70c590cb6dfae26212ca8da68cbe6'
             }
             foreach($name in $pins.Keys){
-              Invoke-WebRequest "https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.1-preview/$name" -OutFile "$folder/$name"
+              Invoke-WebRequest "https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.2-preview/$name" -OutFile "$folder/$name"
               if ((Get-FileHash "$folder/$name").Hash -ne $pins[$name]) {throw 'Untrusted baseline'}
             }
             Compress-Archive -Path "$folder/*" -DestinationPath $old

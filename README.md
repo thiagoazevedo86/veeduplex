@@ -1,13 +1,15 @@
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
-# VeeDuplex
+# VeeDuplex · Beta
+
+If a saved window opens before the panel confirms it, wait or select **Refresh**. The manager checks the existing window again without launching another copy.
 
 Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to two more profiles from the system tray or Start menu.
 
 [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
 
 > [!IMPORTANT]
-> **Unsigned preview 0.2.2**
+> **Unsigned Beta 0.2.3**
 >
 > Microsoft is reviewing the Veelix developer account. VeeDuplex is not yet on the Microsoft Store. Our SignPath Foundation application is under review. If Windows warns you, stop and leave security protections on.
 
@@ -75,7 +77,7 @@ The X hides the panel. To exit the manager, right-click the tray icon and choose
 
 ## Before you use it
 
-- Tested with OpenAI.Codex **26.1209.5187.0**. Older builds are blocked. Newer Store builds must pass compatibility checks and require confirmation before launching extra profiles. Optionally remember consent for that version and newer builds that pass the checks. Reset in About. If unsure, cancel. Verify your account before working. This preview is unsigned. Keep Windows protections enabled and run as a standard user.
+- Tested with OpenAI.Codex **26.1209.5187.0**. Older builds are blocked. Newer Store builds must pass compatibility checks and require confirmation before launching extra profiles. Optionally remember consent for that version and newer builds that pass the checks. Reset in About. If unsure, cancel. Verify your account before working. This beta is unsigned. Keep Windows protections enabled and run as a standard user.
 - The C# app uses built-in Appx and Windows PowerShell libraries without running scripts. Quit from the tray before switching copies. Use Settings → Installed apps to uninstall or remove the extracted folder for portable use. Profiles stay on this PC.
 - Credentials may be stored in files under %LOCALAPPDATA%\VeeDuplex\profiles. Keep this folder private. Profiles share a Windows user. Use separate project directories for concurrent tasks.
 - Stop if an unexpected account appears or the browser cannot identify the destination window. Do not sign out of the original or delete lock files.

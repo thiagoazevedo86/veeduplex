@@ -1,7 +1,7 @@
 # Called by the non-admin guest of Hosted-Install.ps1 only.
 if (!$Guest -or $admin -or !$identity.Name.Split('\')[-1].StartsWith('VeeQA')) {throw 'Guest only'}
 $newProduct=if($Previous){$current}else{'{24A3EB05-BB2B-4559-93D9-2F5C30962588}'}
-$candidate=if($Previous){'0.2.2'}else{'0.2.3'}
+$candidate=if($Previous){'0.2.3'}else{'0.2.4'}
 $next=Get-Content "$PSScriptRoot\expected.txt" -Raw
 $next=$next.Trim()
 if ($next -eq $expected -or $next -notmatch '^[A-F0-9]{64}$') {throw 'Need distinct builds'}

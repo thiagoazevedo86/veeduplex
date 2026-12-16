@@ -66,7 +66,7 @@ partial class Duplex : Window {
     readonly bool example;
     public Duplex(bool demo=false){
         example=demo;
-        Title="VeeDuplex "+Current; Width=502;SizeToContent=SizeToContent.Height;ResizeMode=ResizeMode.CanMinimize;
+        Title="VeeDuplex "+Current+" Beta"; Width=502;SizeToContent=SizeToContent.Height;ResizeMode=ResizeMode.CanMinimize;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         FontFamily=new FontFamily("Segoe UI");Background=Ink("F6F7FB");
         var icons=new IconBitmapDecoder(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad); Icon=icons.Frames[icons.Frames.Count-1];
@@ -76,7 +76,7 @@ partial class Duplex : Window {
         refresh=Btn(T("refresh"),false,()=>Run(0,"Status"));Right(head,refresh);
         InstallLanguage(head);
         head.Children.Add(new Image{Source=Icon,Width=38,Height=38,Margin=new Thickness(0,0,11,0)});
-        head.Children.Add(Text("VeeDuplex",21,"1A2140",true));body.Children.Add(head);
+        head.Children.Add(Text("VeeDuplex Beta",18,"1A2140",true));body.Children.Add(head);
         body.Children.Add(heading);
         subtitle.Margin=new Thickness(0,4,0,18);body.Children.Add(subtitle);body.Children.Add(rows);
         subtitle.TextWrapping=TextWrapping.Wrap;subtitle.TextTrimming=TextTrimming.None;
@@ -152,7 +152,15 @@ partial class Duplex : Window {
                     }));
                     return;
                 }
-                status=Call(0,"Status");
+                // Retry observation only. An Open or Create command is never replayed.
+                for(int attempt=0;attempt<4;attempt++){
+                    if(attempt>0)Thread.Sleep(800*attempt);
+                    status=Call(0,"Status");
+                    if(status=="PendingLaunch"&&Engine.Reconcile()){
+                        result="Confirmed";status=Call(0,"Status");
+                    }
+                    if(status!="PendingLaunch"&&status!="Blocked")break;
+                }
                 if(slot==0&&status=="PendingLaunch"&&!askedRecovery&&Engine.TryRecover(n=>
                     (bool)Dispatcher.Invoke(new Func<bool>(()=>{
                         askedRecovery=true;queued=0;
@@ -167,7 +175,8 @@ partial class Duplex : Window {
                 string[] values=status.Split(',');
                 if(values.Length==2){
                     states=new[]{"Visible",values[0],values[1]};
-                    if(result=="Recovered"){queued=0;Note(T("recovered"));}
+                    if(result=="Confirmed"){queued=0;Note(T("ready"));}
+                    else if(result=="Recovered"){queued=0;Note(T("recovered"));}
                     else if(result=="Declined"){queued=0;Note(T("noLaunch"));}
                     else if(slot!=0&&result!="Ready"&&result!="Visible") Note(T("unconfirmed"),true);
                     else if(result=="Ready")Note(T("ready"));

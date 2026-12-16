@@ -4,6 +4,51 @@ using System.Management;
 using System.Text.RegularExpressions;
 
 internal static class Recovery {
+    // Reconcile an already running window only. Never activate a package here.
+    static string InspectLive(ProfileStore profile,int slot,DesktopState state,string package){
+        Package.Require((slot==2||slot==3)&&Path.GetFileName(profile.Home)==(slot==2?"lab-01":"lab-02"));
+        state.Native();
+        var app=state.Apps[slot];
+        Package.Require(app!=null&&app.Visible&&app.Responding&&app.Server&&!String.IsNullOrEmpty(app.Backend));
+        profile.Validate(false);
+        var stamp=ProfileStore.CheckFile(profile.PathOf("reopen.pending"),512).LastWriteTimeUtc;
+        var ticket=profile.Read("reopen.pending");
+        string id=ticket.Split('|')[0];
+        Package.Require(Engine.ValidRequest(id)&&Package.SelectMain(new[]{package})==package);
+        var windows=state.Fingerprint().Split('_');
+        windows[slot-1]="-";
+        Package.Require(ticket==id+"|Reopen|"+String.Join("_",windows)+"|"+package);
+        // A late acknowledgement is allowed, a late process start is not.
+        double delay=(app.Start-stamp).TotalSeconds;
+        Package.Require(delay>=-1&&delay<=30&&app.Start<=DateTime.UtcNow.AddSeconds(1));
+        foreach(string ext in new[]{".failed",".complete",".restored",".activation",".interrupted"})
+            Package.Require(!File.Exists(profile.PathOf(id+ext))&&!Directory.Exists(profile.PathOf(id+ext)));
+        foreach(string ext in new[]{".claim",".started",".ready"}){
+            var f=ProfileStore.CheckFile(profile.PathOf(id+ext),32);
+            Package.Require(profile.Read(id+ext)==(ext==".claim"?id:app.Id.ToString()));
+            Package.Require((f.LastWriteTimeUtc-stamp).TotalSeconds>=-1&&
+                Math.Abs((f.LastWriteTimeUtc-app.Start).TotalSeconds)<(ext==".claim"?31:5));
+        }
+        return ticket;
+    }
+    internal static void FinishLive(ProfileStore profile,int slot,DesktopState first,string package,Func<DesktopState> refresh){
+        string ticket=InspectLive(profile,slot,first,package);
+        var second=refresh();
+        second.Unchanged(first);
+        Package.Require(second.Fingerprint()==first.Fingerprint()&&InspectLive(profile,slot,second,package)==ticket);
+        var app=second.Apps[slot];
+        var pending=profile.PathOf("reopen.pending");
+        var done=profile.PathOf(ticket.Split('|')[0]+".complete");
+        File.Move(pending,done);
+        try{
+            ProfileStore.CheckFile(done,512);
+            Package.Require(File.ReadAllText(done)==ticket);
+            profile.Receipt(app.Id,app.Start);
+        }catch{
+            if(!File.Exists(pending))File.Move(done,pending);
+            throw;
+        }
+    }
     internal static DateTime Boot(){
         using(var query=new ManagementObjectSearcher("SELECT LastBootUpTime FROM Win32_OperatingSystem"))
         using(var rows=query.Get()){

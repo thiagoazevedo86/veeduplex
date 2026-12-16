@@ -9,10 +9,12 @@
 
 Abra até três janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras duas têm perfis locais próprios.
 
-**Prévia experimental** · Windows 11 x64 · ChatGPT da Microsoft Store · Projeto independente, sem afiliação ou endosso da OpenAI.
+Se a janela já abriu, aguarde ou clique em **Rever**. O painel verifica novamente a janela sem abrir outra cópia.
+
+**Beta** · Windows 11 x64 · ChatGPT da Microsoft Store · Projeto independente, sem afiliação ou endosso da OpenAI.
 
 > [!IMPORTANT]
-> **Prévia 0.2.2 sem assinatura digital**
+> **Beta 0.2.3 sem assinatura digital**
 >
 > A Microsoft está verificando o cadastro da Veelix como desenvolvedora. O VeeDuplex ainda não está na Microsoft Store. A solicitação de assinatura à SignPath Foundation está em análise. Se o Windows exibir um alerta, pare e mantenha as proteções ativas.
 

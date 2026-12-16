@@ -47,6 +47,24 @@ internal sealed class Engine {
         }catch(Exception){}
         return "Blocked";
     }
+    internal static bool Reconcile(){
+        try{
+            var engine=new Engine();
+            var before=engine.Capture();
+            int slot=engine.Profiles[2].Pending?2:3;
+            var profile=engine.Profiles[slot];
+            if(!profile.Pending||before.Apps[slot]==null)return false;
+            engine.Mode(5-slot,before);
+            Recovery.FinishLive(profile,slot,before,engine.package.FullName,()=>{
+                Thread.Sleep(350);
+                var current=engine.Capture();
+                engine.Mode(5-slot,current);
+                engine.package.Recheck();
+                return current;
+            });
+            return true;
+        }catch(Exception){return false;}
+    }
     internal static bool TryRecover(Func<int,bool> confirm){
         try{
             var engine=new Engine();
@@ -87,7 +105,13 @@ internal sealed class Engine {
                 try{using(var temporary=Process.GetProcessById(child)){if(!temporary.HasExited)continue;}}
                 catch(ArgumentException){}
             }
-            var state=Capture();state.Unchanged(before);
+            DesktopState state;
+            try{state=Capture();}
+            catch(System.Management.ManagementException){continue;}
+            catch(InvalidOperationException){continue;}
+            catch(ArgumentException){continue;}
+            catch(System.ComponentModel.Win32Exception){continue;}
+            state.Unchanged(before);
             var a=state.Apps[slot];
             if(a==null||!a.Visible||!a.Server||!a.Responding)continue;
             if(mode!="Restore")Package.Require(a.Id==child&&a.Start>=now.AddSeconds(-1));

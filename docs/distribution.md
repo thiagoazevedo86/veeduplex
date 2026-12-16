@@ -1,4 +1,4 @@
-# VeeDuplex 0.2.2 · Prévia para Windows 11 x64
+# VeeDuplex 0.2.3 · Beta para Windows 11 x64
 
 ## Qual arquivo usar
 
@@ -40,7 +40,9 @@ Get-FileHash .\dist\VeeDuplex-Setup.exe, .\dist\VeeDuplex-Portable.zip
 O MSI usa [instalação por usuário](https://learn.microsoft.com/en-us/windows/win32/msi/installation-context) e privilégios limitados. Para uma nova versão, atualize a versão e o ProductCode, preserve o UpgradeCode e teste a atualização. Para assinar uma distribuição, integre a assinatura do programa antes do MSI, do MSI antes de embuti-lo e do instalador antes da geração do manifesto. Refaça os testes nos binários finais. Nunca distribua a pasta inteira do projeto ou da saída de builds antigos.
 
 
-## Manutenção na 0.2.2
+## Manutenção na 0.2.3 Beta
+
+Se a janela abriu e o painel ainda mostra abertura pendente, aguarde a nova leitura automática ou clique em Rever. O painel só conclui um pedido Reopen da versão instalada quando duas leituras confirmam janela visível e responsiva, servidor, processo, recibos e estado das demais janelas. Se os dados divergirem, o pedido continua pendente. Não apague arquivos nem refaça o login para tentar corrigir o painel.
 
 O botão Rever consulta as janelas. Sobre permite consultar as últimas 30 releases no GitHub, inclusive prévias, sem baixar pacotes. A preferência opcional em VeeDuplex.UI/compatible-v1.txt cobre a versão aceita e posteriores. O número do pacote Store pode diferir do exibido pelo ChatGPT. Assinatura, manifesto e processos continuam obrigatórios. Confira a conta em cada janela.
 

@@ -24,7 +24,7 @@ internal static class Updates {
         Version best=null;
         foreach(var row in rows){
             if(row.draft)continue;
-            var m=Regex.Match(row.tag_name??"",@"\Av([0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5})(?:-preview)?\z");
+            var m=Regex.Match(row.tag_name??"",@"\Av([0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5})(?:-preview|-beta)?\z");
             if(!m.Success)continue;
             var v=new Version(m.Groups[1].Value);
             if(best==null||v>best)best=v;

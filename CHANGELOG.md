@@ -1,5 +1,10 @@
 # 0.2.1-preview · 2026-12-15
 
+## 0.2.3 Beta
+
+- Confirm delayed reopens from consistent live evidence without restarting ChatGPT. Retry transient observations and preserve ambiguous records.
+- Keep the preview tag format for existing update clients.
+
 ## 0.2.2 Preview
 
 - Added About with manual GitHub update checks and optional remembered ChatGPT consent.

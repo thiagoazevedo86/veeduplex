@@ -8,10 +8,12 @@
 
 Abre hasta tres ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras dos usan perfiles locales separados.
 
-**Versión preliminar experimental** · Windows 11 x64 · ChatGPT de Microsoft Store · Proyecto independiente, sin afiliación ni respaldo de OpenAI.
+Si la ventana ya se abrió, espera o pulsa **Revisar**. El gestor vuelve a comprobarla sin abrir otra copia.
+
+**Beta** · Windows 11 x64 · ChatGPT de Microsoft Store · Proyecto independiente, sin afiliación ni respaldo de OpenAI.
 
 > [!IMPORTANT]
-> **Versión preliminar 0.2.2 sin firma digital**
+> **Beta 0.2.3 sin firma digital**
 >
 > Microsoft está verificando la cuenta de desarrollador de Veelix. VeeDuplex aún no está en Microsoft Store. La solicitud a SignPath Foundation está en revisión. Si Windows muestra una alerta, detente y mantén activas las protecciones.
 
@@ -65,7 +67,7 @@ La X oculta el panel. Para cerrar el gestor, haz clic derecho en el icono y elig
 
 ## Antes de usarlo
 
-- Versión probada de OpenAI.Codex **26.1209.5187.0**. Las versiones anteriores se bloquean. Las versiones más recientes de la Store deben superar las comprobaciones y requieren confirmación para iniciar perfiles adicionales. Puedes recordar la decisión para este paquete y versiones posteriores que pasen las comprobaciones. Revoca en Acerca de. Si tienes dudas, cancela. Comprueba tu cuenta antes de trabajar. Esta versión preliminar no tiene firma digital. Mantén las protecciones de Windows y usa una cuenta sin elevar privilegios.
+- Versión probada de OpenAI.Codex **26.1209.5187.0**. Las versiones anteriores se bloquean. Las versiones más recientes de la Store deben superar las comprobaciones y requieren confirmación para iniciar perfiles adicionales. Puedes recordar la decisión para este paquete y versiones posteriores que pasen las comprobaciones. Revoca en Acerca de. Si tienes dudas, cancela. Comprueba tu cuenta antes de trabajar. Esta beta no tiene firma digital. Mantén las protecciones de Windows y usa una cuenta sin elevar privilegios.
 - La aplicación en C# usa las bibliotecas Appx y Windows PowerShell de Windows sin ejecutar scripts. Sal desde la bandeja antes de cambiar de copia. Para desinstalar usa Configuración → Aplicaciones instaladas o elimina la carpeta extraída de la versión portátil. Los perfiles permanecen en el equipo.
 - Las credenciales pueden guardarse en archivos bajo %LOCALAPPDATA%\VeeDuplex\profiles. No compartas esa carpeta. Los perfiles usan el mismo usuario de Windows. Usa carpetas de proyecto separadas para tareas simultáneas.
 - Si aparece una cuenta inesperada o no está claro a qué ventana volverá el navegador, detente. No cierres la sesión original ni borres archivos de bloqueo.

@@ -38,7 +38,7 @@ partial class Duplex {
 
         var brand=new DockPanel();
         brand.Children.Add(new Image{Source=Icon,Width=40,Height=40,Margin=new Thickness(0,0,12,0)});
-        brand.Children.Add(Text("VeeDuplex "+Current+" Preview",20,"151C36",true));
+        brand.Children.Add(Text("VeeDuplex "+Current+" Beta",20,"151C36",true));
         body.Children.Add(brand);
         body.Children.Add(Paragraph(T("by")));
         var links=new WrapPanel();

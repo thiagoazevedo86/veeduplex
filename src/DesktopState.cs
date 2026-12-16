@@ -6,8 +6,8 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-internal sealed class DesktopState {
-    internal sealed class App {
+internal sealed partial class DesktopState {
+    internal sealed partial class App {
         internal int Id;
         internal string Key;
         internal bool Visible,Responding,Server;

@@ -13,9 +13,56 @@ internal static class NativeTests {
         catch(InvalidOperationException){Check(true,label);return;}
         throw new Exception("Accepted "+label);
     }
+    static void Late(int slot){
+        string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Late "+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var p=new ProfileStore(root,slot);p.Create();
+        ProfileStore.WriteNew(p.PathOf("claimed"),"");
+        ProfileStore.WriteNew(p.PathOf("started"),"45");
+        ProfileStore.WriteNew(p.PathOf(@"user-data\Local State"),"sample");
+        ProfileStore.WriteNew(p.PathOf(@"codex-home\state_5.sqlite"),"sample");
+        string pkg="OpenAI.Codex_26.1212.2500.0_x64__2p2nqsd0c76g0";
+        var id=Guid.NewGuid().ToString("N");
+        var start=DateTime.UtcNow.AddMinutes(-3);
+        Func<DesktopState> snapshot=()=>{
+            var s=new DesktopState();
+            s.Apps[1]=new DesktopState.App(100,start.AddHours(-1));
+            s.Apps[slot]=new DesktopState.App(200,start);
+            return s;
+        };
+        var prior=snapshot();prior.Apps[slot]=null;
+        string ticket=id+"|Reopen|"+prior.Fingerprint()+"|"+pkg;
+        Action<string,string> put=(file,value)=>{
+            File.WriteAllText(p.PathOf(file),value);
+            File.SetLastWriteTimeUtc(p.PathOf(file),start);
+        };
+        put("reopen.pending",ticket);put(id+".claim",id);put(id+".started","200");put(id+".ready","200");
+        Action finish=()=>Recovery.FinishLive(p,slot,snapshot(),pkg,snapshot);
+        foreach(var bad in new[]{ticket.Replace("Reopen","Create"),ticket.Replace("Reopen","Restore"),ticket+"x",ticket.Replace("2500","2499")}){
+            put("reopen.pending",bad);Reject(finish,"wrong ticket "+slot);
+        }
+        put("reopen.pending",ticket);
+        put(id+".ready","201");Reject(finish,"wrong PID");put(id+".ready","200");
+        put(id+".failed","x");Reject(finish,"failed launch");File.Delete(p.PathOf(id+".failed"));
+        File.SetLastWriteTimeUtc(p.PathOf("reopen.pending"),start.AddMinutes(-1));Reject(finish,"stale process");
+        put("reopen.pending",ticket);
+        foreach(var change in new Action<DesktopState>[]{
+            s=>s.Apps[slot].Visible=false,s=>s.Apps[slot].Responding=false,s=>s.Apps[slot].Server=false,
+            s=>s.Apps[slot].Backend="other",s=>s.Apps[1].Key="other",s=>s.Apps[slot]=null,
+            s=>s.Apps[5-slot]=new DesktopState.App(300,start)}){
+            Reject(()=>Recovery.FinishLive(p,slot,snapshot(),pkg,()=>{var s=snapshot();change(s);return s;}),"unstable process "+slot);
+        }
+        put(id+".complete","other");Reject(finish,"conflicting record");File.Delete(p.PathOf(id+".complete"));
+        var duplicate=Guid.NewGuid().ToString("N")+".started";
+        put(duplicate,"200");Reject(finish,"ambiguous receipt");File.Delete(p.PathOf(duplicate));
+        Check(p.Pending&&!File.Exists(p.PathOf(id+".complete")),"rollback preserved pending");
+        finish();p.Receipt(200,start);
+        Check(!p.Pending&&p.Read(id+".complete")==ticket&&p.Read(@"codex-home\state_5.sqlite")=="sample","delayed confirmation "+slot);
+        Reject(finish,"no duplicate confirmation");
+    }
     static void Compatibility(){
         Check(Package.Covered("27.0.0.1","26.1212.2500.0")&&!Package.Covered("26.1212.2499.0","26.1212.2500.0")&&!Package.Covered("27.0.0.1","invalid"),"opt-in update floor");
-        var json=System.Text.Encoding.UTF8.GetBytes(@"[{""tag_name"":""v0.2.10-preview"",""draft"":false},{""tag_name"":""v0.2.9"",""draft"":false},{""tag_name"":""v1.0.0"",""draft"":true},{""tag_name"":""x"",""draft"":false}]");
+        var json=System.Text.Encoding.UTF8.GetBytes(@"[{""tag_name"":""v0.2.10-beta"",""draft"":false},{""tag_name"":""v0.2.9-preview"",""draft"":false},{""tag_name"":""v1.0.0"",""draft"":true},{""tag_name"":""x"",""draft"":false}]");
         Check(Updates.Latest(new MemoryStream(json))==new Version(0,2,10),"published preview ordering");
         foreach(var data in new[]{new byte[1048577],System.Text.Encoding.UTF8.GetBytes("[]")}){
             try{Updates.Latest(new MemoryStream(data));throw new Exception("invalid response accepted");}
@@ -51,7 +98,7 @@ internal static class NativeTests {
         Reject(()=>Engine.VerifyTicket(ticket,now,now.AddSeconds(-5),"n","Restore","state",name),"future ticket");
     }
     static void Run(bool live){
-        Compatibility();
+        Compatibility();Late(2);Late(3);
         string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"QA perfis "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         Reject(()=>new ProfileStore(root,1),"original reserved");
@@ -124,5 +171,15 @@ internal static class NativeTests {
     static int Main(string[] args){
         try{Run(args.Length==1&&args[0]=="--live");return 0;}
         catch(Exception e){Console.Error.WriteLine(e);return 1;}
+    }
+}
+
+internal sealed partial class DesktopState {
+    internal DesktopState(){}
+    internal sealed partial class App {
+        internal App(int id,DateTime time){
+            Id=id;Start=time;Key=id+"-"+time.Ticks;Backend=(id+1)+"-"+time.Ticks;
+            Visible=Server=Responding=true;
+        }
     }
 }
