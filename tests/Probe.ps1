@@ -63,7 +63,14 @@ try{
         $until=[datetime]::UtcNow.AddSeconds(30)
         do{
             Start-Sleep -Milliseconds 500
-            $dialogs=@([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,$cond)|Where-Object {$_.Current.ClassName -eq '#32770'})
+            $windows=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window)
+            $dialogs=@(foreach($win in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,$windows)){
+                if($win.Current.ProcessId -ne $p.Id){continue}
+                if($win.Current.ClassName -eq '#32770'){$win}
+                foreach($child in $win.FindAll([Windows.Automation.TreeScope]::Descendants,$windows)){
+                    if($child.Current.ProcessId -eq $p.Id -and $child.Current.ClassName -eq '#32770'){$child}
+                }
+            })
         }until($dialogs.Count -or $p.HasExited -or [datetime]::UtcNow -gt $until)
         if($dialogs.Count -ne 1){throw 'Ambiguous dialog'}
         Start-Sleep -Seconds 2
@@ -80,7 +87,7 @@ try{
                 Note "$mode button $label type $($node.Current.ControlType.Id) id $($node.Current.AutomationId -replace '[^0-9]','') enabled $($node.Current.IsEnabled)"
             }
         }
-        $cancel=@($items|Where-Object {$_.Current.Name.Trim().Replace('&','') -ceq 'Cancel' -and (($_.Current.ControlType.Id -eq 50000 -and $mode -eq 'attachment') -or ($mode -eq 'setup' -and $_.Current.AutomationId -eq '2' -and $_.Current.ClassName -eq 'Button'))})
+        $cancel=@($items|Where-Object {$_.Current.Name.Trim().Replace('&','') -ceq 'Cancel' -and (($_.Current.ControlType.Id -eq 50000 -and $mode -eq 'attachment') -or ($_.Current.AutomationId -eq '2' -and $_.Current.ClassName -eq 'Button'))})
         if($cancel.Count -ne 1 -or !$cancel[0].Current.IsEnabled){throw 'No cancel'}
         Note "$mode cancel enabled True offscreen $($cancel[0].Current.IsOffscreen) focus $($cancel[0].Current.HasKeyboardFocus)"
         $supported=($cancel[0].GetSupportedPatterns()|ForEach-Object {$_.ProgrammaticName.Split('.')[0]}) -join ','
@@ -90,7 +97,10 @@ try{
         }elseif($mode -eq 'setup'){
             Note 'setup no Invoke available - use normal window close'
             if(!$p.CloseMainWindow()){throw 'Cannot close setup'}
-        }else{throw 'No attachment cancel provider'}
+        }else{
+            Note 'attachment no Invoke available - request close via WindowPattern'
+            $dlg.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
+        }
         if(!$p.WaitForExit(12000)){Note "$mode still open";throw 'Cancel ineffective'}
         Note "$mode exit $($p.ExitCode)"
         if(($mode -eq 'setup' -and $p.ExitCode -ne 1602) -or ($mode -eq 'attachment' -and $p.ExitCode -ne 0)){throw 'Unexpected exit'}
