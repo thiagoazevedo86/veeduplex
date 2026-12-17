@@ -2,6 +2,30 @@
 # setup's own dialogs only. Never dismiss OS, SmartScreen or policy warnings.
 if(!$Guest -or $admin -or $Previous -or $identity.Name -notmatch '\\VeeQA[a-f0-9]{10}$'){throw 'Guest only'}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+# Inspect child dialogs too. WPF-owned windows need not be desktop root children.
+function Get-GuestDialogs {
+    $scope=[Windows.Automation.TreeScope]
+    $condition=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window)
+    foreach($rootWindow in [Windows.Automation.AutomationElement]::RootElement.FindAll($scope::Children,[Windows.Automation.Condition]::TrueCondition)){
+        if($rootWindow.Current.ProcessId -eq $panel.Id -or $rootWindow.Current.Name -like '*VeeDuplex*'){
+            $rootWindow
+            foreach($childWindow in $rootWindow.FindAll($scope::Descendants,$condition)){$childWindow}
+        }
+    }
+}
+function Write-GuestDialogStatus {
+    foreach($dlg in Get-GuestDialogs){
+        $category=switch -Regex ($dlg.Current.Name){
+            '^Open File - Security Warning$' {'Open File confirmation';break}
+            'SmartScreen|Windows protected|Publisher|Security|Warning' {'security alert';break}
+            'VeeDuplex' {'VeeDuplex';break}
+            default {'other'}
+        }
+        Record "QA dialog $category pid $($dlg.Current.ProcessId) class $($dlg.Current.ClassName -replace '[^a-zA-Z0-9]','')"
+    }
+    $count=@(Get-Process -Name VeeDuplex-Setup -ErrorAction SilentlyContinue).Count
+    Record "QA total setup process count $count"
+}
 $setup="$PSScriptRoot\NextSetup.exe"
 $hash=(Get-FileHash $setup).Hash
 $asset=@{name='VeeDuplex-Setup.exe';state='uploaded';digest="sha256:$($hash.ToLowerInvariant())";size=(Get-Item $setup).Length
@@ -22,11 +46,7 @@ while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
         $sampled=$true
         $panel.Refresh()
         Record "QA visible setup count $($setupProcesses.Count) panel exited $($panel.HasExited)"
-        foreach($w in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)){
-            $title=$w.Current.Name
-            if($title -match 'Security Warning|SmartScreen|Open File|Windows protected|Publisher|Warning|Security Alert'){Record 'QA Windows security prompt visible'}
-            elseif($title -match 'VeeDuplex'){Record "QA app window pid $($w.Current.ProcessId) class $($w.Current.ClassName -replace '[^a-zA-Z0-9]','')"}
-        }
+        Write-GuestDialogStatus
     }
     if($setupProcesses.Count -ne 1){continue}
     $setupProc=$setupProcesses[0]
