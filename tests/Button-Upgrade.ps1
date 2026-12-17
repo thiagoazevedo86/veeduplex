@@ -72,7 +72,7 @@ Copy-Item "$PSScriptRoot\ButtonFixture.exe" $exe -Force
 $panel=Start-Process -FilePath $exe -WorkingDirectory $base -PassThru
 $timer=[Diagnostics.Stopwatch]::StartNew()
 $step=0
-$sampled=$false
+$sampled=$false;$observed=$false
 while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
     Start-Sleep -Milliseconds 300
     $setupProcesses=@(Get-Process -Name VeeDuplex-Setup -ErrorAction SilentlyContinue | Where-Object {
@@ -84,6 +84,21 @@ while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
         Record "QA visible setup count $($setupProcesses.Count) panel exited $($panel.HasExited)"
         Write-GuestDialogStatus
         if($ConfirmFixture -and $setupProcesses.Count -eq 0){[void](Confirm-GuestFixture)}
+    }
+    if($sampled -and !$observed -and $timer.Elapsed.TotalSeconds -gt 28){
+        $observed=$true
+        Record "QA post confirmation panel exited $($panel.HasExited)"
+        Write-GuestDialogStatus
+        foreach($d in Get-GuestDialogs){
+            if($d.Current.ProcessId -ne $panel.Id -or $d.Current.ClassName -ne '#32770'){continue}
+            $caption=$d.Current.Name.Trim() -replace '[^a-zA-Z0-9 -]',''
+            if($caption.Length -lt 80){Record "QA remaining dialog $caption"}
+            $nodes=$d.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+            $words=($nodes|ForEach-Object {$_.Current.Name}) -join ' '
+            foreach($word in 'Run','Cancel','Publisher','cannot','blocked','SmartScreen','malware','in use','unknown','error','could not','access','VeeDuplex-Setup.exe','sharing','virus','denied','administrator'){
+                if($words.Contains($word)){Record "QA remaining contains $word"}
+            }
+        }
     }
     if($setupProcesses.Count -ne 1){continue}
     $setupProc=$setupProcesses[0]
