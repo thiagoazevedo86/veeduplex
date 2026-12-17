@@ -1,4 +1,9 @@
-# 0.2.1-preview · 2026-12-15
+# VeeDuplex release history
+
+## 0.2.4 Beta
+
+- Open and restore a fourth local profile while retaining existing profiles and shortcuts.
+- Support development through GitHub Sponsors from About or the website. All features remain free.
 
 ## 0.2.3 Beta
 

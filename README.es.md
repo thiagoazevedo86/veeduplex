@@ -4,20 +4,20 @@
 
 [Apoyar en GitHub Sponsors](https://github.com/sponsors/thiagoazevedo86) · Las aportaciones únicas o mensuales son opcionales. Todas las funciones siguen siendo gratuitas.
 
-El código de la versión 0.2.4 Beta admite un cuarto perfil local. La descarga 0.2.3 admite tres. Tras configurar el perfil 3, vuelve a usar **Añadir perfil**.
+Tras configurar el perfil 3, vuelve a usar **Añadir perfil**.
 
 [Sitio y demo](https://veeduplex.veelix.com.br/?lang=es) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md)
 
 [MIT](LICENSE)
 
-**0.2.3** · Abre hasta tres ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras dos usan perfiles locales separados.
+**0.2.4** · Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras tres usan perfiles locales separados.
 
 Si la ventana ya se abrió, espera o pulsa **Revisar**. El gestor vuelve a comprobarla sin abrir otra copia.
 
 **Beta** · Windows 11 x64 · ChatGPT de Microsoft Store · Proyecto independiente, sin afiliación ni respaldo de OpenAI.
 
 > [!IMPORTANT]
-> **Beta 0.2.3 sin firma digital**
+> **Beta 0.2.4 sin firma digital**
 >
 > Microsoft está verificando la cuenta de desarrollador de Veelix. VeeDuplex aún no está en Microsoft Store. La solicitud a SignPath Foundation está en revisión. Si Windows muestra una alerta, detente y mantén activas las protecciones.
 
@@ -46,7 +46,7 @@ Selecciona **Português**, **English** o **Español** en la parte superior del p
 2. Ejecuta **VeeDuplex-Setup.exe** y abre **VeeDuplex Desktop** desde Inicio, o extrae **VeeDuplex-Portable.zip** y abre **VeeDuplex.exe**. Ambas opciones funcionan sin permisos de administrador.
 3. Selecciona **+ Añadir perfil**. Lee el aviso sobre almacenamiento local. Confirma solo si estás de acuerdo y tu organización lo permite.
 4. Inicia sesión con otra cuenta **solo en la ventana nueva de la aplicación oficial de ChatGPT**. Comprueba la cuenta y el plan en ambas ventanas.
-5. Si quieres una tercera ventana, selecciona **+ Añadir perfil** de nuevo. El botón desaparece cuando todos los espacios están ocupados.
+5. Si quieres una tercera o cuarta ventana, selecciona **+ Añadir perfil** de nuevo. El botón desaparece cuando todos los espacios están ocupados.
 
 ## Personaliza tus perfiles
 
@@ -75,7 +75,7 @@ La X oculta el panel. Para cerrar el gestor, haz clic derecho en el icono y elig
 - La aplicación en C# usa las bibliotecas Appx y Windows PowerShell de Windows sin ejecutar scripts. Sal desde la bandeja antes de cambiar de copia. Para desinstalar usa Configuración → Aplicaciones instaladas o elimina la carpeta extraída de la versión portátil. Los perfiles permanecen en el equipo.
 - Las credenciales pueden guardarse en archivos bajo %LOCALAPPDATA%\VeeDuplex\profiles. No compartas esa carpeta. Los perfiles usan el mismo usuario de Windows. Usa carpetas de proyecto separadas para tareas simultáneas.
 - Si aparece una cuenta inesperada o no está claro a qué ventana volverá el navegador, detente. No cierres la sesión original ni borres archivos de bloqueo.
-- Probamos tareas simultáneas con dos cuentas y una tercera ventana hasta la pantalla de inicio de sesión. Falta comprobar tres cuentas conectadas, tres tareas simultáneas, el aislamiento completo de escrituras, el reinicio de Windows y dos espacios de trabajo en una sola cuenta.
+- Probamos tareas simultáneas con dos cuentas y la apertura y restauración de la cuarta ventana sin iniciar sesión. Falta comprobar tres cuentas conectadas, tres tareas simultáneas, el aislamiento completo de escrituras, el reinicio de Windows y dos espacios de trabajo en una sola cuenta.
 
 ## Compilar el código fuente
 

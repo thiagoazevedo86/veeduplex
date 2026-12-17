@@ -4,16 +4,16 @@
 
 [Support on GitHub Sponsors](https://github.com/sponsors/thiagoazevedo86) · One-time or monthly contributions are optional. All features remain free.
 
-The 0.2.4 Beta source adds a fourth local profile. The 0.2.3 download supports three. Use **Add profile** again after setting up profile 3.
+Use **Add profile** again after setting up profile 3.
 
 If a saved window opens before the panel confirms it, wait or select **Refresh**. The manager checks the existing window again without launching another copy.
 
-**0.2.3** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to two more profiles from the system tray or Start menu.
+**0.2.4** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to three more profiles from the system tray or Start menu.
 
 [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
 
 > [!IMPORTANT]
-> **Unsigned Beta 0.2.3**
+> **Unsigned Beta 0.2.4**
 >
 > Microsoft is reviewing the Veelix developer account. VeeDuplex is not yet on the Microsoft Store. Our SignPath Foundation application is under review. If Windows warns you, stop and leave security protections on.
 
@@ -52,7 +52,7 @@ VeeDuplex is an independent project, unaffiliated with OpenAI. The official app 
 2. Run **VeeDuplex-Setup.exe** and open **VeeDuplex Desktop** from Start, or extract **VeeDuplex-Portable.zip** and open **VeeDuplex.exe**. Both run without administrator rights.
 3. Select **+ Add profile**. Read the local storage notice. Confirm only if you agree and your organization allows it.
 4. Sign in with another account **only in the new official ChatGPT window**. Check the account and plan in both windows.
-5. Select **+ Add profile** again for a third window. The button disappears when all available slots are in use.
+5. Select **+ Add profile** again for the third and fourth windows. The button disappears when all available slots are in use.
 
 ## Choose a language
 
@@ -85,7 +85,7 @@ The X hides the panel. To exit the manager, right-click the tray icon and choose
 - The C# app uses built-in Appx and Windows PowerShell libraries without running scripts. Quit from the tray before switching copies. Use Settings → Installed apps to uninstall or remove the extracted folder for portable use. Profiles stay on this PC.
 - Credentials may be stored in files under %LOCALAPPDATA%\VeeDuplex\profiles. Keep this folder private. Profiles share a Windows user. Use separate project directories for concurrent tasks.
 - Stop if an unexpected account appears or the browser cannot identify the destination window. Do not sign out of the original or delete lock files.
-- Two accounts ran tasks concurrently. A third window reached sign-in. Three authenticated accounts, three simultaneous tasks, complete write isolation, Windows restart and two workspaces on one account still need testing.
+- Two accounts ran tasks concurrently. The fourth window reached sign-in and was restored after closing it with X. Three authenticated accounts, three simultaneous tasks, complete write isolation, Windows restart and two workspaces on one account still need testing.
 
 ## Building from source
 

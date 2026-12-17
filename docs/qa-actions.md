@@ -96,3 +96,11 @@ Local verification passed 146 synthetic checks, legacy label migration, installe
 ## GitHub Sponsors integration
 
 Verified the public maintainer page signed out. The funding file, three READMEs, About action and website target thiagoazevedo86. Windows verification checks these destinations before building. Local checks passed 146 synthetic tests, migration, unsigned package integrity and nine previews. The Chrome demo passed in all three languages at 320, 390, 768, 1024 and 1440 pixels, including the visible link and localized voluntary support message. No financial transaction was performed. The previous hidden-link check above describes the earlier staging state.
+
+## 0.2.4 Beta release validation
+
+The [manual Windows build](https://github.com/thiagoazevedo86/veeduplex/actions/runs/50053583767) used commit 1175206140df747c705a0e09931d8246a61b06b2. The [clean install](https://github.com/thiagoazevedo86/veeduplex/actions/runs/50053819302), [upgrade from 0.2.3](https://github.com/thiagoazevedo86/veeduplex/actions/runs/50054294006) and [simulated upgrade to 0.2.5](https://github.com/thiagoazevedo86/veeduplex/actions/runs/50054299100) passed on disposable Windows guests.
+
+On Windows 11, 148 checks passed before creation. The portable artifact's Engine.Call was tested directly with the existing compatibility preference, leaving the installed panel in place. Three windows were running. Slot 4 returned Ready and the operator confirmed a fresh sign-in screen with the earlier accounts preserved. Selecting that slot again resolved to its existing window. After X, the first status was Blocked and no action was issued. A fresh observation returned Restore. One Open returned Ready. All four process IDs and start times were unchanged and all windows responded. No fourth login, four-way workload, reboot or clean SmartScreen test was performed.
+
+The website verifier accepted both original packages and rejected one-byte mutations of each in all three languages. The localized support action was checked at eight viewport widths from 320 to 1440 px. No payment was made.

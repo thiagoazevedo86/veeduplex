@@ -4,21 +4,21 @@
 
 [Apoiar no GitHub Sponsors](https://github.com/sponsors/thiagoazevedo86) · Contribuições avulsas ou mensais são opcionais. Todos os recursos continuam gratuitos.
 
-O código da versão 0.2.4 Beta permite um quarto perfil local. O download 0.2.3 oferece três. Após configurar o perfil 3, use **Adicionar perfil** novamente.
+Após configurar o perfil 3, use **Adicionar perfil** novamente.
 
 [Site e demonstração](https://veeduplex.veelix.com.br/?lang=pt) · [Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md)
 
 [MIT](LICENSE)
 
 
-**0.2.3** · Abra até três janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras duas têm perfis locais próprios.
+**0.2.4** · Abra até quatro janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras três têm perfis locais próprios.
 
 Se a janela já abriu, aguarde ou clique em **Rever**. O painel verifica novamente a janela sem abrir outra cópia.
 
 **Beta** · Windows 11 x64 · ChatGPT da Microsoft Store · Projeto independente, sem afiliação ou endosso da OpenAI.
 
 > [!IMPORTANT]
-> **Beta 0.2.3 sem assinatura digital**
+> **Beta 0.2.4 sem assinatura digital**
 >
 > A Microsoft está verificando o cadastro da Veelix como desenvolvedora. O VeeDuplex ainda não está na Microsoft Store. A solicitação de assinatura à SignPath Foundation está em análise. Se o Windows exibir um alerta, pare e mantenha as proteções ativas.
 
@@ -47,7 +47,7 @@ Escolha **Português**, **English** ou **Español** no topo do painel. A primeir
 2. Escolha uma opção. Execute **VeeDuplex-Setup.exe** e abra **VeeDuplex Desktop** no menu Iniciar. Ou extraia **VeeDuplex-Portable.zip** e abra **VeeDuplex.exe**. Ambas funcionam sem administrador.
 3. Clique em **+ Adicionar perfil**. Leia o aviso de armazenamento local. Se concordar e tiver permissão, confirme.
 4. Entre na outra conta **somente na nova janela do ChatGPT**. Confira o plano em Configurações → Conta.
-5. Quer uma terceira janela? Clique novamente em **+ Adicionar perfil**. Quando todos os espaços estão ocupados, esse botão deixa de aparecer.
+5. Quer uma terceira ou quarta janela? Clique novamente em **+ Adicionar perfil**. Quando todos os espaços estão ocupados, esse botão deixa de aparecer.
 
 ## Personalizar e criar um atalho
 
@@ -80,7 +80,7 @@ Fechar o painel pelo X apenas o oculta. Para sair do gerenciador, clique com o b
 - Ao mudar de versão, saia do VeeDuplex pela bandeja e recrie os atalhos personalizados. Para colocar o painel na área de trabalho, clique com o botão direito no executável → Mostrar mais opções → Enviar para → Área de trabalho (criar atalho).
 - Perfis adicionais podem armazenar credenciais em arquivo dentro de %LOCALAPPDATA%\VeeDuplex\profiles. Não compartilhe a pasta. Os perfis compartilham o usuário do Windows. Respeite as políticas da organização e use projetos diferentes para tarefas simultâneas.
 - Se a janela nova apresentar uma conta inesperada ou o navegador não identificar a janela de destino, pare. Não faça logout na original. Não apague marcadores para resolver falhas.
-- Confirmamos duas contas distintas com tarefas simultâneas e uma terceira janela na tela de login. Três contas autenticadas, três tarefas simultâneas, isolamento integral de gravações, reinício do Windows e dois workspaces da mesma conta ainda estão pendentes.
+- Confirmamos duas contas distintas com tarefas simultâneas e a abertura e restauração da quarta janela sem fazer login. Três contas autenticadas, três tarefas simultâneas, isolamento integral de gravações, reinício do Windows e dois workspaces da mesma conta ainda estão pendentes.
 
 ## Para quem baixou o código-fonte
 

@@ -4,7 +4,7 @@ const labels = [
   "Beta para Windows 11",
   "Um ChatGPT.",
   "Vários perfis.",
-  "Abra até três janelas do ChatGPT no Windows com uma única instalação. Alterne entre suas contas sem precisar sair de nenhuma delas.",
+  "Abra até quatro janelas do ChatGPT no Windows com uma única instalação. Alterne entre suas contas sem precisar sair de nenhuma delas.",
   "Experimentar demo",
   "Como funciona",
   "Recursos",
@@ -36,7 +36,7 @@ const labels = [
   "Windows 11 Beta",
   "One ChatGPT.",
   "More profiles.",
-  "Open up to three ChatGPT windows on Windows with one installation. Switch between accounts without signing out.",
+  "Open up to four ChatGPT windows on Windows with one installation. Switch between accounts without signing out.",
   "Try the demo",
   "How it works",
   "Features",
@@ -68,7 +68,7 @@ const labels = [
   "Beta para Windows 11",
   "Un ChatGPT.",
   "Varios perfiles.",
-  "Abre hasta tres ventanas de ChatGPT en Windows con una sola instalación. Cambia de cuenta sin cerrar sesión.",
+  "Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. Cambia de cuenta sin cerrar sesión.",
   "Probar la demo",
   "Cómo funciona",
   "Funciones",
@@ -132,8 +132,8 @@ const text = [
    "Windows 11 x64 e o ChatGPT oficial instalado pela Microsoft Store. O VeeDuplex foi projetado para funcionar sem privilégios de administrador."
   ],
   [
-   "Posso usar três contas ao mesmo tempo?",
-   "Testamos duas contas diferentes com tarefas simultâneas. A terceira janela chegou à tela de login. O uso de três contas autenticadas ao mesmo tempo ainda precisa de validação."
+   "Posso usar quatro contas ao mesmo tempo?",
+   "Abrimos quatro janelas e restauramos a quarta na tela de login. Testamos tarefas simultâneas em duas contas. Ainda não validamos três ou quatro contas conectadas ao mesmo tempo."
   ],
   [
    "Onde ficam os dados dos perfis?",
@@ -178,8 +178,8 @@ const text = [
    "Windows 11 x64 and the official ChatGPT app from Microsoft Store. VeeDuplex is designed to work without administrator privileges."
   ],
   [
-   "Can I use three accounts at once?",
-   "We tested two accounts running tasks at the same time. The third window reached the sign-in screen. Three simultaneous signed-in accounts still need validation."
+   "Can I use four accounts at once?",
+   "We opened four windows and restored the fourth at sign-in. We tested concurrent tasks with two accounts. Three or four simultaneous signed-in accounts remain untested."
   ],
   [
    "Where is my data stored?",
@@ -224,8 +224,8 @@ const text = [
    "Windows 11 x64 y la aplicación oficial de ChatGPT de Microsoft Store. VeeDuplex está diseñado para funcionar sin permisos de administrador."
   ],
   [
-   "¿Puedo usar tres cuentas a la vez?",
-   "Probamos dos cuentas con tareas simultáneas. La tercera ventana llegó a la pantalla de inicio de sesión. Aún falta validar tres cuentas conectadas a la vez."
+   "¿Puedo usar cuatro cuentas a la vez?",
+   "Abrimos cuatro ventanas y restauramos la cuarta en la pantalla de inicio de sesión. Probamos tareas simultáneas con dos cuentas. Aún falta validar tres o cuatro cuentas conectadas a la vez."
   ],
   [
    "¿Dónde se guardan los datos?",
@@ -287,12 +287,13 @@ function activate(i,start=false){
 }
 function support(id){
  const [demo,link,title,description,give,star]=[
-  ['Prévia 0.2.4 · 3 perfis na versão 0.2.3','Apoiar','Apoie o VeeDuplex','Apoie o desenvolvimento e os testes do VeeDuplex com uma contribuição avulsa ou mensal. O apoio é opcional e todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
-  ['0.2.4 preview · 3 profiles in 0.2.3','Support','Support VeeDuplex','Help develop and test VeeDuplex with a one-time or monthly contribution. Support is optional and every feature stays free.','Support via GitHub Sponsors','Star on GitHub'],
-  ['Avance de 0.2.4 · 3 perfiles en 0.2.3','Apoyar','Apoya VeeDuplex','Apoya el desarrollo y las pruebas de VeeDuplex con una aportación única o mensual. El apoyo es opcional y todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
+  ['0.2.4 Beta · até 4 perfis','Apoiar','Apoie o VeeDuplex','Apoie o desenvolvimento e os testes do VeeDuplex com uma contribuição avulsa ou mensal. O apoio é opcional e todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
+  ['0.2.4 Beta · up to 4 profiles','Support','Support VeeDuplex','Help develop and test VeeDuplex with a one-time or monthly contribution. Support is optional and every feature stays free.','Support via GitHub Sponsors','Star on GitHub'],
+  ['0.2.4 Beta · hasta 4 perfiles','Apoyar','Apoya VeeDuplex','Apoya el desarrollo y las pruebas de VeeDuplex con una aportación única o mensual. El apoyo es opcional y todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
  ][id]
  $('#demoVersion').textContent=demo
  $('#supportLink').textContent=link
+ $('#headerSupport span').textContent=link
  $('#supportTitle').textContent=title
  $('#supportText').textContent=description
  $('#star').textContent=star+' ↗'
