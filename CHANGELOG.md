@@ -1,5 +1,10 @@
 # VeeDuplex release history
 
+## 0.2.5 Beta
+
+- Offer an explicit installation action after the user checks for updates. Portable users get a ZIP link.
+- Check release metadata, size, SHA-256 and file version before Windows handles setup. Updates from older versions remain manual.
+
 ## 0.2.4 Beta
 
 - Open and restore a fourth local profile while retaining existing profiles and shortcuts.

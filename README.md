@@ -8,18 +8,18 @@ Use **Add profile** again after setting up profile 3.
 
 If a saved window opens before the panel confirms it, wait or select **Refresh**. The manager checks the existing window again without launching another copy.
 
-**0.2.4** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to three more profiles from the system tray or Start menu.
+**0.2.5** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to three more profiles from the system tray or Start menu.
 
 [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
 
 > [!IMPORTANT]
-> **Unsigned Beta 0.2.4**
+> **Unsigned Beta 0.2.5**
 >
 > Microsoft is reviewing the Veelix developer account. VeeDuplex is not yet on the Microsoft Store. Our SignPath Foundation application is under review. If Windows warns you, stop and leave security protections on.
 
 **[Download and verify](https://veeduplex.veelix.com.br/?lang=en#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
 
-**About → Check for updates** compares VeeDuplex with published GitHub releases, including previews. Installation is manual. Exit only the old VeeDuplex panel from the tray before updating. The installed panel can back up and repair recognized old shortcuts with your permission.
+**About → Check for updates → Install update** downloads and verifies a newer installer, then asks Windows to open it. Confirm setup and reopen VeeDuplex from Start. The portable edition offers a ZIP. When updating from 0.2.4 or earlier, exit only the old VeeDuplex panel via its tray menu and run setup manually. Keep ChatGPT open.
 
 <details>
 <summary>How to check the installer</summary>
