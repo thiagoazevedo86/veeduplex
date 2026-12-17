@@ -1,0 +1,22 @@
+name: Withdraw only the affected preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/withdraw-024.yml']
+permissions: {}
+jobs:
+  hold:
+    if: github.repository == 'thiagoazevedo86/veeduplex' && github.ref_protected && github.event.created == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Retain the release and assets privately as a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          endpoint=repos/thiagoazevedo86/veeduplex/releases/486355168
+          gh api "$endpoint" | jq -e '.tag_name=="v0.2.4-preview" and .prerelease and ([.assets[].id]|sort)==[895794298,895794356,895794405]' >/dev/null
+          gh api -X PATCH "$endpoint" -F draft=true -F prerelease=true | jq -e '.draft and .tag_name=="v0.2.4-preview" and (.assets | length)==3'
