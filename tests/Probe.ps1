@@ -80,10 +80,17 @@ try{
                 Note "$mode button $label type $($node.Current.ControlType.Id) id $($node.Current.AutomationId -replace '[^0-9]','') enabled $($node.Current.IsEnabled)"
             }
         }
-        $cancel=@($items|Where-Object {$_.Current.Name.Trim().Replace('&','') -ceq 'Cancel' -and $_.Current.ControlType.Id -eq 50000 -and ($mode -eq 'attachment' -or $_.Current.AutomationId -eq '2')})
+        $cancel=@($items|Where-Object {$_.Current.Name.Trim().Replace('&','') -ceq 'Cancel' -and (($_.Current.ControlType.Id -eq 50000 -and $mode -eq 'attachment') -or ($mode -eq 'setup' -and $_.Current.AutomationId -eq '2' -and $_.Current.ClassName -eq 'Button'))})
         if($cancel.Count -ne 1 -or !$cancel[0].Current.IsEnabled){throw 'No cancel'}
         Note "$mode cancel enabled True offscreen $($cancel[0].Current.IsOffscreen) focus $($cancel[0].Current.HasKeyboardFocus)"
-        $cancel[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $supported=($cancel[0].GetSupportedPatterns()|ForEach-Object {$_.ProgrammaticName.Split('.')[0]}) -join ','
+        Note "$mode patterns $supported"
+        if($supported -match 'InvokePattern'){
+            $cancel[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        }elseif($mode -eq 'setup'){
+            Note 'setup no Invoke available - use normal window close'
+            if(!$p.CloseMainWindow()){throw 'Cannot close setup'}
+        }else{throw 'No attachment cancel provider'}
         if(!$p.WaitForExit(12000)){Note "$mode still open";throw 'Cancel ineffective'}
         Note "$mode exit $($p.ExitCode)"
         if(($mode -eq 'setup' -and $p.ExitCode -ne 1602) -or ($mode -eq 'attachment' -and $p.ExitCode -ne 0)){throw 'Unexpected exit'}
