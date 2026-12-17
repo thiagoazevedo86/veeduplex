@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       confirm_fixture:
-        description: Confirm ordinary Run prompt only for the verified disposable 0.2.6 fixture
+        description: Confirm Run and a distinct publisher prompt only for the verified disposable 0.2.6 fixture
         type: boolean
         default: false
       allow_user_msi:
