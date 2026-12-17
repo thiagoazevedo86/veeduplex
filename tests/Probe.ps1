@@ -6,7 +6,7 @@ $admin=([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Prin
 if(!$Guest -and !$Attachment){
     if(!$admin -or $env:GITHUB_ACTIONS -ne 'true' -or $env:HOST_KIND -ne 'github-hosted' -or
        $env:GITHUB_REPOSITORY -ne 'thiagoazevedo86/veeduplex' -or $env:GITHUB_ACTOR -ne 'thiagoazevedo86' -or
-       $env:GITHUB_REF -ne 'refs/heads/codex/diagnose-attachment-cancel'){throw 'Disposable diagnostic runner only'}
+       $env:GITHUB_EVENT_NAME -ne 'pull_request' -or $env:SOURCE_BRANCH -ne 'codex/diagnose-attachment-cancel'){throw 'Disposable diagnostic runner only'}
     $name='VeeQA'+[guid]::NewGuid().ToString('N').Substring(0,10)
     $root=New-Item -ItemType Directory "$env:PUBLIC\$name"
     Copy-Item dist\VeeDuplex-Setup.exe,VeeDuplex.build.exe,$PSCommandPath $root
