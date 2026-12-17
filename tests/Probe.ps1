@@ -66,13 +66,21 @@ try{
             $dialogs=@([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,$cond)|Where-Object {$_.Current.ClassName -eq '#32770'})
         }until($dialogs.Count -or $p.HasExited -or [datetime]::UtcNow -gt $until)
         if($dialogs.Count -ne 1){throw 'Ambiguous dialog'}
+        Start-Sleep -Seconds 2
         $dlg=$dialogs[0]
         $items=$dlg.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
         $body=($items|ForEach-Object {$_.Current.Name}) -join ' '
         if($mode -eq 'setup'){
             if($dlg.Current.Name -notlike 'VeeDuplex 0.2.5 * Beta' -or !$body.Contains('Install VeeDuplex for your Windows account only?')){throw 'Not setup'}
         }elseif($dlg.Current.Name.Trim() -notmatch '^(File Download|Open File) - Security Warning$' -or !$body.Contains('VeeDuplex-Setup.exe')){throw 'Unrecognized attachment'}
-        $cancel=@($items|Where-Object {$_.Current.Name -ceq 'Cancel' -and $_.Current.ControlType -eq [Windows.Automation.ControlType]::Button})
+        foreach($node in $items){
+            if($node.Current.ControlType.Id -eq 50000 -or $node.Current.Name -like '*Cancel*'){
+                $label=$node.Current.Name -replace '[^A-Za-z]',''
+                if($label -notin 'Cancel','Run','OK','Close'){ $label='Other' }
+                Note "$mode button $label type $($node.Current.ControlType.Id) id $($node.Current.AutomationId -replace '[^0-9]','') enabled $($node.Current.IsEnabled)"
+            }
+        }
+        $cancel=@($items|Where-Object {$_.Current.Name.Trim().Replace('&','') -ceq 'Cancel' -and $_.Current.ControlType.Id -eq 50000 -and ($mode -eq 'attachment' -or $_.Current.AutomationId -eq '2')})
         if($cancel.Count -ne 1 -or !$cancel[0].Current.IsEnabled){throw 'No cancel'}
         Note "$mode cancel enabled True offscreen $($cancel[0].Current.IsOffscreen) focus $($cancel[0].Current.HasKeyboardFocus)"
         $cancel[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
