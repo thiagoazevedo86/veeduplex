@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       previous:
-        description: Test migration from the pinned 0.2.4 release instead (requires test_upgrade)
+        description: Unavailable during investigation. Leave off.
         type: boolean
         default: false
       confirm_fixture:
@@ -63,21 +63,7 @@ jobs:
           Invoke-WebRequest "$api/artifacts/$($a.id)/zip" -Headers $headers -OutFile $zip
           if ("sha256:$((Get-FileHash $zip).Hash)" -ne $a.digest) { throw 'Artifact digest mismatch' }
           Write-Host "Verified run $env:SOURCE_RUN commit $($run.head_sha) artifact $($a.id) $($a.digest)"
-          if ($env:PREVIOUS -eq 'true') {
-            if ($env:UPGRADE -ne 'true') {throw 'Enable test_upgrade for migration'}
-            $old="$env:RUNNER_TEMP\previous.zip"
-            $folder=New-Item -ItemType Directory "$env:RUNNER_TEMP/previous"
-            $pins=@{
-              'VeeDuplex-Setup.exe'='cdcdf5674d94f74dd8d91c0f34bbee390a82258cdced07a66ad740355838273a'
-              'VeeDuplex-Portable.zip'='4647850de02031c1e09567978d3af83b0fe95ea1196c778012af6b36a5f97c94'
-              'SHA256SUMS.txt'='454119545725d3ea5323480924eb8969cb9d582ec2d418371c774c896e1ce66b'
-            }
-            foreach($name in $pins.Keys){
-              Invoke-WebRequest "https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.4-preview/$name" -OutFile "$folder/$name"
-              if ((Get-FileHash "$folder/$name").Hash -ne $pins[$name]) {throw 'Untrusted baseline'}
-            }
-            Compress-Archive -Path "$folder/*" -DestinationPath $old
-          }
+          if ($env:PREVIOUS -eq 'true') { throw '0.2.4 withdrawn. Historical migration suspended.' }
       - name: Build temporary upgrade candidate
         if: inputs.test_upgrade
         shell: powershell
