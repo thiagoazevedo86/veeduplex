@@ -97,7 +97,7 @@ if (!$Guest) {
         $report="C:\Users\$name\VeeReport.txt"
         if (!(Test-Path $report)) {throw "No guest report, exit $guestExit"}
         $lines=Get-Content $report
-        $lines | Where-Object {$_ -cmatch '^(PASS [a-zA-Z0-9 .,()_+/=-]{1,200}|FAIL code [0-9 ]+)\z'} | ForEach-Object {Write-Host "Guest: $_"}
+        $lines | Where-Object {$_ -cmatch '^((PASS|QA) [a-zA-Z0-9 .,()_+/=-]{1,200}|FAIL code [0-9 ]+)\z'} | ForEach-Object {Write-Host "Guest: $_"}
         if ($guestExit -ne 0) {throw "Guest verification failed with code $guestExit"}
         if ($lines[-1] -ne 'PASS complete') {throw 'Incomplete guest report'}
         if ($env:QA_UPGRADE -eq 'true' -and !($lines -match '^PASS upgrade uninstall ')) {throw 'Missing upgrade proof'}
@@ -196,7 +196,7 @@ try {
     foreach($folder in $sentinels) {
         if ([IO.File]::ReadAllText("$local\$folder\qa.txt") -ne 'sample') {throw 'Sample data changed'}
     }
-    Record 'PASS uninstall exit 0, no product residue, all three sample files preserved'
+    Record 'PASS uninstall exit 0, no product residue, all four sample files preserved'
     Record 'PASS complete'
     exit 0
 } catch {
