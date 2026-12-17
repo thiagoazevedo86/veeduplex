@@ -45,3 +45,10 @@ h1{font-size:clamp(58px,5.9vw,84px);letter-spacing:-.029em;line-height:1.04;font
 #give::before{content:"♡";font-size:1.4em;line-height:1}
 #support a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 #supportLink{color:inherit}
+
+#headerSupport{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;background:#341e3b;border:1px solid #b45a94;color:#ffd9ee;border-radius:12px;font-size:15px;font-weight:650}
+#headerSupport svg{color:#ff91c9}
+#headerSupport:hover,#headerSupport:focus-visible{background:#572751;color:white}
+@media(max-width:1150px){.bar .external{display:none}.bar .right{gap:12px}.bar nav{gap:18px}}
+@media(max-width:520px){.bar .right{gap:5px}.bar .brand{gap:5px;font-size:17px}.bar .brand img{width:26px;height:26px}.lang i:first-child{display:none}.lang select{padding-left:1px}#headerSupport{font-size:13px;gap:4px;padding:0 7px}}
+@media(max-width:370px){.wrap.bar{width:96%}.bar .brand img{display:none}}
