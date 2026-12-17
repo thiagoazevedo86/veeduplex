@@ -28,7 +28,7 @@ function Write-GuestDialogStatus {
 }
 # Explicit opt-in for a single CI-only fixture. No policy changes, no elevation,
 # no interaction with SmartScreen or other programs. Reject unfamiliar prompts.
-function Confirm-GuestFixture {
+function Confirm-GuestFixture([switch]$Second) {
     if(!$ConfirmFixture -or $step -ne 0 -or $panel.HasExited){return $false}
     $dialogs=@(Get-GuestDialogs | Where-Object {
         $_.Current.ProcessId -eq $panel.Id -and $_.Current.ClassName -eq '#32770'
@@ -58,6 +58,18 @@ function Confirm-GuestFixture {
         (Get-FileHash -LiteralPath $file.FullName).Hash -ne $hash){throw 'Unexpected setup'}
     $zone=Get-Content -LiteralPath $file.FullName -Stream Zone.Identifier
     if($zone -notcontains 'ZoneId=3' -or $zone -notcontains "HostUrl=$($asset.browser_download_url)"){throw 'Unexpected source'}
+    $publisher=$copy -match 'publisher could not be verified'
+    $dialogId=$dlg.Current.NativeWindowHandle
+    Record "QA prompt handle $dialogId publisher $publisher enabled $($run[0].Current.IsEnabled)"
+    if(!$run[0].Current.IsEnabled){return $false}
+    if($Second){
+        if(!$script:firstWindow -or $dialogId -eq $script:firstWindow -or !$dialogId -or !$publisher -or
+           $copy -notmatch 'Are you sure you want to run this software\?' -or $file.FullName -cne $script:firstPath){return $false}
+        Record 'QA distinct publisher confirmation'
+    }else{
+        $script:firstWindow=$dialogId
+        $script:firstPath=$file.FullName
+    }
     $run[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     Record 'PASS ordinary Run confirmation for hash verified 0.2.6 fixture'
     return $true
@@ -87,6 +99,7 @@ while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
     }
     if($sampled -and !$observed -and $timer.Elapsed.TotalSeconds -gt 28){
         $observed=$true
+        if($ConfirmFixture -and $setupProcesses.Count -eq 0 -and $script:firstWindow){[void](Confirm-GuestFixture -Second)}
         Record "QA post confirmation panel exited $($panel.HasExited)"
         Write-GuestDialogStatus
         foreach($d in Get-GuestDialogs){
