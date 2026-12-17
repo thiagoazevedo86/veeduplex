@@ -10,20 +10,20 @@ Tras configurar el perfil 3, vuelve a usar **Añadir perfil**.
 
 [MIT](LICENSE)
 
-**0.2.4** · Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras tres usan perfiles locales separados.
+**0.2.5** · Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras tres usan perfiles locales separados.
 
 Si la ventana ya se abrió, espera o pulsa **Revisar**. El gestor vuelve a comprobarla sin abrir otra copia.
 
 **Beta** · Windows 11 x64 · ChatGPT de Microsoft Store · Proyecto independiente, sin afiliación ni respaldo de OpenAI.
 
 > [!IMPORTANT]
-> **Beta 0.2.4 sin firma digital**
+> **Beta 0.2.5 sin firma digital**
 >
 > Microsoft está verificando la cuenta de desarrollador de Veelix. VeeDuplex aún no está en Microsoft Store. La solicitud a SignPath Foundation está en revisión. Si Windows muestra una alerta, detente y mantén activas las protecciones.
 
 **[Descargar y verificar](https://veeduplex.veelix.com.br/?lang=es#download)** · [GitHub Releases](https://github.com/thiagoazevedo86/veeduplex/releases)
 
-**Acerca de → Buscar actualizaciones** consulta las versiones de VeeDuplex en GitHub, incluidas las preliminares. La instalación es manual. Antes de actualizar, cierra solo VeeDuplex desde la bandeja. Con tu permiso, el panel instalado guarda copias y corrige accesos antiguos reconocidos.
+**Acerca de → Buscar actualizaciones → Instalar actualización** descarga y verifica el instalador nuevo y pide a Windows que lo abra. Confirma la instalación y vuelve a abrir VeeDuplex desde Inicio. La edición portátil ofrece el ZIP. Si usas la 0.2.4 o anterior, cierra solo el panel antiguo desde la bandeja y ejecuta el instalador manualmente. Mantén ChatGPT abierto.
 
 <details>
 <summary>Cómo verificar el instalador</summary>
