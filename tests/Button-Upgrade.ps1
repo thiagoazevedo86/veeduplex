@@ -70,8 +70,13 @@ function Confirm-GuestFixture([switch]$Second) {
         $script:firstWindow=$dialogId
         $script:firstPath=$file.FullName
     }
-    $run[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-    Record 'PASS ordinary Run confirmation for hash verified 0.2.6 fixture'
+    $action=$null
+    if(!$run[0].TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$action)){
+        Record 'QA Run has no Invoke provider'
+        return $false
+    }
+    $action.Invoke()
+    Record 'QA requested Run for hash verified 0.2.6 fixture'
     return $true
 }
 $setup="$PSScriptRoot\NextSetup.exe"
@@ -125,9 +130,14 @@ while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
     if(!$panel.WaitForExit(10000) -or $panel.ExitCode -ne 0){throw 'Panel did not exit cleanly'}
     $ok=@($texts|Where-Object {$_.Current.AutomationId -eq '1' -and $_.Current.Name -eq 'OK'})
     if($ok.Count -ne 1){throw 'Unexpected setup dialog'}
-    $ok[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $action=$null
+    if(!$ok[0].TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$action)){
+        Record 'QA setup OK has no Invoke provider'
+        throw 'Setup confirmation unavailable'
+    }
+    $action.Invoke()
     $step++
-    Record "PASS setup confirmation $step"
+    Record "QA requested setup confirmation $step"
 }
 if($step -ne 2 -or !$setupProc.WaitForExit(15000) -or $setupProc.ExitCode -ne 0){throw 'Interactive setup not confirmed'}
 Record 'PASS button upgrade completed'
