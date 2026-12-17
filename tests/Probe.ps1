@@ -45,7 +45,7 @@ try{
         $owner.Show()
         $hwnd=[Windows.Interop.WindowInteropHelper]::new($owner).Handle
         try{
-            $t.GetMethod('StartSetup','NonPublic,Static').Invoke($null,@($file,$offer,$hwnd))
+            $t.GetMethod('StartSetup',[Reflection.BindingFlags]'NonPublic,Static').Invoke($null,[object[]]@([string]$file,$offer,[IntPtr]$hwnd))
             throw 'Unexpected success'
         }catch{
             $ex=$_.Exception.GetBaseException()
