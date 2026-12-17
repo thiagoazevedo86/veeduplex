@@ -21,6 +21,14 @@ try {
         $client="$fixture\src\Updates.cs"
         [IO.File]::WriteAllText($app,[IO.File]::ReadAllText($app).Replace('panel.Run(0,"Status");','TestButton(panel);'),[Text.Encoding]::UTF8)
         [IO.File]::WriteAllText($client,[IO.File]::ReadAllText($client).Replace('WebRequest.Create(url)','WebRequest.Create(Duplex.RouteQa(url))'),[Text.Encoding]::UTF8)
+        # Record boundaries and numeric errors, never URLs, paths or credentials.
+        $about="$fixture\src\About.cs"
+        $trace=[IO.File]::ReadAllText($about).Replace('Updates.StartSetup(staged,','TraceQa("verified download");Updates.StartSetup(staged,')
+        $trace=$trace.Replace('}catch{','}catch(Exception qaError){TraceQa("caught "+qaError.GetType().Name+" "+qaError.HResult.ToString("X"));')
+        [IO.File]::WriteAllText($about,$trace,[Text.Encoding]::UTF8)
+        $trace=[IO.File]::ReadAllText($client).Replace('if(service.Save()!=0)','Duplex.TraceQa("Windows Save");if(service.Save()!=0)')
+        $trace=$trace.Replace('if(service.Execute(owner,"open",out handle)!=0||handle==IntPtr.Zero)','Duplex.TraceQa("Windows Execute");int hr=service.Execute(owner,"open",out handle);Duplex.TraceQa("execute result "+hr.ToString("X")+" handle "+(handle!=IntPtr.Zero));if(hr!=0||handle==IntPtr.Zero)')
+        [IO.File]::WriteAllText($client,$trace,[Text.Encoding]::UTF8)
         & "$fixture\scripts\Build.ps1" -PreviewOnly
         Copy-Item "$fixture\VeeDuplex.build.exe" build\ButtonFixture.exe
         $oldCode='6F204AA6-B723-4617-9EEC-3A3A753C94A9'

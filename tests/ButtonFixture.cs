@@ -12,9 +12,9 @@ using System.Windows.Threading;
 
 partial class Duplex {
     static string qaUrl;
-    static void TraceQa(string message){
+    internal static void TraceQa(string message){
         File.AppendAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"VeeReport.txt"),
-            "PASS button "+message+Environment.NewLine);
+            "QA button "+message+Environment.NewLine);
     }
     internal static string RouteQa(string url){
         if(url=="https://api.github.com/repos/thiagoazevedo86/veeduplex/releases?per_page=30")return qaUrl+"feed";

@@ -12,11 +12,22 @@ Copy-Item "$PSScriptRoot\ButtonFixture.exe" $exe -Force
 $panel=Start-Process -FilePath $exe -WorkingDirectory $base -PassThru
 $timer=[Diagnostics.Stopwatch]::StartNew()
 $step=0
+$sampled=$false
 while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
     Start-Sleep -Milliseconds 300
     $setupProcesses=@(Get-Process -Name VeeDuplex-Setup -ErrorAction SilentlyContinue | Where-Object {
         $_.Path -and $_.Path.StartsWith("$env:TEMP\VeeDuplex-update-") -and $_.MainWindowHandle -ne 0
     })
+    if(!$sampled -and $timer.Elapsed.TotalSeconds -gt 18){
+        $sampled=$true
+        $panel.Refresh()
+        Record "QA visible setup count $($setupProcesses.Count) panel exited $($panel.HasExited)"
+        foreach($w in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)){
+            $title=$w.Current.Name
+            if($title -match 'Security Warning|SmartScreen|Open File|Windows protected|Publisher|Warning|Security Alert'){Record 'QA Windows security prompt visible'}
+            elseif($title -match 'VeeDuplex'){Record "QA app window pid $($w.Current.ProcessId) class $($w.Current.ClassName -replace '[^a-zA-Z0-9]','')"}
+        }
+    }
     if($setupProcesses.Count -ne 1){continue}
     $setupProc=$setupProcesses[0]
     if((Get-FileHash -LiteralPath $setupProc.Path).Hash -ne $hash){throw 'Different installer'}
