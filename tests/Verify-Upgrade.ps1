@@ -1,7 +1,7 @@
 # Called by the non-admin guest of Hosted-Install.ps1 only.
 if (!$Guest -or $admin -or !$identity.Name.Split('\')[-1].StartsWith('VeeQA')) {throw 'Guest only'}
-$newProduct=if($Previous){$current}else{'{24A3EB05-BB2B-4559-93D9-2F5C30962588}'}
-$candidate=if($Previous){'0.2.4'}else{'0.2.5'}
+$newProduct=if($Previous){$current}else{'{AD0B6A66-E3C9-47A4-B881-E0DC1604D33A}'}
+$candidate=if($Previous){'0.2.5'}else{'0.2.6'}
 $next=Get-Content "$PSScriptRoot\expected.txt" -Raw
 $next=$next.Trim()
 if ($next -eq $expected -or $next -notmatch '^[A-F0-9]{64}$') {throw 'Need distinct builds'}
@@ -32,9 +32,9 @@ function Get-ProfileSnapshot {
 function Assert-Links {
     $main=$shell.CreateShortcut($link)
     if (!(Test-Path $link) -or $main.TargetPath -ne $exe -or $main.WorkingDirectory.TrimEnd('\') -ne $base -or $main.Arguments) {throw 'Panel shortcut mismatch'}
-    $names='Casa','Equipe QA','Estudos'
-    $colors=2,4,1
-    foreach($slot in 1..3){
+    $names='Casa','Equipe QA','Estudos','Quarto'
+    $colors=2,4,1,3
+    foreach($slot in 1..4){
         $file="$start\VeeDuplex - Perfis\VeeDuplex $slot - $($names[$slot-1]).lnk"
         $icon="$local\VeeDuplex.UI\profile-$slot-$($colors[$slot-1]).ico"
         if (!(Test-Path -LiteralPath $file) -or !(Test-Path -LiteralPath $icon)){throw "Missing shortcut or icon $slot"}
@@ -57,15 +57,19 @@ function Assert-Upgrade([string]$Stage) {
     Assert-Links
     Invoke-ProfileProbe 'check'
     if (Compare-Object $before @(Get-ProfileSnapshot)){throw "Unexpected writes on profile load after $Stage"}
-    Record "PASS $Stage - only $candidate per user, data hashes and ACLs unchanged, two profiles validated, three labels/colors, locale es, panel and three shortcuts with icons"
+    Record "PASS $Stage - only $candidate per user, data hashes and ACLs unchanged, three profiles validated, four labels/colors, locale es, panel and four shortcuts with icons"
 }
 
 if ((Get-Item $exe).VersionInfo.FileVersion -ne "$baseline.0") {throw 'Unexpected baseline'}
 Invoke-ProfileProbe 'seed'
 Assert-Links
 $before=@(Get-ProfileSnapshot)
-Record "PASS $baseline created two synthetic profiles, settings and three links; snapshot entries: $($before.Count)"
-Invoke-TestProgram "$PSScriptRoot\NextSetup.exe" '--quiet'
+Record "PASS $baseline created three synthetic profiles, settings and four links; snapshot entries: $($before.Count)"
+if($Previous){
+    Invoke-TestProgram "$PSScriptRoot\NextSetup.exe" '--quiet'
+}else{
+    . "$PSScriptRoot\Button-Upgrade.ps1"
+}
 Assert-Upgrade 'upgrade'
 Invoke-TestProgram "$PSScriptRoot\NextSetup.exe" '--quiet'
 Assert-Upgrade 'reinstall'

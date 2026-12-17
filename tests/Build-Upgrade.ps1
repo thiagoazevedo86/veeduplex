@@ -12,14 +12,25 @@ try {
         [void][IO.Directory]::CreateDirectory("$PWD\build\payload")
         Copy-Item build\previous\VeeDuplex\VeeDuplex.exe build\payload
     } else {
-        $oldCode='EC7BE807-9237-4709-B7D5-FF32897AF78B'
-        $newCode='24A3EB05-BB2B-4559-93D9-2F5C30962588'
+        # Instrument a disposable copy only. The real Windows attachment API and
+        # unmodified setup still run. Redirect only the two HTTP calls to loopback.
+        $fixture=New-Item -ItemType Directory 'build\button-fixture'
+        foreach($dir in 'src','assets','scripts'){Copy-Item $dir $fixture.FullName -Recurse}
+        Copy-Item tests\ButtonFixture.cs "$fixture\src\ButtonFixture.cs"
+        $app="$fixture\src\Duplex.cs"
+        $client="$fixture\src\Updates.cs"
+        [IO.File]::WriteAllText($app,[IO.File]::ReadAllText($app).Replace('panel.Run(0,"Status");','TestButton(panel);'),[Text.Encoding]::UTF8)
+        [IO.File]::WriteAllText($client,[IO.File]::ReadAllText($client).Replace('WebRequest.Create(url)','WebRequest.Create(Duplex.RouteQa(url))'),[Text.Encoding]::UTF8)
+        & "$fixture\scripts\Build.ps1" -PreviewOnly
+        Copy-Item "$fixture\VeeDuplex.build.exe" build\ButtonFixture.exe
+        $oldCode='6F204AA6-B723-4617-9EEC-3A3A753C94A9'
+        $newCode='AD0B6A66-E3C9-47A4-B881-E0DC1604D33A'
         foreach($path in 'installer\New-Msi.ps1','installer\Setup.cs','src\AssemblyInfo.cs','src\app.manifest'){
             $file=(Resolve-Path $path).Path
             $text=[IO.File]::ReadAllText($file)
-            if(!$text.Contains('0.2.4')){throw "Revisit fixture version in $path"}
+            if(!$text.Contains('0.2.5')){throw "Revisit fixture version in $path"}
             if($path.EndsWith('.ps1') -and !$text.Contains($oldCode)){throw 'Unexpected product code'}
-            [IO.File]::WriteAllText($file,$text.Replace('0.2.4','0.2.5').Replace($oldCode,$newCode),[Text.Encoding]::UTF8)
+            [IO.File]::WriteAllText($file,$text.Replace('0.2.5','0.2.6').Replace($oldCode,$newCode),[Text.Encoding]::UTF8)
         }
         & .\scripts\Build.ps1 -PreviewOnly
         & .\scripts\Build-Installer.ps1

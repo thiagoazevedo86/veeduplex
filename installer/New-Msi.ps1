@@ -1,7 +1,7 @@
 # Windows PowerShell 5.1 x64. Build only, no installation or registration.
 $ErrorActionPreference='Stop'
-$version='0.2.4'
-$product='{EC7BE807-9237-4709-B7D5-FF32897AF78B}'
+$version='0.2.5'
+$product='{6F204AA6-B723-4617-9EEC-3A3A753C94A9}'
 $upgrade='{5D56D3B6-08F6-4F71-9BD6-C5C2D54C3A8A}'
 $root=Split-Path $PSScriptRoot
 $work=Join-Path $root ('build\msi-'+[guid]::NewGuid().ToString('N'))
