@@ -1,5 +1,5 @@
 # Disposable GitHub-hosted Windows VM only. Never run against personal profiles.
-param([switch]$Guest,[switch]$Upgrade,[switch]$Previous)
+param([switch]$Guest,[switch]$Upgrade,[switch]$Previous,[switch]$ConfirmFixture)
 $ErrorActionPreference='Stop'
 
 function Invoke-TestProgram([string]$Path,[string]$Arguments,[int]$Expected=0) {
@@ -69,6 +69,7 @@ if (!$Guest) {
         $argsLine='-NoLogo -NoProfile -NonInteractive -File "'+$root+'\Test.ps1" -Guest'
         if ($env:QA_UPGRADE -eq 'true') {$argsLine+=' -Upgrade'}
         if ($env:QA_PREVIOUS -eq 'true') {$argsLine+=' -Previous'}
+        if ($env:QA_CONFIRM_FIXTURE -eq 'true' -and $env:QA_UPGRADE -eq 'true' -and $env:QA_PREVIOUS -ne 'true') {$argsLine+=' -ConfirmFixture'}
         if ($configure) {
             if (!(Test-Path -LiteralPath $policy)) {
                 New-Item -Path $policy -ErrorAction Stop | Out-Null

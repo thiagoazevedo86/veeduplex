@@ -1,5 +1,5 @@
 # Only the dedicated hosted guest can run this test. Approve the verified
-# setup's own dialogs only. Never dismiss OS, SmartScreen or policy warnings.
+# setup dialogs and optionally the ordinary file-open confirmation.
 if(!$Guest -or $admin -or $Previous -or $identity.Name -notmatch '\\VeeQA[a-f0-9]{10}$'){throw 'Guest only'}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 # Inspect child dialogs too. WPF-owned windows need not be desktop root children.
@@ -26,6 +26,42 @@ function Write-GuestDialogStatus {
     $count=@(Get-Process -Name VeeDuplex-Setup -ErrorAction SilentlyContinue).Count
     Record "QA total setup process count $count"
 }
+# Explicit opt-in for a single CI-only fixture. No policy changes, no elevation,
+# no interaction with SmartScreen or other programs. Reject unfamiliar prompts.
+function Confirm-GuestFixture {
+    if(!$ConfirmFixture -or $step -ne 0 -or $panel.HasExited){return $false}
+    $dialogs=@(Get-GuestDialogs | Where-Object {
+        $_.Current.ProcessId -eq $panel.Id -and $_.Current.ClassName -eq '#32770'
+    })
+    if($dialogs.Count -ne 1){return $false}
+    $dlg=$dialogs[0]
+    $title=$dlg.Current.Name.Trim()
+    $items=$dlg.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+    $copy=($items|ForEach-Object {$_.Current.Name}) -join ' '
+    $run=@($items|Where-Object {$_.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $_.Current.Name -ceq 'Run'})
+    $cancel=@($items|Where-Object {$_.Current.Name -ceq 'Cancel'})
+    $standard=$title -match '^(Open File|File Download|Opening File)\s*[-\u2013]\s*Security Warning$|^Security Warning$'
+    $question=$copy -match 'Are you sure you want to run this software\?|Do you want to run this file\?|Do you want to run this software\?|Do you want to open this file\?'
+    $named=$copy.Contains('VeeDuplex-Setup.exe')
+    Record "QA confirmation standard $standard question $question filename $named Run $($run.Count) Cancel $($cancel.Count)"
+    if($title -match '^[A-Za-z -]{1,55}$'){Record "QA dialog title $title"}
+    if(!$standard -or !$question -or !$named -or $run.Count -ne 1 -or $cancel.Count -ne 1 -or
+        $copy -match 'SmartScreen|blocked|antivirus|malware|administrator|Run anyway|unblock'){return $false}
+    $files=@(Get-ChildItem -Path "$env:TEMP\VeeDuplex-update-*\VeeDuplex-Setup.exe" -File)
+    if($files.Count -ne 1){throw 'Ambiguous setup path'}
+    $file=$files[0]
+    if($file.Directory.Name -notmatch '^VeeDuplex-update-[a-f0-9]{32}$' -or
+        $file.Directory.Parent.FullName -ne $env:TEMP -or
+        ($file.Directory.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        $file.VersionInfo.FileVersion -ne '0.2.6.0' -or
+        (Get-FileHash -LiteralPath $file.FullName).Hash -ne $hash){throw 'Unexpected setup'}
+    $zone=Get-Content -LiteralPath $file.FullName -Stream Zone.Identifier
+    if($zone -notcontains 'ZoneId=3' -or $zone -notcontains "HostUrl=$($asset.browser_download_url)"){throw 'Unexpected source'}
+    $run[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Record 'PASS ordinary Run confirmation for hash verified 0.2.6 fixture'
+    return $true
+}
 $setup="$PSScriptRoot\NextSetup.exe"
 $hash=(Get-FileHash $setup).Hash
 $asset=@{name='VeeDuplex-Setup.exe';state='uploaded';digest="sha256:$($hash.ToLowerInvariant())";size=(Get-Item $setup).Length
@@ -47,6 +83,7 @@ while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
         $panel.Refresh()
         Record "QA visible setup count $($setupProcesses.Count) panel exited $($panel.HasExited)"
         Write-GuestDialogStatus
+        if($ConfirmFixture -and $setupProcesses.Count -eq 0){[void](Confirm-GuestFixture)}
     }
     if($setupProcesses.Count -ne 1){continue}
     $setupProc=$setupProcesses[0]

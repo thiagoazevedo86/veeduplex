@@ -15,6 +15,10 @@ on:
         description: Test migration from the pinned 0.2.4 release instead (requires test_upgrade)
         type: boolean
         default: false
+      confirm_fixture:
+        description: Confirm ordinary Run prompt only for the verified disposable 0.2.6 fixture
+        type: boolean
+        default: false
       allow_user_msi:
         description: Temporarily allow per-user MSI on this disposable server if no explicit policy exists
         type: boolean
@@ -85,6 +89,7 @@ jobs:
         shell: powershell
         env:
           QA_UPGRADE: ${{ inputs.test_upgrade }}
+          QA_CONFIRM_FIXTURE: ${{ inputs.confirm_fixture }}
           QA_ALLOW_USER_MSI: ${{ inputs.allow_user_msi }}
           QA_PREVIOUS: ${{ inputs.previous }}
           QA_RUNNER: ${{ runner.environment }}
