@@ -104,3 +104,13 @@ The [manual Windows build](https://github.com/thiagoazevedo86/veeduplex/actions/
 On Windows 11, 148 checks passed before creation. The portable artifact's Engine.Call was tested directly with the existing compatibility preference, leaving the installed panel in place. Three windows were running. Slot 4 returned Ready and the operator confirmed a fresh sign-in screen with the earlier accounts preserved. Selecting that slot again resolved to its existing window. After X, the first status was Blocked and no action was issued. A fresh observation returned Restore. One Open returned Ready. All four process IDs and start times were unchanged and all windows responded. No fourth login, four-way workload, reboot or clean SmartScreen test was performed.
 
 The website verifier accepted both original packages and rejected one-byte mutations of each in all three languages. The localized support action was checked at eight viewport widths from 320 to 1440 px. No payment was made.
+
+## Guided updates (unreleased)
+
+From About, checking contacts the public releases API only. A published newer version with a matching asset changes the primary button. Installed copies offer setup, portable copies open the exact release ZIP in the browser. Existing releases including 0.2.4 still require a manual update.
+
+Only a separate click on Install update downloads setup. The client checks the repository, tag, asset name, uploaded state, size (up to 16 MiB), redirect host, GitHub SHA-256 and setup version metadata. The checksum comes from the same GitHub account as the binary. It cannot establish independent publisher identity or protect against a compromised release account. The Windows attachment manager handles the file. Do not bypass Windows warnings. Only the manager exits after setup starts. Confirm in setup and reopen VeeDuplex Desktop from Start. A successful handoff may leave the installer in a VeeDuplex-update-* folder under the user temp directory.
+
+Local validation used the public v0.2.4-preview release with a simulated 0.2.3 caller. The setup download matched the published artifact, Windows attachment Save marked it with Internet ZoneId 3, and the test removed its staged copy without executing it. Synthetic tests cover malformed metadata, mismatched tags, redirects, modified bytes, downgrade and portable routing. The update preview shows a simulated next version and makes no network request.
+
+Before shipping, exercise the full interactive Windows attachment launch, cancellation, blocked execution and MSI handoff on an isolated standard-user Windows desktop. Check profiles, shortcuts, panel exit and manual reopening. Never use a production profile for a rollback test.

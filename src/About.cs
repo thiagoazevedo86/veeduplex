@@ -8,6 +8,7 @@ partial class Duplex {
     static readonly Version Current=new Version(typeof(Duplex).Assembly.GetName().Version.ToString(3));
     static string Policy{get{return Path.Combine(Settings,"compatible-v1.txt");}}
     Button aboutButton;
+    bool aboutOpen;
     static string Floor(){
         try{ProfileStore.DirectoryCheck(Settings);ProfileStore.CheckFile(Policy,32);return File.ReadAllText(Policy);}catch{return "";}
     }
@@ -32,8 +33,13 @@ partial class Duplex {
         try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
         catch{MessageBox.Show(url,"VeeDuplex");}
     }
-    void About(){
-        if(!IsEnabled||working)return;
+    static void ShowOffer(TextBlock status,Button check,Updates.Offer offer){
+        status.Text=T(offer.Portable?"zipHint":"installHint");
+        check.Content=String.Format(T(offer.Portable?"zipUpdate":"installUpdate"),offer.Version);
+    }
+    void About(){About(false);}
+    void About(bool previewUpdate){
+        if(!IsEnabled||working||editing||aboutOpen)return;
         var body=new StackPanel{Margin=new Thickness(22)};
 
         var brand=new DockPanel();
@@ -48,24 +54,58 @@ partial class Duplex {
         var support=Btn(T("support"),false,()=>Visit("https://github.com/sponsors/thiagoazevedo86"));
         support.Margin=new Thickness(0,8,0,0);body.Children.Add(support);
         var status=Paragraph(T("manual"));body.Children.Add(status);
+        Window dlg=null;
         var check=Btn(T("updates"),true,()=>{});
-        var releases=Btn(T("downloads"),false,()=>Visit("https://github.com/thiagoazevedo86/veeduplex/releases"));
-        releases.Margin=new Thickness(0,8,0,0);
+        Updates.Offer offer=null;
+        bool installing=false;
+
         check.Click+=async(o,e)=>{
-            check.IsEnabled=false;status.Text=T("checking");
+            check.IsEnabled=false;
+            string staged=null;
             try{
-                var latest=await System.Threading.Tasks.Task.Run(()=>Updates.Check());
-                status.Text=latest>Current?String.Format(T("available"),latest):T("current");
-            }catch{status.Text=T("offline");}
-            finally{check.IsEnabled=true;}
+                if(offer==null){
+                    status.Text=T("checking");
+                    var latest=await System.Threading.Tasks.Task.Run(()=>Updates.Check(!Installed()));
+                    if(latest.Version<=Current){status.Text=T("current");return;}
+                    status.Text=String.Format(T("available"),latest.Version);
+                    if(latest.Url==null)return;
+                    offer=latest;
+                    ShowOffer(status,check,latest);
+                    return;
+                }
+                if(offer.Portable){Visit(offer.Url);return;}
+                // Only the user can initiate setup. A check never starts a download.
+                if(working||quitting||!Installed()){status.Text=T("finish");return;}
+                installing=true;
+                status.Text=T("downloading");
+                body.IsEnabled=false;
+                staged=await System.Threading.Tasks.Task.Run(()=>Updates.Stage(offer,Current));
+                Updates.StartSetup(staged,offer,new System.Windows.Interop.WindowInteropHelper(dlg).Handle);
+                staged=null;
+                installing=false;
+                quitting=true;
+                dlg.Close();
+                tray.Visible=false;tray.Dispose();Close();
+            }catch{
+                if(staged!=null)Updates.Discard(staged);
+                status.Text=T(offer==null?"offline":"installFailed");
+                offer=null;
+                check.Content=T("updates");
+            }finally{installing=false;body.IsEnabled=true;check.IsEnabled=true;}
         };
-        body.Children.Add(check);body.Children.Add(releases);
+        body.Children.Add(check);
+        var releases=Btn(T("downloads"),false,()=>Visit("https://github.com/thiagoazevedo86/veeduplex/releases"));
+        releases.Margin=new Thickness(0,8,0,0);body.Children.Add(releases);
         var reset=Btn(T("resetConsent"),false,()=>{
-            consentedVersion=null;status.Text=Remember("")?T("cleared"):T("preferenceError");
+            offer=null;check.Content=T("updates");consentedVersion=null;status.Text=Remember("")?T("cleared"):T("preferenceError");
         });
         reset.Margin=new Thickness(0,8,0,0);body.Children.Add(reset);
+        if(example&&previewUpdate)ShowOffer(status,check,new Updates.Offer{Version=new Version(Current.Major,Current.Minor,Current.Build+1)});
         if(example){Content=new Border{Width=484,Padding=new Thickness(42,0,42,0),Background=Background,Child=body};return;}
-        Dialog(T("about")+" VeeDuplex",body).ShowDialog();
+        dlg=Dialog(T("about")+" VeeDuplex",body);
+        dlg.Closing+=(o,e)=>{if(installing)e.Cancel=true;};
+        aboutOpen=true;
+        try{dlg.ShowDialog();}finally{aboutOpen=false;}
     }
     bool AskBuild(string version){
         var body=new StackPanel{Margin=new Thickness(22)};
