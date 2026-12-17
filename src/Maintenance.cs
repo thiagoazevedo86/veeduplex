@@ -26,10 +26,15 @@ partial class Duplex {
                 v>=new Version(0,2,0,0)&&v<typeof(Duplex).Assembly.GetName().Version;
         }catch{return false;}
     }
-    internal void RepairLinks(Func<int,bool> confirm){
+    static bool Installed(){
         string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string exe=typeof(Duplex).Assembly.Location;
-        if(!String.Equals(exe,Path.Combine(local,@"VeeDuplex Desktop\VeeDuplex.exe"),StringComparison.OrdinalIgnoreCase)||!LocalFile(exe))return;
+        return String.Equals(exe,Path.Combine(local,@"VeeDuplex Desktop\VeeDuplex.exe"),StringComparison.OrdinalIgnoreCase)&&LocalFile(exe);
+    }
+    internal void RepairLinks(Func<int,bool> confirm){
+        if(!Installed())return;
+        string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string exe=typeof(Duplex).Assembly.Location;
         var stale=new Dictionary<string,byte[]>();
         var files=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
         foreach(var dir in new[]{Environment.SpecialFolder.Programs,Environment.SpecialFolder.DesktopDirectory}){

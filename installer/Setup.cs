@@ -23,7 +23,7 @@ internal static class Setup {
         Application.EnableVisualStyles();
         bool silent=args.Length==1&&args[0]=="--quiet";
         if(!silent&&args.Length!=0)return 87;
-        string title="VeeDuplex 0.2.4 • Beta";
+        string title="VeeDuplex 0.2.5 • Beta";
         try{
             if(!Environment.Is64BitProcess||new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)){
                 if(!silent)MessageBox.Show(Text("Abra sem executar como administrador.","Run as a standard user.","Ejecuta sin permisos de administrador."),title);

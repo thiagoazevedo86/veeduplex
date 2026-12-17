@@ -20,7 +20,7 @@ internal class UpgradeProbe {
             Require(Path.GetFullPath(folder+"\\")==AppDomain.CurrentDomain.BaseDirectory);
             var assembly = Assembly.LoadFrom(Path.Combine(folder,"VeeDuplex.exe"));
             var store = assembly.GetType("ProfileStore", true);
-            for(int n=2;n<=3;n++) {
+            for(int n=2;n<=4;n++) {
                 var profile=Activator.CreateInstance(store,Instance,null,new object[]{local,n},null);
                 string root=(string)store.GetField("Home",Instance).GetValue(profile);
                 string marker=Path.Combine(root,@"codex-home\state_5.sqlite");
@@ -43,16 +43,16 @@ internal class UpgradeProbe {
             type.GetMethod("InitLanguage",Static).Invoke(null,new object[]{new string[0]});
             Require((int)type.GetField("locale",Static).GetValue(null)==2);
             var panel=Activator.CreateInstance(type,new object[]{false});
-            string[] names={"Casa","Equipe QA","Estudos"};
-            int[] colors={2,4,1};
+            string[] names={"Casa","Equipe QA","Estudos","Quarto"};
+            int[] colors={2,4,1,3};
             if(seed) {
-                for(int i=0;i<3;i++) {
+                for(int i=0;i<4;i++) {
                     type.GetMethod("SaveLabels",Instance).Invoke(panel,new object[]{i,names[i],colors[i]});
                     type.GetMethod("Shortcut",Instance).Invoke(panel,new object[]{i,names[i]});
                 }
             }
-            Require(names.SequenceEqual(((string[])type.GetField("names",Instance).GetValue(panel)).Take(3)));
-            Require(colors.SequenceEqual(((int[])type.GetField("colors",Instance).GetValue(panel)).Take(3)));
+            Require(names.SequenceEqual(((string[])type.GetField("names",Instance).GetValue(panel)).Take(4)));
+            Require(colors.SequenceEqual(((int[])type.GetField("colors",Instance).GetValue(panel)).Take(4)));
             var old=Path.Combine(local,"Legacy","VeeDuplex.exe");
             if(seed){
                 Directory.CreateDirectory(Path.GetDirectoryName(old));

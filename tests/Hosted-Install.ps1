@@ -42,6 +42,9 @@ if (!$Guest) {
         Write-Host "$hash  $file"
     }
     if ($env:QA_UPGRADE -eq 'true') {
+        if($env:QA_PREVIOUS -ne 'true'){
+            Copy-Item "$PSScriptRoot\..\build\ButtonFixture.exe","$PSScriptRoot\Button-Upgrade.ps1" $root
+        }
         Copy-Item "$PSScriptRoot\..\dist\VeeDuplex-Setup.exe" "$root\NextSetup.exe"
         Copy-Item "$PSScriptRoot\..\build\UpgradeProbe.exe","$PSScriptRoot\Verify-Upgrade.ps1" $root
         (Get-FileHash "$PSScriptRoot\..\build\payload\VeeDuplex.exe").Hash | Set-Content "$root\expected.txt" -Encoding ASCII
@@ -139,9 +142,9 @@ try {
     $exe=Join-Path $base 'VeeDuplex.exe'
     $link=Join-Path $start 'VeeDuplex Desktop.lnk'
     $key='HKCU:\Software\Veelix\VeeDuplex'
-    $current='{EC7BE807-9237-4709-B7D5-FF32897AF78B}'
-    $product=if($Previous){'{7BAD7C56-2297-4295-9137-04BDB46458F0}'}else{$current}
-    $baseline=if($Previous){'0.2.3'}else{'0.2.4'}
+    $current='{6F204AA6-B723-4617-9EEC-3A3A753C94A9}'
+    $product=if($Previous){'{EC7BE807-9237-4709-B7D5-FF32897AF78B}'}else{$current}
+    $baseline=if($Previous){'0.2.4'}else{'0.2.5'}
     $portable=Join-Path $homeDir ('QA port'+[char]225+'til')
     Expand-Archive "$PSScriptRoot\VeeDuplex-Portable.zip" $portable
     $expected=(Get-FileHash "$portable\VeeDuplex\VeeDuplex.exe").Hash
@@ -165,7 +168,7 @@ try {
     if ((Get-Item "$homeDir\portable.png").Length -lt 1024) {throw 'Empty portable preview'}
     Assert-Clean
     Record "PASS portable preview without installation, EXE $expected"
-    $sentinels=@('VeeDuplex\profiles\lab-01','VeeDuplex\profiles\lab-02','VeeDuplex.UI')
+    $sentinels=@('VeeDuplex\profiles\lab-01','VeeDuplex\profiles\lab-02','VeeDuplex\profiles\lab-03','VeeDuplex.UI')
     if (!$Upgrade) {
         foreach($folder in $sentinels) {
             [void][IO.Directory]::CreateDirectory("$local\$folder")

@@ -61,7 +61,7 @@ try {
         }
     }
     Add-Type -AssemblyName System.Drawing
-    foreach($mode in '--preview','--preview-edit','--preview-about'){
+    foreach($mode in '--preview','--preview-edit','--preview-about','--preview-update'){
         $hashes=@()
         foreach($lang in 'pt','en','es'){
             $png="$dir\$lang$mode.png"
@@ -73,5 +73,5 @@ try {
         }
         if(($hashes | Sort-Object -Unique).Count -ne 3){throw "Duplicate translations $mode"}
     }
-    Write-Host 'Verified MSI payload, checksums, portable license, links and nine previews.'
+    Write-Host 'Verified MSI payload, checksums, portable license, links and twelve previews.'
 } finally {Pop-Location}

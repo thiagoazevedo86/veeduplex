@@ -13,6 +13,39 @@ internal static class NativeTests {
         catch(InvalidOperationException){Check(true,label);return;}
         throw new Exception("Accepted "+label);
     }
+    static void RejectUpdate(Action act,string label){
+        try{act();}
+        catch(InvalidDataException){Check(true,label);return;}
+        throw new Exception("Accepted "+label);
+    }
+    static void TestOffers(){
+        const string hash="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        const string name="VeeDuplex-Setup.exe";
+        string url="https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.5-preview/"+name;
+        string asset="{\"name\":\""+name+"\",\"state\":\"uploaded\",\"browser_download_url\":\""+url+
+            "\",\"size\":3,\"digest\":\"sha256:"+hash+"\"}";
+        string json="[{\"tag_name\":\"v0.2.5-preview\",\"draft\":false,\"assets\":["+asset+"]}]";
+        Func<string,bool,Updates.Offer> read=(value,portable)=>Updates.Read(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(value)),portable);
+        var offer=read(json,false);
+        Check(offer.Url==url&&offer.Size==3&&offer.Hash==hash,"exact installer");
+        Check(read(json,true).Url==null,"portable never takes setup");
+        string zip=json.Replace(name,"VeeDuplex-Portable.zip");
+        Check(read(zip,true).Portable&&read(zip,true).Url!=null&&read(zip,false).Url==null,"ZIP for portable only");
+        foreach(var bad in new[]{json.Replace("github.com","github.com.evil.test"),json.Replace("https:","http:"),
+            json.Replace(url,url+"?file=x"),json.Replace("uploaded","new"),json.Replace(hash,"abc"),
+            json.Replace(":3,",":16777217,"),json.Replace(asset,asset+","+asset),json.Replace(url,url.Replace("0.2.5","0.2.4"))})
+            RejectUpdate(()=>read(bad,false),"unsafe asset");
+        Check(Updates.AllowedRedirect(new Uri("https://release-assets.githubusercontent.com/file")),"release CDN");
+        foreach(var bad in new[]{"http://release-assets.githubusercontent.com/file","https://release-assets.githubusercontent.com.evil.test/file",
+            "https://user@release-assets.githubusercontent.com/file","https://release-assets.githubusercontent.com:8080/file"})
+            Check(!Updates.AllowedRedirect(new Uri(bad)),"blocked redirect");
+        Updates.Verify(new MemoryStream(new byte[]{97,98,99}),offer);
+        RejectUpdate(()=>Updates.Verify(new MemoryStream(new byte[]{97,98,100}),offer),"modified file");
+        RejectUpdate(()=>Updates.Verify(new MemoryStream(new byte[]{97}),offer),"short file");
+        RejectUpdate(()=>Updates.Stage(offer,offer.Version),"current release");
+        RejectUpdate(()=>Updates.Stage(offer,new Version(0,2,6)),"downgrade");
+        RejectUpdate(()=>Updates.Stage(read(zip,true),new Version(0,2,4)),"ZIP execution");
+    }
     static void Late(int slot,bool legacy=false){
         string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Late "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -68,6 +101,7 @@ internal static class NativeTests {
     }
     static void Compatibility(){
         Check(Package.Covered("27.0.0.1","26.1212.2500.0")&&!Package.Covered("26.1212.2499.0","26.1212.2500.0")&&!Package.Covered("27.0.0.1","invalid"),"opt-in update floor");
+        TestOffers();
         var json=System.Text.Encoding.UTF8.GetBytes(@"[{""tag_name"":""v0.2.10-beta"",""draft"":false},{""tag_name"":""v0.2.9-preview"",""draft"":false},{""tag_name"":""v1.0.0"",""draft"":true},{""tag_name"":""x"",""draft"":false}]");
         Check(Updates.Latest(new MemoryStream(json))==new Version(0,2,10),"published preview ordering");
         foreach(var data in new[]{new byte[1048577],System.Text.Encoding.UTF8.GetBytes("[]")}){
