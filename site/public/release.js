@@ -26,18 +26,13 @@ function presentRelease(id) {
  const repo='https://github.com/thiagoazevedo86/veeduplex/'
  const base=repo+'releases/download/v0.2.5-preview/'
  const [cta,status,title,review,warning,setup,zip,policy,verify,description,choose,ok,bad,fail,limit,tests,busy]=releaseLabels[id]
- const audit=[
- 'Auditoria em andamento. O Defender sinalizou o instalador 0.2.4. A versão 0.2.5 compartilha parte desse código. Se houver um alerta, pare. Não permita a ameaça nem crie exclusões.',
- 'Security review in progress. Defender flagged the 0.2.4 installer. Version 0.2.5 shares some of that code. Stop if alerted. Do not allow the threat or add exclusions.',
- 'Auditoría en curso. Defender detectó el instalador 0.2.4. La versión 0.2.5 comparte parte del código. Si aparece una alerta, detente. No permitas la amenaza ni agregues exclusiones.'
- ][id]
  const action=document.querySelector('.actions a')
  action.href='#download'
  action.querySelector('span').textContent=cta
  action.className='primary'
  document.querySelector('#start').className='more'
  const note=document.querySelector('#preview-status')
- note.textContent=status+' · '+audit
+ note.textContent=status
  note.hidden=false
  const faq=document.querySelector('#questions details')
  faq.querySelector('p').textContent=review+' '+warning
@@ -62,7 +57,7 @@ function presentRelease(id) {
  add(left,'h2',title)
  add(left,'strong',status,'unsigned')
  add(left,'p',review)
- add(left,'p',audit,'caution')
+ add(left,'p',warning,'caution')
  const buttons=add(left,'div','','packages')
  link(buttons,setup,base+releaseFiles[0][0],'primary')
  link(buttons,zip,base+releaseFiles[1][0],'portable')
