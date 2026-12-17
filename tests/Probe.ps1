@@ -55,11 +55,11 @@ try{
         }
     }
     Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+    $initial=(Get-FileHash $file).Hash
     Note "Session $([Diagnostics.Process]::GetCurrentProcess().SessionId) interactive $([Environment]::UserInteractive)"
     foreach($mode in 'setup','attachment'){
         if($mode -eq 'setup'){$p=Start-Process $file -PassThru}
         else{$p=Start-Process "$PSHOME\powershell.exe" -ArgumentList ('-NoProfile -STA -File "'+$PSCommandPath+'" -Attachment') -PassThru -WindowStyle Hidden}
-        $cond=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$p.Id)
         $until=[datetime]::UtcNow.AddSeconds(30)
         do{
             Start-Sleep -Milliseconds 500
@@ -73,7 +73,7 @@ try{
             })
         }until($dialogs.Count -or $p.HasExited -or [datetime]::UtcNow -gt $until)
         if($dialogs.Count -ne 1){throw 'Ambiguous dialog'}
-        Start-Sleep -Seconds 2
+        Start-Sleep -Seconds 15
         $dlg=$dialogs[0]
         $items=$dlg.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
         $body=($items|ForEach-Object {$_.Current.Name}) -join ' '
@@ -81,7 +81,39 @@ try{
             if($dlg.Current.Name -notlike 'VeeDuplex 0.2.5 * Beta' -or !$body.Contains('Install VeeDuplex for your Windows account only?')){throw 'Not setup'}
         }elseif($dlg.Current.Name.Trim() -notmatch '^(File Download|Open File) - Security Warning$' -or !$body.Contains('VeeDuplex-Setup.exe')){throw 'Unrecognized attachment'}
         foreach($node in $items){
-            if($node.Current.ControlType.Id -eq 50000 -or $node.Current.Name -like '*Cancel*'){
+            if($node.Current.ControlType.Id -eq 50000 -or $node.Current.Name -match '^(Cancel|OK|Run)){
+                $label=$node.Current.Name -replace '[^A-Za-z]',''
+                if($label -notin 'Cancel','Run','OK','Close'){ $label='Other' }
+                $provider=$null
+                $invokable=$node.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$provider)
+                Note "$mode $label Invoke $invokable"
+                Note "$mode button $label type $($node.Current.ControlType.Id) id $($node.Current.AutomationId -replace '[^0-9]','') enabled $($node.Current.IsEnabled)"
+            }
+        }
+        $cancel=@($items|Where-Object {$_.Current.Name.Trim().Replace('&','') -ceq 'Cancel' -and (($_.Current.ControlType.Id -eq 50000 -and $mode -eq 'attachment') -or ($_.Current.AutomationId -eq '2' -and $_.Current.ClassName -eq 'Button'))})
+        if($cancel.Count -ne 1 -or !$cancel[0].Current.IsEnabled){throw 'No cancel'}
+        Note "$mode cancel enabled True offscreen $($cancel[0].Current.IsOffscreen) focus $($cancel[0].Current.HasKeyboardFocus)"
+        $supported=($cancel[0].GetSupportedPatterns()|ForEach-Object {$_.ProgrammaticName.Split('.')[0]}) -join ','
+        Note "$mode patterns $supported"
+        if($supported -match 'InvokePattern'){
+            $cancel[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        }elseif($mode -eq 'setup'){
+            Note 'setup no Invoke available - use normal window close'
+            if(!$p.CloseMainWindow()){throw 'Cannot close setup'}
+        }else{
+            Note 'attachment no Invoke available - request close via WindowPattern'
+            $dlg.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
+        }
+        if(!$p.WaitForExit(12000)){Note "$mode still open";throw 'Cancel ineffective'}
+        Note "$mode exit $($p.ExitCode)"
+        if(($mode -eq 'setup' -and $p.ExitCode -ne 1602) -or ($mode -eq 'attachment' -and $p.ExitCode -ne 0)){throw 'Unexpected exit'}
+    }
+    if((Test-Path 'HKCU:\Software\Veelix\VeeDuplex') -or (Get-Process VeeDuplex-Setup -ErrorAction SilentlyContinue)){throw 'Unexpected installation'}
+    if((Get-FileHash $file).Hash -ne $initial){throw 'Unexpected change'}
+    Note 'PASS setup hash unchanged'
+    Note 'PASS no registration or lingering installer'
+}catch{Note "failure line $($_.InvocationInfo.ScriptLineNumber) $($_.Exception.GetBaseException().GetType().Name)";exit 1}
+){
                 $label=$node.Current.Name -replace '[^A-Za-z]',''
                 if($label -notin 'Cancel','Run','OK','Close'){ $label='Other' }
                 Note "$mode button $label type $($node.Current.ControlType.Id) id $($node.Current.AutomationId -replace '[^0-9]','') enabled $($node.Current.IsEnabled)"
