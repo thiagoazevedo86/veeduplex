@@ -176,7 +176,7 @@ partial class Duplex {
             if(!working)Run(0,"Status");
     }
     bool ConfirmCreate(int slot){
-        var dlg=new Window{Owner=this,Title=T("create")+slot,WindowStartupLocation=WindowStartupLocation.CenterOwner,
+        var dlg=new Window{Owner=example?null:this,Title=T("create")+slot,WindowStartupLocation=WindowStartupLocation.CenterOwner,
             Width=408,SizeToContent=SizeToContent.Height,Background=Background,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false};
         dlg.SourceInitialized+=(s,e)=>Caption(dlg);
         var box=new StackPanel{Margin=new Thickness(22)};
@@ -187,6 +187,7 @@ partial class Duplex {
         var cancel=Btn(T("cancel"),false,()=>dlg.DialogResult=false);
         cancel.IsCancel=true;cancel.IsDefault=true;cancel.HorizontalAlignment=HorizontalAlignment.Left;
         Right(buttons,ok);buttons.Children.Add(cancel);box.Children.Add(buttons);dlg.Content=box;
+        if(example){dlg.Content=null;Content=new Border{Padding=new Thickness(46,0,46,0),Background=Background,Child=box};return false;}
         return dlg.ShowDialog()==true;
     }
 }

@@ -65,7 +65,7 @@ try {
     $priorTheme=$env:VEEDUPLEX_PREVIEW_THEME
     $screens=New-Item -ItemType Directory -Force -Path 'build/screens'
     try{
-    foreach($mode in '--preview','--preview-edit','--preview-about','--preview-update','--preview-tray'){
+    foreach($mode in '--preview','--preview-edit','--preview-about','--preview-update','--preview-tray','--preview-create','--preview-compat','--preview-download'){
         $hashes=@()
         foreach($theme in 'light','dark'){
         $env:VEEDUPLEX_PREVIEW_THEME=$theme
@@ -74,7 +74,7 @@ try {
             $p=Start-Process "$root\VeeDuplex.exe" -ArgumentList "$mode ""$png"" $lang" -WindowStyle Hidden -PassThru
             if(!$p.WaitForExit(30000) -or $p.ExitCode -ne 0){throw "Preview failed $lang"}
             $image=[Drawing.Image]::FromFile($png)
-            try {if($mode -eq '--preview-tray'){if($image.Width -lt 90 -or $image.Height -lt 110){throw 'Empty tray preview'}}elseif($image.Width -ne 484 -or $image.Height -lt 300){throw 'Unexpected dimensions'}} finally {$image.Dispose()}
+            try {if($mode -eq '--preview-tray'){if($image.Width -lt 90 -or $image.Height -lt 110){throw 'Empty tray preview'}}elseif($image.Width -ne 484 -or $image.Height -lt $(if($mode -in "--preview-create","--preview-compat"){100}else{300})){throw 'Unexpected dimensions'}} finally {$image.Dispose()}
             Copy-Item -LiteralPath $png -Destination $screens.FullName -Force
             $hashes+=(Get-FileHash $png).Hash
         }
@@ -82,5 +82,5 @@ try {
         if(($hashes | Sort-Object -Unique).Count -ne 6){throw "Duplicate translations $mode"}
     }
     } finally {$env:VEEDUPLEX_PREVIEW_THEME=$priorTheme}
-    Write-Host 'Verified MSI payload, checksums, portable license, links and 30 themed previews.'
+    Write-Host 'Verified MSI payload, checksums, portable license, links and 48 themed previews.'
 } finally {Pop-Location}

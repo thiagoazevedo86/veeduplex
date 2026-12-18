@@ -41,6 +41,9 @@ jobs:
           path: |
             build/screens/*.png
             build/installer-*.png
+      - name: Render synthetic review sheets
+        if: matrix.scenario == 'clean'
+        run: .\tests\ReviewSheets.ps1
       - name: Build disposable next version
         if: matrix.scenario != 'clean'
         env:

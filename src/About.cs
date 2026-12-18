@@ -21,7 +21,7 @@ partial class Duplex {
         }catch{return false;}
     }
     Window Dialog(string title,StackPanel body){
-        var dialog=new Window{Owner=this,Title=title,Icon=Icon,Width=415,ResizeMode=ResizeMode.NoResize,
+        var dialog=new Window{Owner=example?null:this,Title=title,Icon=Icon,Width=415,ResizeMode=ResizeMode.NoResize,
             SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,
             Background=Background,FontFamily=FontFamily,Content=body};
         dialog.SourceInitialized+=(s,e)=>Caption(dialog);
@@ -40,7 +40,7 @@ partial class Duplex {
         check.Content=String.Format(T(offer.Portable?"zipUpdate":"installUpdate"),offer.Version);
     }
     void About(){About(false);}
-    void About(bool previewUpdate){
+    void About(bool previewUpdate,bool previewDownload=false){
         if(!IsEnabled||working||editing||aboutOpen)return;
         var body=new StackPanel{Margin=new Thickness(22)};
 
@@ -143,6 +143,11 @@ partial class Duplex {
         });
         reset.Margin=new Thickness(0,8,0,0);body.Children.Add(reset);
         if(example&&previewUpdate)ShowOffer(status,check,new Updates.Offer{Version=new Version(Current.Major,Current.Minor,Current.Build+1)});
+        if(example&&previewDownload){
+            bar.Visibility=stop.Visibility=Visibility.Visible;
+            bar.Value=62;check.Visibility=Visibility.Collapsed;
+            status.Text=String.Format(T("downloading"),62);
+        }
         if(example){Content=new Border{Width=484,Padding=new Thickness(42,0,42,0),Background=Background,Child=body};return;}
         dlg=Dialog(T("about")+" VeeDuplex",body);
         dlg.Closing+=(o,e)=>{if(installing)e.Cancel=true;};
@@ -162,6 +167,7 @@ partial class Duplex {
         var cancel=Btn(T("cancel"),false,()=>dlg.DialogResult=false);
         cancel.IsDefault=true;cancel.IsCancel=true;cancel.HorizontalAlignment=HorizontalAlignment.Left;
         actions.Children.Add(cancel);body.Children.Add(actions);
+        if(example){dlg.Content=null;Content=new Border{Padding=new Thickness(42,0,42,0),Background=Background,Child=body};return false;}
         if(dlg.ShowDialog()!=true)return false;
         if(remember.IsChecked==true&&!Remember(version))MessageBox.Show(this,T("preferenceError"),"VeeDuplex");
         return true;

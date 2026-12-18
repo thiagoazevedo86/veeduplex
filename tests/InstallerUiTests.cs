@@ -43,12 +43,14 @@ class InstallerUiTests {
                     }
                     buttons[0].PerformClick();
                     if(!progress.Visible||buttons.Any(b=>b.Visible))return 3;
+                    if(outcome==0)Snapshot(form,variant+"-progress");
                     form.Close();
                     if(form.IsDisposed)return 4;
                     gate.Set();
                     var timer=System.Diagnostics.Stopwatch.StartNew();
                     while(progress.Visible&&timer.ElapsedMilliseconds<5000){Application.DoEvents();Thread.Sleep(5);}
                     if(progress.Visible||!buttons[0].Visible||buttons[1].Visible||form.Result!=(outcome<0?1603:outcome))return 5;
+                    if(outcome>=0)Snapshot(form,variant+"-"+outcome);
                     buttons[0].PerformClick();
                     if(!form.IsDisposed||calls!=1)return 6;
                 }
