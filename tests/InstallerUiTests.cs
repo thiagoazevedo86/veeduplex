@@ -15,6 +15,7 @@ class InstallerUiTests {
     }
     [STAThread] static int Main(){
         Application.EnableVisualStyles();
+        foreach(bool dark in new[]{false,true})
         foreach(string locale in new[]{"pt-BR","en-US","es-ES"}){
             Thread.CurrentThread.CurrentUICulture=CultureInfo.GetCultureInfo(locale);
             foreach(int outcome in new[]{1602,0,3010,1603,-1}){
@@ -24,15 +25,17 @@ class InstallerUiTests {
                     Interlocked.Increment(ref calls);
                     if(!gate.WaitOne(5000)||outcome<0)throw new InvalidOperationException();
                     return outcome;
-                })){
+                },dark)){
+                    if((form.BackColor.GetBrightness()<0.5f)!=dark)return 7;
+                    string variant=locale+(dark?"-dark":"-light");
                     form.Opacity=0;
                     form.ShowInTaskbar=false;
                     form.Show();
                     var buttons=form.Controls.OfType<Panel>().Single().Controls.OfType<Button>().ToArray();
                     var progress=form.Controls.OfType<ProgressBar>().Single();
                     if(progress.Visible||buttons.Length!=2||calls!=0)return 1;
-                    if(outcome==1602)Snapshot(form,locale+"-install");
-                    if(outcome==0)Snapshot(form,locale+"-update");
+                    if(outcome==1602)Snapshot(form,variant+"-install");
+                    if(outcome==0)Snapshot(form,variant+"-update");
                     if(outcome==1602){
                         buttons[1].PerformClick();
                         if(!form.IsDisposed||calls!=0||form.Result!=1602)return 2;
@@ -50,7 +53,7 @@ class InstallerUiTests {
                     if(!form.IsDisposed||calls!=1)return 6;
                 }
             }
-            Console.WriteLine("PASS setup UI "+locale+" cancel, success, restart, error, exception");
+            Console.WriteLine("PASS setup UI "+locale+" dark="+dark+" cancel, success, restart, error, exception");
         }
         return 0;
     }

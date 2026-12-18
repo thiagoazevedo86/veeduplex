@@ -82,7 +82,16 @@ internal static class Setup {
         readonly Func<int> install;
         bool busy,finished;
         static string L(string pt,string en,string es){return Setup.Text(pt,en,es);}
-        internal InstallScreen(string title,string dest,bool upgrade,Func<int> run){
+        static bool UsesDark(){
+            try{return Convert.ToInt32(Microsoft.Win32.Registry.GetValue(
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",1)??1)==0;}
+            catch{return false;}
+        }
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr handle,int attribute,ref int value,int size);
+        internal InstallScreen(string title,string dest,bool upgrade,Func<int> run,bool? previewDark=null){
+            bool dark=previewDark??UsesDark();
+            HandleCreated+=(o,e)=>{int flag=dark?1:0;DwmSetWindowAttribute(Handle,20,ref flag,sizeof(int));};
             install=run;
             Text=title;
             Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -92,8 +101,8 @@ internal static class Setup {
             AutoScaleMode=AutoScaleMode.Dpi;
             AutoScaleDimensions=new SizeF(96,96);
             Font=new Font("Segoe UI",10);
-            BackColor=Color.White;
-            ForeColor=Color.FromArgb(21,28,54);
+            BackColor=dark?Color.FromArgb(37,38,47):Color.White;
+            ForeColor=dark?Color.FromArgb(245,245,252):Color.FromArgb(21,28,54);
             ClientSize=new Size(500,346);
             var logo=new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom};
             logo.SetBounds(26,24,34,34);
@@ -108,7 +117,7 @@ internal static class Setup {
                 "Only for your Windows account. A shortcut will appear in Start. ChatGPT and your profiles will stay unchanged.",
                 "Solo para tu usuario de Windows. El acceso directo estará en Inicio. Se conservarán ChatGPT y tus perfiles.");
             var path=new TextBox{Text=dest,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=BackColor,
-                ForeColor=Color.FromArgb(74,85,112),AccessibleName=L("Destino","Destination","Destino")};
+                ForeColor=dark?Color.FromArgb(192,196,214):Color.FromArgb(74,85,112),AccessibleName=L("Destino","Destination","Destino")};
             path.TabStop=false;
             var location=new Label{Text=path.AccessibleName,ForeColor=detail.ForeColor,Font=new Font(Font,FontStyle.Bold)};
             location.SetBounds(26,196,444,24);
@@ -117,18 +126,20 @@ internal static class Setup {
             progress.Style=ProgressBarStyle.Marquee;
             progress.Visible=false;
             progress.AccessibleName=L("Instalação","Installation","Instalación");
-            var footer=new Panel{BackColor=Color.FromArgb(245,246,251)};
+            var footer=new Panel{BackColor=dark?Color.FromArgb(25,26,32):Color.FromArgb(245,246,251)};
             footer.SetBounds(0,268,500,78);
             action.Text=upgrade?L("Atualizar","Update","Actualizar"):L("Instalar","Install","Instalar");
             action.SetBounds(316,18,156,42);
             action.FlatStyle=FlatStyle.Flat;
             action.FlatAppearance.BorderSize=0;
-            action.BackColor=Color.FromArgb(79,70,215);
-            action.ForeColor=Color.White;
+            action.BackColor=dark?Color.FromArgb(183,175,255):Color.FromArgb(81,69,204);
+            action.ForeColor=dark?Color.FromArgb(33,25,82):Color.White;
+            cancel.ForeColor=ForeColor;
             cancel.SetBounds(170,18,132,42);
             cancel.Text=L("Cancelar","Cancel","Cancelar");
             cancel.FlatStyle=FlatStyle.Flat;
             cancel.FlatAppearance.BorderSize=0;
+            cancel.FlatAppearance.MouseOverBackColor=dark?Color.FromArgb(54,53,71):Color.FromArgb(234,233,250);
             cancel.Click+=(o,e)=>Close();
             CancelButton=cancel;
             footer.Controls.AddRange(new Control[]{action,cancel});

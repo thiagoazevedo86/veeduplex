@@ -18,15 +18,14 @@ partial class Duplex : Window {
     static readonly string Settings=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VeeDuplex.UI");
     static readonly string Labels=Path.Combine(Settings,"names.txt");
     static readonly string Instance=@"Local\VeeDuplex."+WindowsIdentity.GetCurrent().User.Value;
-    static Brush Ink(string c){return (Brush)new BrushConverter().ConvertFromString("#"+c);}
     static TextBlock Text(string s,double size,string color,bool strong=false){
         return new TextBlock{Text=s,FontSize=size,Foreground=Ink(color),FontWeight=strong?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis};
     }
     static Button Btn(string s,bool primary,Action click) {
         var b=new Button{Content=s,FontSize=13,FontWeight=FontWeights.SemiBold,Height=34,Padding=new Thickness(14,0,14,0),
-            Cursor=Cursors.Hand,Background=Ink(primary?"5146D8":"EFEEFF"),Foreground=Ink(primary?"FFFFFF":"493FC0")};
+            Cursor=Cursors.Hand,Background=Ink(primary?"5146D8":"EFEEFF"),Foreground=Ink(primary?"onAccent":"493FC0")};
         var frame=new FrameworkElementFactory(typeof(Border));
-        frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));
+        frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(6));
         frame.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
         frame.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Control.PaddingProperty));
         var label=new FrameworkElementFactory(typeof(ContentPresenter));
@@ -41,7 +40,7 @@ partial class Duplex : Window {
     }
     static void Right(DockPanel panel,FrameworkElement e){DockPanel.SetDock(e,Dock.Right);panel.Children.Add(e);}
     static Border Card(UIElement child){
-        return new Border{Background=Brushes.White,BorderBrush=Ink("E3E5F0"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(15),Padding=new Thickness(16,14,16,14),Margin=new Thickness(0,0,0,9),Child=child};
+        return new Border{Background=Ink("surface"),BorderBrush=Ink("E3E5F0"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(16,12,16,12),Margin=new Thickness(0,0,0,9),Child=child};
     }
     readonly StackPanel rows=new StackPanel();
     readonly TextBlock feedback=Text("",13,"465271");
@@ -68,25 +67,27 @@ partial class Duplex : Window {
         example=demo;
         Title="VeeDuplex "+Current+" Beta"; Width=502;SizeToContent=SizeToContent.Height;ResizeMode=ResizeMode.CanMinimize;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
-        FontFamily=new FontFamily("Segoe UI");Background=Ink("F6F7FB");
+        FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI");Background=Ink("F6F7FB");
         var icons=new IconBitmapDecoder(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad); Icon=icons.Frames[icons.Frames.Count-1];
         try{if(!demo)LoadLabels();}catch(IOException){}catch(UnauthorizedAccessException){}
-        var body=new StackPanel{Margin=new Thickness(24,22,24,18)};
+        var body=new StackPanel{Margin=new Thickness(22,18,22,16)};
         var head=new DockPanel{Margin=new Thickness(0,0,0,22)};
-        refresh=Btn(T("refresh"),false,()=>Run(0,"Status"));Right(head,refresh);
+        InstallAppearance(head);
         InstallLanguage(head);
         head.Children.Add(new Image{Source=Icon,Width=38,Height=38,Margin=new Thickness(0,0,11,0)});
-        head.Children.Add(Text("VeeDuplex Beta",18,"1A2140",true));body.Children.Add(head);
-        body.Children.Add(heading);
-        subtitle.Margin=new Thickness(0,4,0,18);body.Children.Add(subtitle);body.Children.Add(rows);
+        head.Children.Add(Text("VeeDuplex",19,"1A2140",true));body.Children.Add(head);
+        var section=new DockPanel();
+        refresh=Btn(T("refresh"),false,()=>Run(0,"Status"));
+        Right(section,refresh);section.Children.Add(heading);body.Children.Add(section);
+        subtitle.Margin=new Thickness(0,5,0,14);body.Children.Add(subtitle);body.Children.Add(rows);
         subtitle.TextWrapping=TextWrapping.Wrap;subtitle.TextTrimming=TextTrimming.None;
         feedback.TextWrapping=TextWrapping.Wrap;feedback.TextTrimming=TextTrimming.None;
-        feedback.Margin=new Thickness(2,5,2,14);feedback.MinHeight=36;body.Children.Add(feedback);
+        feedback.Margin=new Thickness(2,4,2,12);feedback.MinHeight=34;body.Children.Add(feedback);
         var footer=new DockPanel{Margin=new Thickness(0,3,0,0)};
         hide=Btn(T("hide"),false,Hide);Right(footer,hide);
         aboutButton=Btn(T("about"),false,About);aboutButton.Margin=new Thickness(4,0,6,0);Right(footer,aboutButton);
         tip=Text(T("trayHint"),12,"56617A");tip.TextWrapping=TextWrapping.Wrap;footer.Children.Add(tip);
-        body.Children.Add(footer);
+        body.Children.Add(new Border{Child=footer,BorderBrush=Ink("E3E5F0"),BorderThickness=new Thickness(0,1,0,0),Padding=new Thickness(0,9,0,0)});
         Content=new ScrollViewer{Background=Background,Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(310,SystemParameters.WorkArea.Height-75)};
         Closing+=(o,e)=>{if(!quitting){e.Cancel=true;Hide();}};
         KeyDown+=(o,e)=>{if(e.Key==Key.Escape){if(editing)cancelEdit();else Hide();}};
@@ -107,20 +108,23 @@ partial class Duplex : Window {
             }
             var row=new DockPanel();
             var badge=Text((i+1).ToString("00"),16,"FFFFFF",true);badge.HorizontalAlignment=HorizontalAlignment.Center;
-            row.Children.Add(new Border{Width=44,Height=44,CornerRadius=new CornerRadius(22),Background=Ink(palette[colors[i]]),Child=badge,Margin=new Thickness(0,0,14,0)});
+            row.Children.Add(new Border{Width=44,Height=44,CornerRadius=new CornerRadius(12),Background=Ink(palette[colors[i]]),Child=badge,Margin=new Thickness(0,0,14,0)});
             if(state=="Restore"||state=="Reopen"||state=="Visible"){
                 var open=Btn(state=="Restore"?T("restore"):state=="Visible"?T("show"):T("open"),state!="Visible",()=>Run(i+1,i==0?"Original":"Open"));
-                open.Width=96;open.IsEnabled=!working;
+                open.Width=100;open.IsEnabled=!working;
                 AutomationProperties.SetName(open,open.Content+" "+names[i]);Right(row,open);
             }
             var stack=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,6,0)};
             var line=new DockPanel{LastChildFill=false};
-            var name=Text(names[i],16,"1A2140",true);name.MaxWidth=181;name.ToolTip=names[i];line.Children.Add(name);
+            var name=Text(names[i],16,"1A2140",true);name.MaxWidth=169;name.ToolTip=names[i];line.Children.Add(name);
             var edit=Btn("\uE70F",false,()=>Edit(i));edit.FontFamily=new FontFamily("Segoe MDL2 Assets");edit.FontSize=13;edit.Height=28;edit.Width=30;
             edit.Background=Brushes.Transparent;edit.Padding=new Thickness(0);edit.Margin=new Thickness(4,0,0,0);edit.ToolTip=T("editTip");edit.IsEnabled=!working;
             AutomationProperties.SetName(edit,T("customize")+names[i]);line.Children.Add(edit);stack.Children.Add(line);
             string desc=state=="Checking"?T("checking"):state=="Blocked"?T("unverified"):state=="Restore"?T("background"):state=="Reopen"?T("saved"):i==0?T("original"):T("visible");
-            stack.Children.Add(Text(desc,13,state=="Visible"?"08734F":"596781"));row.Children.Add(stack);rows.Children.Add(Card(row));
+            var info=new DockPanel();
+            string tint=state=="Visible"?"08734F":state=="Restore"?"pending":state=="Blocked"?"A83A26":"596781";
+            info.Children.Add(new Border{Width=7,Height=7,CornerRadius=new CornerRadius(4),Background=Ink(tint),Margin=new Thickness(0,1,7,0)});
+            info.Children.Add(Text(desc,13,tint));stack.Children.Add(info);row.Children.Add(stack);rows.Children.Add(Card(row));
         }
     }
     bool askedRecovery;
@@ -208,6 +212,9 @@ partial class Duplex : Window {
     void InstallTray(){
         tray=new Forms.NotifyIcon{Icon=new System.Drawing.Icon(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),Forms.SystemInformation.SmallIconSize),Text=T("trayTitle")};
         var menu=new Forms.ContextMenuStrip();
+        menu.Renderer=new Forms.ToolStripProfessionalRenderer(new TrayColors()){RoundedEdges=false};
+        menu.Font=new System.Drawing.Font("Segoe UI",10);
+        menu.ImageScalingSize=new System.Drawing.Size(22,22);
         menu.Opening+=(o,e)=>{
             while(menu.Items.Count>0){var item=menu.Items[0];var img=item.Image;menu.Items.RemoveAt(0);item.Dispose();if(img!=null)img.Dispose();}
             menu.Items.Add(T("manage"),null,(s,a)=>Reveal());
@@ -223,6 +230,10 @@ partial class Duplex : Window {
                 if(working||editing||aboutOpen){Show();Activate();Note(T("finish"));return;}
                 quitting=true;tray.Visible=false;tray.Dispose();Close();
             });
+            menu.ForeColor=TrayColor("151C36");menu.BackColor=TrayColor("surface");
+            foreach(Forms.ToolStripItem entry in menu.Items)if(!(entry is Forms.ToolStripSeparator)){
+                entry.ForeColor=menu.ForeColor;entry.Padding=new Forms.Padding(5,5,14,5);
+            }
             e.Cancel=false;
         };
         Activated+=(s,e)=>{
@@ -235,8 +246,15 @@ partial class Duplex : Window {
         if(args.Length>0&&args[0]=="--worker"){Environment.ExitCode=Engine.Worker(args);return;}
         var app=new Application();
         InitLanguage(args);
+        InitAppearance(args.Length>0&&args[0].StartsWith("--preview"));
         if((args.Length==2||args.Length==3)&&(args[0]=="--preview"||args[0]=="--preview-about"||args[0]=="--preview-update"||args[0]=="--preview-edit")){
-            var preview=new Duplex(true);preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen","Reopen"};preview.Render();if(args[0]=="--preview-update")preview.About(true);else if(args[0]=="--preview-about")preview.About();else if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
+            var preview=new Duplex(true);
+            var expected=theme;
+            preview.ChooseAppearance(dark?"light":"dark");
+            if(((SolidColorBrush)preview.Background).Color!=Tone("F6F7FB"))throw new InvalidOperationException();
+            preview.ChooseAppearance(expected);
+            if(((SolidColorBrush)preview.Background).Color!=Tone("F6F7FB"))throw new InvalidOperationException();
+            preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen","Reopen"};preview.Render();if(args[0]=="--preview-update")preview.About(true);else if(args[0]=="--preview-about")preview.About();else if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
             var view=(FrameworkElement)preview.Content;view.Measure(new Size(484,700));view.Arrange(new Rect(new Size(484,view.DesiredSize.Height)));view.UpdateLayout();
             var bitmap=new RenderTargetBitmap(484,(int)Math.Ceiling(view.ActualHeight),96,96,PixelFormats.Pbgra32);bitmap.Render(view);
             var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bitmap));

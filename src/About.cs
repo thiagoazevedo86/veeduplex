@@ -21,9 +21,11 @@ partial class Duplex {
         }catch{return false;}
     }
     Window Dialog(string title,StackPanel body){
-        return new Window{Owner=this,Title=title,Icon=Icon,Width=415,ResizeMode=ResizeMode.NoResize,
+        var dialog=new Window{Owner=this,Title=title,Icon=Icon,Width=415,ResizeMode=ResizeMode.NoResize,
             SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,
             Background=Background,FontFamily=FontFamily,Content=body};
+        dialog.SourceInitialized+=(s,e)=>Caption(dialog);
+        return dialog;
     }
     static TextBlock Paragraph(string value){
         var t=Text(value,14,"374463");t.TextWrapping=TextWrapping.Wrap;t.TextTrimming=TextTrimming.None;
@@ -42,20 +44,21 @@ partial class Duplex {
         if(!IsEnabled||working||editing||aboutOpen)return;
         var body=new StackPanel{Margin=new Thickness(22)};
 
+        var intro=new StackPanel();
         var brand=new DockPanel();
         brand.Children.Add(new Image{Source=Icon,Width=40,Height=40,Margin=new Thickness(0,0,12,0)});
         brand.Children.Add(Text("VeeDuplex "+Current+" Beta",20,"151C36",true));
-        body.Children.Add(brand);
-        body.Children.Add(Paragraph(T("by")));
+        intro.Children.Add(brand);
+        intro.Children.Add(Paragraph(T("by")));
         var links=new WrapPanel();
         links.Children.Add(Btn("veelix.com.br",false,()=>Visit("https://veelix.com.br/")));
         var social=Btn("X  @thiagoazevedo",false,()=>Visit("https://x.com/thiagoazevedo"));
-        social.Margin=new Thickness(8,0,0,0);links.Children.Add(social);body.Children.Add(links);
+        social.Margin=new Thickness(8,0,0,0);links.Children.Add(social);intro.Children.Add(links);
         var support=Btn(T("support"),false,()=>Visit("https://github.com/sponsors/thiagoazevedo86"));
-        support.Margin=new Thickness(0,8,0,0);body.Children.Add(support);
+        support.Margin=new Thickness(0,8,0,0);intro.Children.Add(support);body.Children.Add(Card(intro));
         var status=Paragraph(T("manual"));body.Children.Add(status);
         var bar=new ProgressBar{Height=6,Maximum=100,Visibility=Visibility.Collapsed,
-            Margin=new Thickness(0,0,0,12),Foreground=System.Windows.Media.Brushes.SlateBlue};
+            Margin=new Thickness(0,0,0,12),Foreground=Ink("5146D8"),Background=Ink("E3E5F0")};
         body.Children.Add(bar);
         System.Threading.CancellationTokenSource cancel=null;
         var stop=Btn(T("cancel"),false,()=>{
@@ -152,7 +155,7 @@ partial class Duplex {
         body.Children.Add(Text("ChatGPT · "+version,19,"151C36",true));
         body.Children.Add(Paragraph(String.Format(T("newBuild"),version)));
         var choice=Paragraph(T("remember"));choice.Width=320;
-        var remember=new CheckBox{Content=choice,VerticalContentAlignment=VerticalAlignment.Center};
+        var remember=new CheckBox{Foreground=Ink("151C36"),Content=choice,VerticalContentAlignment=VerticalAlignment.Center};
         body.Children.Add(remember);
         var actions=new DockPanel();
         Right(actions,Btn(T("open"),true,()=>dlg.DialogResult=true));

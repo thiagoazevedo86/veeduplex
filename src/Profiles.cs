@@ -128,8 +128,17 @@ partial class Duplex {
         if(working||editing)return;
         editing=true;language.IsEnabled=false;refresh.IsEnabled=false;
         var box=new TextBox{Text=names[i],MaxLength=24,FontSize=16,Padding=new Thickness(10,8,10,8),Margin=new Thickness(0,7,0,18)};
+        box.Background=Ink("F6F7FB");box.Foreground=Ink("151C36");box.CaretBrush=Ink("5146D8");
+        box.BorderBrush=Ink("5146D8");box.BorderThickness=new Thickness(0,0,0,2);
         AutomationProperties.SetName(box,T("name"));
-        var page=new StackPanel{Margin=new Thickness(3,4,3,4)};
+        var page=new StackPanel{Margin=new Thickness(5,7,5,7)};
+        var sample=Text(names[i],18,"1A2140",true);
+        var tile=new Border{Width=40,Height=40,Background=Ink(palette[colors[i]]),CornerRadius=new CornerRadius(10),
+            Child=Text((i+1).ToString("00"),15,"FFFFFF",true),Margin=new Thickness(0,0,12,0)};
+        ((TextBlock)tile.Child).HorizontalAlignment=HorizontalAlignment.Center;
+        var previewRow=new DockPanel{Margin=new Thickness(0,0,0,20)};
+        previewRow.Children.Add(tile);previewRow.Children.Add(sample);page.Children.Add(previewRow);
+        box.TextChanged+=(o,e)=>sample.Text=box.Text.Trim().Length==0?names[i]:box.Text.Trim();
         page.Children.Add(Text(T("name"),14,"1A2140",true));page.Children.Add(box);
         page.Children.Add(Text(T("color"),14,"1A2140",true));
         var swatches=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,10,0,18)};
@@ -138,13 +147,13 @@ partial class Duplex {
         for(int j=0;j<chips.Length;j++){
             int k=j;
             var b=Btn(k==picked?"✓":"",true,()=>{
-                picked=k;
+                picked=k;tile.Background=Ink(palette[k]);
                 for(int x=0;x<chips.Length;x++){
                     chips[x].Content=x==k?"✓":"";
                     AutomationProperties.SetItemStatus(chips[x],x==k?T("chosen"):"");
                 }
             });
-            chips[k]=b;b.Width=38;b.Height=38;b.FontSize=18;b.Background=Ink(palette[k]);b.Padding=new Thickness(0);
+            chips[k]=b;b.Width=38;b.Height=38;b.FontSize=18;b.Background=Ink(palette[k]);b.Foreground=Brushes.White;b.Padding=new Thickness(0);
             b.ToolTip=colorNames[k];AutomationProperties.SetName(b,colorNames[k]);AutomationProperties.SetItemStatus(b,k==picked?T("chosen"):"");
             b.Margin=new Thickness(0,0,10,0);swatches.Children.Add(b);
         }

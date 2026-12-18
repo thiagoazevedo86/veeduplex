@@ -110,6 +110,11 @@ partial class Duplex {
         {"edit", new[]{"Editar perfil ","Edit profile ","Editar perfil "}},
         {"local", new[]{"O nome e a cor identificam seu perfil neste computador.","The name and color identify this profile on this computer.","El nombre y el color identifican tu perfil en este equipo."}},
         {"unchanged", new[]{"Sua conta e o login no ChatGPT continuam iguais.","Your ChatGPT account and sign-in stay the same.","Tu cuenta y tu sesión de ChatGPT no cambian."}},
+        {"theme", new[]{"Aparência","Appearance","Apariencia"}},
+        {"system", new[]{"Usar tema do Windows","Use Windows theme","Usar tema de Windows"}},
+        {"light", new[]{"Claro","Light","Claro"}},
+        {"dark", new[]{"Escuro","Dark","Oscuro"}},
+        {"themeError", new[]{"Não foi possível salvar a aparência.","Could not save appearance.","No se pudo guardar la apariencia."}},
         {"language", new[]{"Idioma","Language","Idioma"}},
         {"languageError", new[]{"Não foi possível salvar o idioma.","Couldn’t save the language setting.","No se pudo guardar el idioma."}},
         {"switchLanguage", new[]{"Idioma atualizado.","Language updated.","Idioma actualizado."}},
@@ -135,7 +140,7 @@ partial class Duplex {
     }
     void InstallLanguage(DockPanel head){
         language=Btn(languages[locale]+"   ▾",false,()=>{
-            var menu=new ContextMenu{PlacementTarget=language,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
+            var menu=Flyout(language);
             for(int i=0;i<languages.Length;i++){
                 int n=i;
                 var option=new MenuItem{Header=languages[i],IsChecked=locale==i};
@@ -145,7 +150,7 @@ partial class Duplex {
             menu.IsOpen=true;
         });
         language.Margin=new Thickness(0,0,8,0);
-        language.Background=System.Windows.Media.Brushes.White;
+        language.Background=Ink("surface");
         AutomationProperties.SetName(language,T("language"));language.ToolTip=T("language");
         Right(head,language);
     }
@@ -162,7 +167,7 @@ partial class Duplex {
                     File.Replace(tmp,LanguagePath,null);
                 }else File.Move(tmp,LanguagePath);
             }catch(Exception){Note(T("languageError"),true);return;}
-            locale=n;language.Content=languages[n]+"   ▾";
+            locale=n;AppearanceLabel();language.Content=languages[n]+"   ▾";
             for(int i=0;i<names.Length;i++)if(!customNames[i])names[i]=T(i==0?"main":i==1?"two":i==2?"three":"four");
             aboutButton.Content=T("about");refresh.Content=T("refresh");hide.Content=T("hide");tip.Text=T("trayHint");
             if(tray!=null)tray.Text=T("trayTitle");
@@ -173,6 +178,7 @@ partial class Duplex {
     bool ConfirmCreate(int slot){
         var dlg=new Window{Owner=this,Title=T("create")+slot,WindowStartupLocation=WindowStartupLocation.CenterOwner,
             Width=408,SizeToContent=SizeToContent.Height,Background=Background,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false};
+        dlg.SourceInitialized+=(s,e)=>Caption(dlg);
         var box=new StackPanel{Margin=new Thickness(22)};
         var info=Text(T("question"),14,"233052");info.TextWrapping=TextWrapping.Wrap;info.TextTrimming=TextTrimming.None;
         box.Children.Add(info);
