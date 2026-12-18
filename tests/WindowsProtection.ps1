@@ -1,0 +1,39 @@
+param([switch]$Report)
+$ErrorActionPreference='Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:QA_INTERACTIVE -ne 'true') {throw 'CI interactive job only'}
+function Note([string]$message){
+    Write-Host $message
+    Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "- $message" -Encoding UTF8
+}
+if($Report){
+    $logs=@(Get-WinEvent -ListLog '*SmartScreen*' -ErrorAction SilentlyContinue | Where-Object IsEnabled)
+    $count=0
+    foreach($log in $logs){
+        $events=@(Get-WinEvent -FilterHashtable @{LogName=$log.LogName;StartTime=(Get-Date).AddMinutes(-20)} -ErrorAction SilentlyContinue |
+            Where-Object {$_.ToXml() -match 'VeeDuplex-Setup\.exe'})
+        $count+=$events.Count
+        foreach($event in $events){Note "SmartScreen event ID $($event.Id)"}
+    }
+    Note "SmartScreen enabled event channels $($logs.Count), matching events $count. Absence of prompts or events is not a reputation verdict."
+    return
+}
+$policy=Get-ItemPropertyValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' EnableSmartScreen -ErrorAction SilentlyContinue
+Note "SmartScreen explicit policy $(if($null -eq $policy){'not configured'}else{$policy})"
+if(!(Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue)){Note 'Defender unavailable on this image';throw 'No Defender'}
+$s=Get-MpComputerStatus
+Note "Defender mode $($s.AMRunningMode), AV $($s.AntivirusEnabled), real time $($s.RealTimeProtectionEnabled), definitions $($s.AntivirusSignatureVersion)"
+if(!$s.AntivirusEnabled -or !$s.RealTimeProtectionEnabled -or $s.AMRunningMode -ne 'Normal'){throw 'Active Defender required'}
+if($s.DefenderSignaturesOutOfDate -or $s.AntivirusSignatureAge -gt 1){Update-MpSignature}
+$s=Get-MpComputerStatus
+if($s.DefenderSignaturesOutOfDate -or $s.AntivirusSignatureAge -gt 1){throw 'Signatures stale'}
+Note "Scan definitions $($s.AntivirusSignatureVersion)"
+$scanner=Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+Expand-Archive "$env:RUNNER_TEMP\qa.zip" "$env:RUNNER_TEMP\baseline-scan"
+foreach($file in @("$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Setup.exe","$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Portable.zip","dist\VeeDuplex-Setup.exe","build\ButtonFixture.exe")){
+    $p=(Resolve-Path $file).Path
+    $hash=(Get-FileHash $p).Hash
+    & $scanner -Scan -ScanType 3 -File $p
+    if($LASTEXITCODE -ne 0 -or !(Test-Path $p) -or (Get-FileHash $p).Hash -ne $hash){throw 'Defender scan failed or file changed'}
+    if(Get-MpThreatDetection | Where-Object {($_.Resources -join ' ').Contains($p)}){throw 'Defender detection recorded'}
+    Note "Defender scan completed $([IO.Path]::GetFileName($p)) SHA256 $hash"
+}

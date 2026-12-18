@@ -4,7 +4,7 @@ function Test-InstallerBranch {
         $env:GITHUB_REF -ceq 'refs/heads/codex/update-progress' -and
         $env:GITHUB_WORKFLOW_REF -ceq 'thiagoazevedo86/veeduplex/.github/workflows/installer-qa.yml@refs/heads/codex/update-progress' -and
         $env:GITHUB_ACTOR -ceq 'thiagoazevedo86' -and $env:GITHUB_TRIGGERING_ACTOR -ceq 'thiagoazevedo86' -and
-        $env:QA_PREVIOUS -ne 'true' -and $env:QA_CONFIRM_FIXTURE -ne 'true')
+        $env:QA_PREVIOUS -ne 'true' -and ($env:QA_CONFIRM_FIXTURE -ne 'true' -or ($env:QA_INTERACTIVE -eq 'true' -and $env:QA_UPGRADE -eq 'true')))
 }
 function Assert-InstallerRunner {
     $manual=$env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_REF_PROTECTED -eq 'true'

@@ -16,7 +16,7 @@ if (!$Guest) {
     . "$PSScriptRoot\InstallerRunner.ps1"
     Assert-InstallerRunner
     if (!$admin) {throw 'Expected hosted runner administrator'}
-    $branchTest=Test-InstallerBranch
+    $branchTest=(Test-InstallerBranch) -and $env:QA_INTERACTIVE -ne 'true'
     $os=Get-CimInstance Win32_OperatingSystem
     Write-Host "OS: $($os.Caption) $($os.Version)"
     $policy='HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer'

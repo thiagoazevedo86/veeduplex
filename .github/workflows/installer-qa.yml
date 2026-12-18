@@ -15,7 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [clean, upgrade]
+        scenario: [clean, upgrade, interactive]
+    env:
+      QA_INTERACTIVE: ${{ matrix.scenario == 'interactive' }}
     defaults:
       run:
         shell: powershell
@@ -29,13 +31,20 @@ jobs:
           .\scripts\Verify.ps1
           Compress-Archive -LiteralPath dist\VeeDuplex-Setup.exe,dist\VeeDuplex-Portable.zip,dist\SHA256SUMS.txt -DestinationPath "$env:RUNNER_TEMP\qa.zip"
       - name: Build disposable next version
-        if: matrix.scenario == 'upgrade'
+        if: matrix.scenario != 'clean'
         env:
           QA_RUNNER: ${{ runner.environment }}
         run: .\tests\Build-Upgrade.ps1
+      - name: Check Defender and scan the staged packages
+        if: matrix.scenario == 'interactive'
+        run: .\tests\WindowsProtection.ps1
       - name: Exercise package as a temporary standard user
         env:
           QA_RUNNER: ${{ runner.environment }}
+          QA_CONFIRM_FIXTURE: ${{ matrix.scenario == 'interactive' }}
           QA_ALLOW_USER_MSI: 'true'
-          QA_UPGRADE: ${{ matrix.scenario == 'upgrade' }}
+          QA_UPGRADE: ${{ matrix.scenario != 'clean' }}
         run: .\tests\Hosted-Install.ps1
+      - name: Report SmartScreen evidence
+        if: always() && matrix.scenario == 'interactive'
+        run: .\tests\WindowsProtection.ps1 -Report

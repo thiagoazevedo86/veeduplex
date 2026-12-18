@@ -10,7 +10,7 @@ try {
         [void][IO.Directory]::CreateDirectory("$PWD\build\payload")
         Copy-Item build\previous\VeeDuplex\VeeDuplex.exe build\payload
     } else {
-        if (!(Test-InstallerBranch)) {
+        if (!(Test-InstallerBranch) -or $env:QA_INTERACTIVE -eq 'true') {
             # Instrument a disposable copy only. The real Windows attachment API and
             # unmodified setup still run. Redirect only the two HTTP calls to loopback.
             $fixture=New-Item -ItemType Directory 'build\button-fixture'
