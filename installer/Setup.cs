@@ -154,7 +154,7 @@ internal static class Setup {
             var location=new Label{Text=path.AccessibleName,Font=new Font(Font,FontStyle.Bold)};
             location.ForeColor=this.ForeColor;
             location.BackColor=surface;
-            location.SetBounds(13,9,416,22);
+            location.SetBounds(13,7,416,25);
             path.SetBounds(16,33,412,25);
             box.Controls.AddRange(new Control[]{location,path});
             progress.SetBounds(28,184,444,8);
@@ -182,6 +182,7 @@ internal static class Setup {
             CancelButton=cancel;
             footer.Controls.AddRange(new Control[]{action,cancel});
             Controls.AddRange(new Control[]{logo,brand,heading,detail,box,progress,footer});
+            ActiveControl=cancel;
             FormClosing+=(o,e)=>{if(busy&&e.CloseReason==CloseReason.UserClosing)e.Cancel=true;};
             action.Click+=async(o,e)=>{
                 if(busy)return;
@@ -210,7 +211,7 @@ internal static class Setup {
                 detail.Text=Result==0?L("Abra o VeeDuplex Desktop no menu Iniciar.","Open VeeDuplex Desktop from Start.","Abre VeeDuplex Desktop desde Inicio."):
                     Result==3010?L("Reinicie o Windows quando puder.","Restart Windows when convenient.","Reinicia Windows cuando puedas."):
                     L("Feche apenas o VeeDuplex e tente novamente. Código ","Close only VeeDuplex and try again. Code ","Cierra solo VeeDuplex e inténtalo de nuevo. Código ")+Result;
-                action.Text=L("Concluir","Finish","Finalizar");
+                action.Text=Result==0?L("Concluir","Finish","Finalizar"):L("Fechar","Close","Cerrar");
                 footer.Visible=action.Visible=true;
                 action.Focus();
             };

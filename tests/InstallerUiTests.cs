@@ -11,7 +11,7 @@ class InstallerUiTests {
             if(!child.Visible)continue;
             if(!parent.ClientRectangle.Contains(child.Bounds))
                 throw new InvalidOperationException("Clipped "+child.GetType().Name+" "+child.Bounds+" in "+parent.ClientRectangle);
-            if(child is Label && child.GetPreferredSize(new Size(child.Width,0)).Height>child.Height)
+            if(child is Label && TextRenderer.MeasureText(child.Text,child.Font,new Size(child.Width,Int32.MaxValue),TextFormatFlags.WordBreak).Height>child.Height)
                 throw new InvalidOperationException("Wrapped text clipped: "+child.Text);
             if(child is Button && TextRenderer.MeasureText(child.Text,child.Font).Width>child.Width)
                 throw new InvalidOperationException("Button text clipped: "+child.Text);
@@ -48,7 +48,7 @@ class InstallerUiTests {
                         if(Math.Abs(label.ForeColor.GetBrightness()-form.BackColor.GetBrightness())<0.35f)return 8;
                     }
                     var path=form.Controls.OfType<GroupBox>().Single().Controls.OfType<TextBox>().Single();
-                    if(!path.ReadOnly||!path.TabStop||String.IsNullOrEmpty(path.AccessibleName))return 9;
+                    if(path.SelectionLength!=0||!path.ReadOnly||!path.TabStop||String.IsNullOrEmpty(path.AccessibleName))return 9;
                     var buttons=form.Controls.OfType<Panel>().Single().Controls.OfType<Button>().ToArray();
                     var progress=form.Controls.OfType<ProgressBar>().Single();
                     if(progress.Visible||buttons.Length!=2||calls!=0)return 1;
