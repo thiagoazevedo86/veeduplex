@@ -72,6 +72,7 @@ partial class Duplex {
         {"first", new[]{"Adicione um perfil para entrar com outra conta na nova janela.","Add a profile to sign in with another account in a new window.","Añade un perfil para iniciar sesión con otra cuenta en una ventana nueva."}},
         {"third", new[]{"Use Adicionar perfil para abrir uma terceira janela.","Select Add profile to open a third window.","Selecciona Añadir perfil para abrir una tercera ventana."}},
         {"tip", new[]{"Janelas abertas · {0}     Em segundo plano · {1}","Open windows · {0}     In background · {1}","Ventanas abiertas · {0}     En segundo plano · {1}"}},
+        {"nextStep", new[]{"Antes de abrir o instalador, vamos conferir a integridade e a versão do arquivo. O ChatGPT continuará aberto.","We’ll check the file’s integrity and version before opening setup. ChatGPT will stay open.","Comprobaremos la integridad y la versión del archivo antes de abrir el instalador. ChatGPT seguirá abierto."}},
         {"updateTitle", new[]{"Atualizações","Updates","Actualizaciones"}},
         {"trayHelp", new[]{"Clique com o botão direito no ícone perto do relógio para escolher um perfil.","Right-click the tray icon to choose a profile.","Haz clic derecho en el icono junto al reloj para elegir un perfil."}},
         {"needOriginal", new[]{"Abra o ChatGPT pelo menu Iniciar e clique em Atualizar lista.","Open ChatGPT from the Start menu, then select Refresh list.","Abre ChatGPT desde el menú Inicio y selecciona Actualizar lista."}},

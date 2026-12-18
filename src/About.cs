@@ -42,7 +42,7 @@ partial class Duplex {
     void About(){About(false);}
     void About(bool previewUpdate,bool previewDownload=false){
         if(!IsEnabled||working||editing||aboutOpen)return;
-        var body=new StackPanel{Margin=new Thickness(22)};
+        var body=new StackPanel{Margin=new Thickness(22),MinHeight=268};
 
         var intro=new StackPanel();
         var secondary=new StackPanel{Margin=new Thickness(0,12,0,0)};
@@ -66,7 +66,13 @@ partial class Duplex {
         var bar=new ProgressBar{Height=8,BorderThickness=new Thickness(0),Maximum=100,Visibility=Visibility.Collapsed,
             Margin=new Thickness(0,12,0,4),Foreground=Ink("5146D8"),Background=Ink("E3E5F0")};
         update.Children.Add(bar);
+        var next=Paragraph(T("nextStep"));
+        next.Visibility=Visibility.Collapsed;
+        next.Margin=new Thickness(0,14,0,0);
+        next.FontSize=13;
+        update.Children.Add(next);
         var updateCard=Card(update);
+        updateCard.MinHeight=74;
         updateCard.Margin=new Thickness(0,20,0,9);
         body.Children.Add(updateCard);
         System.Threading.CancellationTokenSource cancel=null;
@@ -106,6 +112,7 @@ partial class Duplex {
                 if(working||quitting||!Installed()){status.Text=T("finish");return;}
                 installing=true;
                 cancel=new System.Threading.CancellationTokenSource();
+                next.Visibility=Visibility.Visible;
                 secondary.Visibility=Visibility.Collapsed;
                 section.Text="VeeDuplex "+offer.Version;
                 stop.Visibility=Visibility.Visible;
@@ -121,6 +128,7 @@ partial class Duplex {
                 staged=await System.Threading.Tasks.Task.Run(()=>Updates.Stage(offer,Current,cancel.Token,report));
                 cancel.Token.ThrowIfCancellationRequested();
                 stop.Visibility=Visibility.Collapsed;
+                next.Visibility=Visibility.Collapsed;
                 status.Text=T("handoff");
                 System.Windows.Automation.AutomationProperties.SetName(bar,status.Text);
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
@@ -142,6 +150,7 @@ partial class Duplex {
             }finally{
                 installing=false;
                 if(cancel!=null){cancel.Dispose();cancel=null;}
+                next.Visibility=Visibility.Collapsed;
                 secondary.Visibility=Visibility.Visible;
                 section.Text=T("updateTitle");
                 stop.Visibility=bar.Visibility=Visibility.Collapsed;
@@ -161,6 +170,7 @@ partial class Duplex {
         secondary.Children.Add(reset);body.Children.Add(secondary);
         if(example&&previewUpdate)ShowOffer(status,check,new Updates.Offer{Version=new Version(Current.Major,Current.Minor,Current.Build+1)});
         if(example&&previewDownload){
+            next.Visibility=Visibility.Visible;
             secondary.Visibility=Visibility.Collapsed;
             section.Text="VeeDuplex "+new Version(Current.Major,Current.Minor,Current.Build+1);
             bar.Visibility=stop.Visibility=Visibility.Visible;
