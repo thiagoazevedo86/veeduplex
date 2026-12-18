@@ -37,11 +37,22 @@ if(!$s.RealTimeProtectionEnabled){
 }
 Note "Defender real time before scans $($s.RealTimeProtectionEnabled)"
 if(!$s.AntivirusEnabled -or !$s.RealTimeProtectionEnabled -or $s.AMRunningMode -ne 'Normal'){throw 'Active Defender required'}
-Update-MpSignature -UpdateSource MMPC
-$s=Get-MpComputerStatus
-if(!$s.RealTimeProtectionEnabled -or $s.DefenderSignaturesOutOfDate -or $s.AntivirusSignatureAge -gt 1){throw 'Signatures stale'}
-Note "Scan definitions $($s.AntivirusSignatureVersion)"
 $scanner=Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+$ready=$false
+for($n=1;$n -le 3;$n++){
+    try{
+        & $scanner -SignatureUpdate -MMPC
+        $exit=$LASTEXITCODE
+        $s=Get-MpComputerStatus
+        Note "Update attempt $n exit $exit, definitions $($s.AntivirusSignatureVersion), age $($s.AntivirusSignatureAge), real time $($s.RealTimeProtectionEnabled)"
+        if($s.RealTimeProtectionEnabled -and $s.AntivirusEnabled -and !$s.DefenderSignaturesOutOfDate -and $s.AntivirusSignatureAge -le 1 -and $exit -eq 0){
+            $ready=$true
+            break
+        }
+    }catch{Note "Defender service unavailable during refresh attempt $n"}
+    Start-Sleep -Seconds 12
+}
+if(!$ready){throw 'Unable to verify current signatures and active Defender'}
 Expand-Archive "$env:RUNNER_TEMP\qa.zip" "$env:RUNNER_TEMP\baseline-scan"
 foreach($file in @("$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Setup.exe","$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Portable.zip","dist\VeeDuplex-Setup.exe","build\ButtonFixture.exe")){
     $p=(Resolve-Path $file).Path
