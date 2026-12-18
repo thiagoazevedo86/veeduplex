@@ -17,8 +17,10 @@ if($Report){
     Note "SmartScreen enabled event channels $($logs.Count), matching events $count. Absence of prompts or events is not a reputation verdict."
     return
 }
-$policy=Get-ItemPropertyValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' EnableSmartScreen -ErrorAction SilentlyContinue
+$policy=(Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' -ErrorAction SilentlyContinue).EnableSmartScreen
 Note "SmartScreen explicit policy $(if($null -eq $policy){'not configured'}else{$policy})"
+$shellSetting=(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -ErrorAction SilentlyContinue).SmartScreenEnabled
+Note "Explorer SmartScreen configuration $(if(!$shellSetting){'not configured'}else{$shellSetting})"
 if(!(Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue)){Note 'Defender unavailable on this image';throw 'No Defender'}
 $s=Get-MpComputerStatus
 Note "Defender mode $($s.AMRunningMode), AV $($s.AntivirusEnabled), real time $($s.RealTimeProtectionEnabled), definitions $($s.AntivirusSignatureVersion)"
