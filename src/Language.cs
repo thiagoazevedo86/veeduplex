@@ -12,7 +12,7 @@ partial class Duplex {
     static int locale;
     static readonly Dictionary<string,string[]> Copy=new Dictionary<string,string[]>{
         {"about", new[]{"Sobre","About","Acerca de"}},
-        {"by", new[]{"Criado por Thiago Azevedo na Veelix. Criamos software para facilitar sua rotina.","Created by Thiago Azevedo at Veelix. We build software to simplify everyday work.","Creado por Thiago Azevedo en Veelix. Desarrollamos software para simplificar tu día a día."}},
+        {"by", new[]{"Criado por Thiago Azevedo na Veelix.","Created by Thiago Azevedo at Veelix.","Creado por Thiago Azevedo en Veelix."}},
         {"manual", new[]{"Verifique se há uma versão nova no GitHub.","Check GitHub for a newer version.","Busca una versión nueva en GitHub."}},
         {"installUpdate", new[]{"Instalar atualização · {0}","Install update · {0}","Instalar actualización · {0}"}},
         {"zipUpdate", new[]{"Baixar ZIP portátil · {0}","Download portable ZIP · {0}","Descargar ZIP portátil · {0}"}},
@@ -71,14 +71,16 @@ partial class Duplex {
         {"ready", new[]{"Janela aberta. Confira a conta no ChatGPT antes de começar.","Window open. Check your ChatGPT account before you start.","Ventana abierta. Comprueba tu cuenta de ChatGPT antes de empezar."}},
         {"first", new[]{"Adicione um perfil para entrar com outra conta na nova janela.","Add a profile to sign in with another account in a new window.","Añade un perfil para iniciar sesión con otra cuenta en una ventana nueva."}},
         {"third", new[]{"Use Adicionar perfil para abrir uma terceira janela.","Select Add profile to open a third window.","Selecciona Añadir perfil para abrir una tercera ventana."}},
-        {"tip", new[]{"Clique com o botão direito no ícone da bandeja para escolher um perfil.","Right-click the tray icon next to the clock to choose a profile.","Haz clic derecho en el icono junto al reloj para elegir un perfil."}},
-        {"needOriginal", new[]{"Abra o ChatGPT pelo menu Iniciar e clique em Rever.","Open ChatGPT from the Start menu, then select Refresh.","Abre ChatGPT desde el menú Inicio y selecciona Revisar."}},
+        {"tip", new[]{"Janelas abertas · {0}     Em segundo plano · {1}","Open windows · {0}     In background · {1}","Ventanas abiertas · {0}     En segundo plano · {1}"}},
+        {"updateTitle", new[]{"Atualizações","Updates","Actualizaciones"}},
+        {"trayHelp", new[]{"Clique com o botão direito no ícone perto do relógio para escolher um perfil.","Right-click the tray icon to choose a profile.","Haz clic derecho en el icono junto al reloj para elegir un perfil."}},
+        {"needOriginal", new[]{"Abra o ChatGPT pelo menu Iniciar e clique em Atualizar lista.","Open ChatGPT from the Start menu, then select Refresh list.","Abre ChatGPT desde el menú Inicio y selecciona Actualizar lista."}},
         {"unsupported", new[]{"Pacote incompatível. Verifique a instalação oficial do ChatGPT na Microsoft Store.","Incompatible package. Check your official ChatGPT installation in Microsoft Store.","Paquete incompatible. Comprueba tu instalación oficial de ChatGPT en Microsoft Store."}},
         {"standardUser", new[]{"Abra sem executar como administrador.","Run as a standard user.","Ejecuta sin permisos de administrador."}},
         {"noLaunch", new[]{"Abertura cancelada. Nenhum perfil foi iniciado.","Canceled. No profile started.","Se canceló la apertura. No se inició ningún perfil."}},
         {"newBuild", new[]{"ChatGPT {0} ainda não foi testado. A atualização pode misturar sessões. Confira a conta antes de trabalhar e pare se aparecer a conta errada.\n\nPermitir a abertura de perfis extras com este pacote?","ChatGPT {0} is untested. This update may mix sessions. Check your account before working and stop if the wrong account appears.\n\nAllow extra profiles on this package?","ChatGPT {0} aún no se ha probado. Esta actualización podría mezclar sesiones. Comprueba la cuenta antes de trabajar y detente si aparece otra cuenta.\n\n¿Permitir perfiles adicionales con este paquete?"}},
-        {"pending", new[]{"Abertura ainda não confirmada. Aguarde e clique em Rever. Não apague os perfis.","A window is still opening. Wait and refresh. Keep your profiles intact.","Apertura pendiente. Espera y pulsa Revisar. No borres los perfiles."}},
-        {"blocked", new[]{"Não consegui conferir os perfis. Mantenha o ChatGPT original aberto e clique em Rever.","Couldn’t verify profiles. Keep the original ChatGPT window open and select Refresh.","No se pudieron verificar los perfiles. Mantén abierta la ventana original de ChatGPT y selecciona Revisar."}},
+        {"pending", new[]{"Abertura ainda não confirmada. Aguarde e clique em Atualizar lista. Não apague os perfis.","A window is still opening. Wait and select Refresh list. Keep your profiles intact.","Apertura pendiente. Espera y pulsa Actualizar lista. No borres los perfiles."}},
+        {"blocked", new[]{"Não consegui conferir os perfis. Mantenha o ChatGPT original aberto e clique em Atualizar lista.","Couldn’t verify profiles. Keep the original ChatGPT window open and select Refresh list.","No se pudieron verificar los perfiles. Mantén abierta la ventana original de ChatGPT y selecciona Actualizar lista."}},
         {"finishEdit", new[]{"Salve ou cancele a edição antes de mudar de perfil.","Save or cancel your changes before switching profiles.","Guarda o cancela los cambios antes de cambiar de perfil."}},
         {"trayTitle", new[]{"VeeDuplex • Seus perfis","VeeDuplex • Your profiles","VeeDuplex • Tus perfiles"}},
         {"manage", new[]{"Gerenciar perfis","Manage profiles","Gestionar perfiles"}},
@@ -169,7 +171,7 @@ partial class Duplex {
             }catch(Exception){Note(T("languageError"),true);return;}
             locale=n;AppearanceLabel();language.Content=languages[n]+"   ▾";
             for(int i=0;i<names.Length;i++)if(!customNames[i])names[i]=T(i==0?"main":i==1?"two":i==2?"three":"four");
-            aboutButton.Content=T("about");refresh.Content=T("refresh");hide.Content=T("hide");tip.Text=T("trayHint");
+            aboutButton.Content=T("about");refresh.Content=T("refresh");hide.Content=T("hide");tip.Text=T("trayHint");tip.ToolTip=T("trayHelp");
             if(tray!=null)tray.Text=T("trayTitle");
             AutomationProperties.SetName(language,T("language"));language.ToolTip=T("language");
             Render();Note(T("switchLanguage"));

@@ -94,18 +94,20 @@ partial class Duplex : Window {
         subtitle.Margin=new Thickness(0,5,0,14);body.Children.Add(subtitle);body.Children.Add(rows);
         subtitle.TextWrapping=TextWrapping.Wrap;subtitle.TextTrimming=TextTrimming.None;
         feedback.TextWrapping=TextWrapping.Wrap;feedback.TextTrimming=TextTrimming.None;
-        feedback.Margin=new Thickness(2,4,2,12);feedback.MinHeight=34;body.Children.Add(feedback);
+        feedback.Margin=new Thickness(2,4,2,12);feedback.MinHeight=24;body.Children.Add(feedback);
         var footer=new DockPanel{Margin=new Thickness(0,3,0,0)};
         hide=Btn(T("hide"),false,Hide);Right(footer,hide);
         aboutButton=Btn(T("about"),false,About);aboutButton.Margin=new Thickness(4,0,6,0);Right(footer,aboutButton);
-        tip=Text(T("trayHint"),12,"56617A");tip.TextWrapping=TextWrapping.Wrap;footer.Children.Add(tip);
+        tip=Text(T("trayHint"),12,"56617A");tip.TextWrapping=TextWrapping.Wrap;tip.ToolTip=T("trayHelp");footer.Children.Add(tip);
         body.Children.Add(new Border{Child=footer,BorderBrush=Ink("E3E5F0"),BorderThickness=new Thickness(0,1,0,0),Padding=new Thickness(0,9,0,0)});
         Content=new ScrollViewer{Background=Background,Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(310,SystemParameters.WorkArea.Height-75)};
         Closing+=(o,e)=>{if(!quitting){e.Cancel=true;Hide();}};
         KeyDown+=(o,e)=>{if(e.Key==Key.Escape){if(editing)cancelEdit();else Hide();}};
         Render();
     }
-    void Note(string s,bool error=false){ feedback.Text=s;feedback.Foreground=Ink(error?"A83A26":"465271"); }
+    void Note(string s,bool error=false){
+        if(s==T("tip"))s=String.Format(s,Array.FindAll(states,x=>x=="Visible").Length,Array.FindAll(states,x=>x=="Restore").Length);
+        feedback.Text=s;feedback.Foreground=Ink(error?"A83A26":"465271"); }
     void Render(){
         heading.Text=T("profiles");
         subtitle.Text=T("editHint");

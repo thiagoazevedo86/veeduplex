@@ -45,21 +45,30 @@ partial class Duplex {
         var body=new StackPanel{Margin=new Thickness(22)};
 
         var intro=new StackPanel();
+        var secondary=new StackPanel{Margin=new Thickness(0,12,0,0)};
         var brand=new DockPanel();
         brand.Children.Add(new Image{Source=Icon,Width=40,Height=40,Margin=new Thickness(0,0,12,0)});
         brand.Children.Add(Text("VeeDuplex "+Current+" Beta",20,"151C36",true));
-        intro.Children.Add(brand);
-        intro.Children.Add(Paragraph(T("by")));
+        body.Children.Add(brand);
+        var credit=Paragraph(T("by"));credit.Margin=new Thickness(0,0,0,10);intro.Children.Add(credit);
         var links=new WrapPanel();
         links.Children.Add(Btn("veelix.com.br",false,()=>Visit("https://veelix.com.br/")));
         var social=Btn("X  @thiagoazevedo",false,()=>Visit("https://x.com/thiagoazevedo"));
         social.Margin=new Thickness(8,0,0,0);links.Children.Add(social);intro.Children.Add(links);
         var support=Btn("♡  "+T("support"),false,()=>Visit("https://github.com/sponsors/thiagoazevedo86"));
-        support.Margin=new Thickness(0,8,0,0);intro.Children.Add(support);body.Children.Add(Card(intro));
-        var status=Paragraph(T("manual"));body.Children.Add(status);
-        var bar=new ProgressBar{Height=6,Maximum=100,Visibility=Visibility.Collapsed,
-            Margin=new Thickness(0,0,0,12),Foreground=Ink("5146D8"),Background=Ink("E3E5F0")};
-        body.Children.Add(bar);
+        support.Margin=new Thickness(0,8,0,0);intro.Children.Add(support);secondary.Children.Add(Card(intro));
+        var update=new StackPanel();
+        var section=Text(T("updateTitle"),17,"151C36",true);
+        update.Children.Add(section);
+        var status=Paragraph(T("manual"));
+        status.Margin=new Thickness(0,5,0,2);
+        update.Children.Add(status);
+        var bar=new ProgressBar{Height=8,BorderThickness=new Thickness(0),Maximum=100,Visibility=Visibility.Collapsed,
+            Margin=new Thickness(0,12,0,4),Foreground=Ink("5146D8"),Background=Ink("E3E5F0")};
+        update.Children.Add(bar);
+        var updateCard=Card(update);
+        updateCard.Margin=new Thickness(0,20,0,9);
+        body.Children.Add(updateCard);
         System.Threading.CancellationTokenSource cancel=null;
         var stop=Btn(T("cancel"),false,()=>{
             if(cancel==null)return;
@@ -75,6 +84,8 @@ partial class Duplex {
 
         check.Click+=async(o,e)=>{
             check.IsEnabled=false;
+            status.Foreground=Ink("374463");
+            secondary.IsEnabled=false;
             bar.Visibility=Visibility.Visible;
             bar.IsIndeterminate=true;
             string staged=null;
@@ -95,8 +106,8 @@ partial class Duplex {
                 if(working||quitting||!Installed()){status.Text=T("finish");return;}
                 installing=true;
                 cancel=new System.Threading.CancellationTokenSource();
-                foreach(UIElement child in body.Children)
-                    if(child!=stop&&child!=bar&&child!=status)child.IsEnabled=false;
+                secondary.Visibility=Visibility.Collapsed;
+                section.Text="VeeDuplex "+offer.Version;
                 stop.Visibility=Visibility.Visible;
                 check.Visibility=Visibility.Collapsed;
                 Action<int> report=percent=>Dispatcher.Invoke(new Action(()=>{
@@ -124,28 +135,34 @@ partial class Duplex {
                 status.Text=T("canceled");
             }catch{
                 if(staged!=null)Updates.Discard(staged);
+                status.Foreground=Ink("A83A26");
                 status.Text=T(offer==null?"offline":"installFailed");
                 offer=null;
                 check.Content=T("updates");
             }finally{
                 installing=false;
                 if(cancel!=null){cancel.Dispose();cancel=null;}
-                foreach(UIElement child in body.Children)child.IsEnabled=true;
+                secondary.Visibility=Visibility.Visible;
+                section.Text=T("updateTitle");
                 stop.Visibility=bar.Visibility=Visibility.Collapsed;
+                secondary.IsEnabled=true;
                 check.Visibility=Visibility.Visible;
             }
         };
         body.Children.Add(check);
         var releases=Btn(T("downloads"),false,()=>Visit("https://github.com/thiagoazevedo86/veeduplex/releases"));
-        releases.Margin=new Thickness(0,8,0,0);body.Children.Add(releases);
+        secondary.Children.Insert(0,releases);
+        releases.Background=System.Windows.Media.Brushes.Transparent;
+        releases.Margin=new Thickness(0,0,0,8);
         var reset=Btn(T("resetConsent"),false,()=>{
             offer=null;check.Content=T("updates");consentedVersion=null;status.Text=Remember("")?T("cleared"):T("preferenceError");
         });
-        reset.Margin=new Thickness(0,8,0,0);body.Children.Add(reset);
+        reset.Background=System.Windows.Media.Brushes.Transparent;
+        secondary.Children.Add(reset);body.Children.Add(secondary);
         if(example&&previewUpdate)ShowOffer(status,check,new Updates.Offer{Version=new Version(Current.Major,Current.Minor,Current.Build+1)});
         if(example&&previewDownload){
-            foreach(UIElement item in body.Children)
-                if(item!=stop&&item!=bar&&item!=status)item.IsEnabled=false;
+            secondary.Visibility=Visibility.Collapsed;
+            section.Text="VeeDuplex "+new Version(Current.Major,Current.Minor,Current.Build+1);
             bar.Visibility=stop.Visibility=Visibility.Visible;
             bar.Value=62;check.Visibility=Visibility.Collapsed;
             status.Text=String.Format(T("downloading"),62);

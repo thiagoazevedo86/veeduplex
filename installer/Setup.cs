@@ -74,10 +74,38 @@ internal static class Setup {
         return code;
     }
 
+    // Preserve native button activation, keyboard navigation and accessibility.
+    sealed class SetupButton : Button {
+        bool hover,pressed;
+        public SetupButton(){DoubleBuffered=true;}
+        protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hover=true;Invalidate();}
+        protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=false;Invalidate();}
+        protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);pressed=true;Invalidate();}
+        protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
+        protected override void OnPaint(PaintEventArgs e){
+            if(SystemInformation.HighContrast){base.OnPaint(e);return;}
+            var g=e.Graphics;
+            g.Clear(Parent.BackColor);
+            g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            int d=Height/3,w=Width-1,h=Height-1;
+            using(var shape=new System.Drawing.Drawing2D.GraphicsPath()){
+                shape.AddArc(0,0,d,d,180,90);
+                shape.AddArc(w-d,0,d,d,270,90);
+                shape.AddArc(w-d,h-d,d,d,0,90);
+                shape.AddArc(0,h-d,d,d,90,90);
+                shape.CloseFigure();
+                using(var fill=new SolidBrush(BackColor))g.FillPath(fill,shape);
+                if(hover)using(var tint=new SolidBrush(Color.FromArgb(pressed?42:20,ForeColor)))g.FillPath(tint,shape);
+            }
+            TextRenderer.DrawText(g,Text,Font,ClientRectangle,ForeColor,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+            if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-5,-5),ForeColor,BackColor);
+        }
+    }
+
     internal sealed class InstallScreen : Form {
         internal int Result=1602;
         readonly Label heading=new Label(), detail=new Label();
-        readonly Button action=new Button(), cancel=new Button();
+        readonly Button action=new SetupButton(), cancel=new SetupButton();
         readonly ProgressBar progress=new ProgressBar();
         readonly Func<int> install;
         bool busy,finished;
@@ -101,42 +129,51 @@ internal static class Setup {
             AutoScaleMode=AutoScaleMode.Dpi;
             AutoScaleDimensions=new SizeF(96,96);
             Font=new Font("Segoe UI",10);
-            BackColor=dark?Color.FromArgb(37,38,47):Color.White;
+            BackColor=dark?Color.FromArgb(25,26,32):Color.FromArgb(244,245,251);
             ForeColor=dark?Color.FromArgb(245,245,252):Color.FromArgb(21,28,54);
-            ClientSize=new Size(500,346);
+            ClientSize=new Size(500,320);
             var logo=new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom};
-            logo.SetBounds(26,24,34,34);
+            logo.SetBounds(28,20,36,36);
             var brand=new Label{Text=title,Font=new Font(Font,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft};
-            brand.SetBounds(72,20,400,42);
+            brand.SetBounds(76,17,396,42);
             heading.Font=new Font("Segoe UI",16,FontStyle.Bold);
-            heading.SetBounds(24,76,452,44);
+            heading.SetBounds(24,71,452,38);
             heading.Text=upgrade?L("Atualizar o VeeDuplex","Update VeeDuplex","Actualizar VeeDuplex"):
                 L("Instalar o VeeDuplex","Install VeeDuplex","Instalar VeeDuplex");
-            detail.SetBounds(26,128,448,65);
+            detail.SetBounds(26,112,448,60);
             detail.Text=L("Somente para seu usuário do Windows. O atalho fica no menu Iniciar. O ChatGPT e seus perfis serão preservados.",
                 "Only for your Windows account. A shortcut will appear in Start. ChatGPT and your profiles will stay unchanged.",
                 "Solo para tu usuario de Windows. El acceso directo estará en Inicio. Se conservarán ChatGPT y tus perfiles.");
-            var path=new TextBox{Text=dest,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=BackColor,
+            var surface=dark?Color.FromArgb(37,38,47):Color.White;
+            var box=new GroupBox{BackColor=surface,TabStop=false};
+            box.SetBounds(28,176,444,65);
+            box.Paint+=(sender,args)=>args.Graphics.Clear(surface);
+            var path=new TextBox{Text=dest,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=surface,
                 ForeColor=dark?Color.FromArgb(192,196,214):Color.FromArgb(74,85,112),AccessibleName=L("Destino","Destination","Destino")};
-            path.TabStop=false;
+            path.TabStop=true;
             var location=new Label{Text=path.AccessibleName,Font=new Font(Font,FontStyle.Bold)};
             location.ForeColor=this.ForeColor;
-            location.SetBounds(26,196,444,24);
-            path.SetBounds(28,222,444,28);
-            progress.SetBounds(28,206,444,9);
+            location.BackColor=surface;
+            location.SetBounds(13,9,416,22);
+            path.SetBounds(16,33,412,25);
+            box.Controls.AddRange(new Control[]{location,path});
+            progress.SetBounds(28,184,444,8);
             progress.Style=ProgressBarStyle.Marquee;
             progress.Visible=false;
             progress.AccessibleName=L("Instalação","Installation","Instalación");
-            var footer=new Panel{BackColor=dark?Color.FromArgb(25,26,32):Color.FromArgb(245,246,251)};
-            footer.SetBounds(0,268,500,78);
+            var footer=new Panel();
+            footer.SetBounds(0,248,500,72);
+            footer.BackColor=BackColor;
             action.Text=upgrade?L("Atualizar","Update","Actualizar"):L("Instalar","Install","Instalar");
-            action.SetBounds(316,18,156,42);
+            action.SetBounds(316,14,156,38);
             action.FlatStyle=FlatStyle.Flat;
             action.FlatAppearance.BorderSize=0;
             action.BackColor=dark?Color.FromArgb(183,175,255):Color.FromArgb(81,69,204);
             action.ForeColor=dark?Color.FromArgb(33,25,82):Color.White;
-            cancel.ForeColor=ForeColor;
-            cancel.SetBounds(170,18,132,42);
+            action.Font=new Font(Font,FontStyle.Bold);
+            cancel.BackColor=dark?Color.FromArgb(54,53,71):Color.FromArgb(231,230,249);
+            cancel.ForeColor=dark?Color.FromArgb(225,222,255):Color.FromArgb(63,55,170);
+            cancel.SetBounds(172,14,132,38);
             cancel.Text=L("Cancelar","Cancel","Cancelar");
             cancel.FlatStyle=FlatStyle.Flat;
             cancel.FlatAppearance.BorderSize=0;
@@ -144,15 +181,15 @@ internal static class Setup {
             cancel.Click+=(o,e)=>Close();
             CancelButton=cancel;
             footer.Controls.AddRange(new Control[]{action,cancel});
-            Controls.AddRange(new Control[]{logo,brand,heading,detail,location,path,progress,footer});
+            Controls.AddRange(new Control[]{logo,brand,heading,detail,box,progress,footer});
             FormClosing+=(o,e)=>{if(busy&&e.CloseReason==CloseReason.UserClosing)e.Cancel=true;};
             action.Click+=async(o,e)=>{
                 if(busy)return;
                 if(finished){Close();return;}
                 busy=true;
-                location.Visible=path.Visible=cancel.Visible=action.Visible=false;
+                box.Visible=cancel.Visible=action.Visible=false;
                 progress.Visible=true;
-                footer.BackColor=BackColor;
+                ClientSize=new Size(ClientSize.Width,progress.Bottom+logo.Height);
                 heading.Text=upgrade?L("Atualizando…","Updating…","Actualizando…"):L("Instalando…","Installing…","Instalando…");
                 detail.Text=L("O Windows está aplicando o pacote. Você pode continuar usando o ChatGPT.",
                     "Windows is applying the package. You can keep using ChatGPT.",
@@ -162,7 +199,8 @@ internal static class Setup {
                 busy=false;
                 finished=true;
                 progress.Visible=false;
-                footer.BackColor=dark?Color.FromArgb(25,26,32):Color.FromArgb(245,246,251);
+                footer.Top=progress.Top-8;
+                ClientSize=new Size(ClientSize.Width,footer.Bottom);
                 heading.ForeColor=Result==0?(dark?Color.FromArgb(103,223,183):Color.FromArgb(6,115,81)):
                     Result==3010?(dark?Color.FromArgb(255,202,131):Color.FromArgb(145,84,0)):
                     (dark?Color.FromArgb(255,171,153):Color.FromArgb(162,46,33));
