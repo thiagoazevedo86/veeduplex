@@ -1,0 +1,57 @@
+using System;
+using System.Drawing;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+
+class InstallerUiTests {
+    static void Snapshot(Form screen,string name){
+        if(Environment.GetEnvironmentVariable("VEEDUPLEX_UI_PREVIEW")!="1")return;
+        using(var bitmap=new Bitmap(screen.Width,screen.Height)){
+            screen.DrawToBitmap(bitmap,new Rectangle(Point.Empty,screen.Size));
+            bitmap.Save("build/installer-"+name+".png",System.Drawing.Imaging.ImageFormat.Png);
+        }
+    }
+    [STAThread] static int Main(){
+        Application.EnableVisualStyles();
+        foreach(string locale in new[]{"pt-BR","en-US","es-ES"}){
+            Thread.CurrentThread.CurrentUICulture=CultureInfo.GetCultureInfo(locale);
+            foreach(int outcome in new[]{1602,0,3010,1603,-1}){
+                int calls=0;
+                using(var gate=new ManualResetEvent(false))
+                using(var form=new Setup.InstallScreen("VeeDuplex 0.2.5 • Beta",@"C:\Users\Test\VeeDuplex Desktop",outcome!=1602,()=>{
+                    Interlocked.Increment(ref calls);
+                    if(!gate.WaitOne(5000)||outcome<0)throw new InvalidOperationException();
+                    return outcome;
+                })){
+                    form.Opacity=0;
+                    form.ShowInTaskbar=false;
+                    form.Show();
+                    var buttons=form.Controls.OfType<Panel>().Single().Controls.OfType<Button>().ToArray();
+                    var progress=form.Controls.OfType<ProgressBar>().Single();
+                    if(progress.Visible||buttons.Length!=2||calls!=0)return 1;
+                    if(outcome==1602)Snapshot(form,locale+"-install");
+                    if(outcome==0)Snapshot(form,locale+"-update");
+                    if(outcome==1602){
+                        buttons[1].PerformClick();
+                        if(!form.IsDisposed||calls!=0||form.Result!=1602)return 2;
+                        continue;
+                    }
+                    buttons[0].PerformClick();
+                    if(!progress.Visible||buttons.Any(b=>b.Visible))return 3;
+                    form.Close();
+                    if(form.IsDisposed)return 4;
+                    gate.Set();
+                    var timer=System.Diagnostics.Stopwatch.StartNew();
+                    while(progress.Visible&&timer.ElapsedMilliseconds<5000){Application.DoEvents();Thread.Sleep(5);}
+                    if(progress.Visible||!buttons[0].Visible||buttons[1].Visible||form.Result!=(outcome<0?1603:outcome))return 5;
+                    buttons[0].PerformClick();
+                    if(!form.IsDisposed||calls!=1)return 6;
+                }
+            }
+            Console.WriteLine("PASS setup UI "+locale+" cancel, success, restart, error, exception");
+        }
+        return 0;
+    }
+}

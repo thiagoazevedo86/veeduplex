@@ -39,7 +39,28 @@ internal static class NativeTests {
         foreach(var bad in new[]{"http://release-assets.githubusercontent.com/file","https://release-assets.githubusercontent.com.evil.test/file",
             "https://user@release-assets.githubusercontent.com/file","https://release-assets.githubusercontent.com:8080/file"})
             Check(!Updates.AllowedRedirect(new Uri(bad)),"blocked redirect");
-        Updates.Verify(new MemoryStream(new byte[]{97,98,99}),offer);
+        var bytes=new byte[]{97,98,99};
+        var stages=new System.Collections.Generic.List<int>();
+        var token=System.Threading.CancellationToken.None;
+        Updates.CopyVerified(new MemoryStream(bytes),new MemoryStream(),offer,token,stages.Add);
+        Check(String.Join(",",stages)=="100,-1","transfer completes before verification");
+        var large=new byte[131072];
+        var bigOffer=new Updates.Offer{Size=large.Length};
+        using(var sha=System.Security.Cryptography.SHA256.Create())
+            bigOffer.Hash=BitConverter.ToString(sha.ComputeHash(large)).Replace("-","").ToLowerInvariant();
+        stages.Clear();
+        Updates.CopyVerified(new MemoryStream(large),new MemoryStream(),bigOffer,token,stages.Add);
+        Check(String.Join(",",stages)=="50,100,-1","progress follows bytes across chunks");
+        RejectUpdate(()=>Updates.CopyVerified(new MemoryStream(new byte[4]),new MemoryStream(),offer,token,null),"oversized transfer");
+        RejectUpdate(()=>Updates.CopyVerified(new MemoryStream(new byte[2]),new MemoryStream(),offer,token,null),"truncated transfer");
+        RejectUpdate(()=>Updates.CopyVerified(new MemoryStream(new byte[3]),new MemoryStream(),offer,token,null),"corrupt transfer");
+        using(var stop=new System.Threading.CancellationTokenSource()){
+            try{
+                Updates.CopyVerified(new MemoryStream(bytes),new MemoryStream(),offer,stop.Token,p=>stop.Cancel());
+                throw new Exception("Cancellation ignored");
+            }catch(OperationCanceledException){Check(true,"cancel before verification");}
+        }
+        Updates.Verify(new MemoryStream(bytes),offer);
         RejectUpdate(()=>Updates.Verify(new MemoryStream(new byte[]{97,98,100}),offer),"modified file");
         RejectUpdate(()=>Updates.Verify(new MemoryStream(new byte[]{97}),offer),"short file");
         RejectUpdate(()=>Updates.Stage(offer,offer.Version),"current release");

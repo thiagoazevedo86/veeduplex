@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Drawing;
+using System.Threading.Tasks;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -41,37 +43,122 @@ internal static class Setup {
             }
             foreach(string item in new[]{file,license,shortcut})
                 if(Directory.Exists(item)||(File.Exists(item)&&(File.GetAttributes(item)&FileAttributes.ReparsePoint)!=0))throw new IOException();
-            if(!silent&&MessageBox.Show(Text(
-                "Instalar o VeeDuplex apenas para seu usuário?\n\nO instalador cria o atalho VeeDuplex Desktop no menu Iniciar. Não altera o ChatGPT ou seus perfis.\n\nPasta de destino\n",
-                "Install VeeDuplex for your Windows account only?\n\nSetup adds a VeeDuplex Desktop shortcut to Start. Your ChatGPT installation and profiles remain unchanged.\n\nDestination\n",
-                "¿Instalar VeeDuplex solo para tu usuario?\n\nSe añadirá VeeDuplex Desktop al menú Inicio. Se conservarán ChatGPT y tus perfiles.\n\nDestino\n")+dest,
-                title,MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return 1602;
-            if(Directory.Exists(scratch))throw new IOException();
-            Directory.CreateDirectory(scratch);
-            if(!Safe(scratch))throw new IOException();
-            string msi=Path.Combine(scratch,"VeeDuplex.msi");
-            int code;
-            try{
-                using(var payload=Assembly.GetExecutingAssembly().GetManifestResourceStream("VeeDuplex.msi"))
-                using(var output=new FileStream(msi,FileMode.CreateNew,FileAccess.Write,FileShare.None))payload.CopyTo(output);
-                var psi=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"msiexec.exe"),
-                    "/i \""+msi+"\" "+(silent?"/qn":"/passive")+" /norestart MSIRESTARTMANAGERCONTROL=Disable"){
-                    UseShellExecute=false,WorkingDirectory=scratch};
-                using(var proc=Process.Start(psi)){proc.WaitForExit();code=proc.ExitCode;}
-            }finally{
-                try{File.Delete(msi);Directory.Delete(scratch,false);}catch(IOException){}
+            if(silent)return Install(scratch);
+            using(var screen=new InstallScreen(title,dest,File.Exists(file),()=>Install(scratch))){
+                Application.Run(screen);
+                return screen.Result;
             }
-            if(!silent){
-                if(code==0)MessageBox.Show(Text("Instalação concluída. Abra VeeDuplex Desktop no menu Iniciar.",
-                    "Installed. Open VeeDuplex Desktop from Start.","Instalación completada. Abre VeeDuplex Desktop desde Inicio."),title);
-                else MessageBox.Show(Text("Instalação incompleta. Código ","Installation incomplete. Code ","Instalación incompleta. Código ")+code,title,MessageBoxButtons.OK,MessageBoxIcon.Warning);
-            }
-            return code;
         }catch(Exception){
             if(!silent)MessageBox.Show(Text("Confira as permissões, a pasta de destino e os atalhos existentes. Não eleve os privilégios.",
                 "Check permissions, the target folder and existing shortcuts. Do not elevate privileges.",
                 "Comprueba los permisos, la carpeta y los accesos directos. No eleves los privilegios."),title,MessageBoxButtons.OK,MessageBoxIcon.Error);
             return 1603;
+        }
+    }
+    static int Install(string scratch){
+        if(Directory.Exists(scratch))throw new IOException();
+        Directory.CreateDirectory(scratch);
+        if(!Safe(scratch))throw new IOException();
+        string msi=Path.Combine(scratch,"VeeDuplex.msi");
+        int code;
+        try{
+            using(var payload=Assembly.GetExecutingAssembly().GetManifestResourceStream("VeeDuplex.msi"))
+            using(var output=new FileStream(msi,FileMode.CreateNew,FileAccess.Write,FileShare.None))payload.CopyTo(output);
+            var psi=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"msiexec.exe"),
+                "/i \""+msi+"\" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable"){
+                UseShellExecute=false,WorkingDirectory=scratch};
+            using(var proc=Process.Start(psi)){proc.WaitForExit();code=proc.ExitCode;}
+        }finally{
+            try{File.Delete(msi);Directory.Delete(scratch,false);}catch(IOException){}
+        }
+        return code;
+    }
+
+    internal sealed class InstallScreen : Form {
+        internal int Result=1602;
+        readonly Label heading=new Label(), detail=new Label();
+        readonly Button action=new Button(), cancel=new Button();
+        readonly ProgressBar progress=new ProgressBar();
+        readonly Func<int> install;
+        bool busy,finished;
+        static string L(string pt,string en,string es){return Setup.Text(pt,en,es);}
+        internal InstallScreen(string title,string dest,bool upgrade,Func<int> run){
+            install=run;
+            Text=title;
+            Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            StartPosition=FormStartPosition.CenterScreen;
+            FormBorderStyle=FormBorderStyle.FixedDialog;
+            MaximizeBox=false;
+            AutoScaleMode=AutoScaleMode.Dpi;
+            AutoScaleDimensions=new SizeF(96,96);
+            Font=new Font("Segoe UI",10);
+            BackColor=Color.White;
+            ForeColor=Color.FromArgb(21,28,54);
+            ClientSize=new Size(500,346);
+            var logo=new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom};
+            logo.SetBounds(26,24,34,34);
+            var brand=new Label{Text=title,Font=new Font(Font,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft};
+            brand.SetBounds(72,20,400,42);
+            heading.Font=new Font("Segoe UI",16,FontStyle.Bold);
+            heading.SetBounds(24,76,452,44);
+            heading.Text=upgrade?L("Atualizar o VeeDuplex","Update VeeDuplex","Actualizar VeeDuplex"):
+                L("Instalar o VeeDuplex","Install VeeDuplex","Instalar VeeDuplex");
+            detail.SetBounds(26,128,448,65);
+            detail.Text=L("Somente para seu usuário do Windows. O atalho fica no menu Iniciar. O ChatGPT e seus perfis serão preservados.",
+                "Only for your Windows account. A shortcut will appear in Start. ChatGPT and your profiles will stay unchanged.",
+                "Solo para tu usuario de Windows. El acceso directo estará en Inicio. Se conservarán ChatGPT y tus perfiles.");
+            var path=new TextBox{Text=dest,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=BackColor,
+                ForeColor=Color.FromArgb(74,85,112),AccessibleName=L("Destino","Destination","Destino")};
+            path.TabStop=false;
+            var location=new Label{Text=path.AccessibleName,ForeColor=detail.ForeColor,Font=new Font(Font,FontStyle.Bold)};
+            location.SetBounds(26,196,444,24);
+            path.SetBounds(28,222,444,28);
+            progress.SetBounds(28,222,444,9);
+            progress.Style=ProgressBarStyle.Marquee;
+            progress.Visible=false;
+            progress.AccessibleName=L("Instalação","Installation","Instalación");
+            var footer=new Panel{BackColor=Color.FromArgb(245,246,251)};
+            footer.SetBounds(0,268,500,78);
+            action.Text=upgrade?L("Atualizar","Update","Actualizar"):L("Instalar","Install","Instalar");
+            action.SetBounds(316,18,156,42);
+            action.FlatStyle=FlatStyle.Flat;
+            action.FlatAppearance.BorderSize=0;
+            action.BackColor=Color.FromArgb(79,70,215);
+            action.ForeColor=Color.White;
+            cancel.SetBounds(170,18,132,42);
+            cancel.Text=L("Cancelar","Cancel","Cancelar");
+            cancel.FlatStyle=FlatStyle.Flat;
+            cancel.FlatAppearance.BorderSize=0;
+            cancel.Click+=(o,e)=>Close();
+            CancelButton=cancel;
+            footer.Controls.AddRange(new Control[]{action,cancel});
+            Controls.AddRange(new Control[]{logo,brand,heading,detail,location,path,progress,footer});
+            FormClosing+=(o,e)=>{if(busy&&e.CloseReason==CloseReason.UserClosing)e.Cancel=true;};
+            action.Click+=async(o,e)=>{
+                if(busy)return;
+                if(finished){Close();return;}
+                busy=true;
+                location.Visible=path.Visible=cancel.Visible=action.Visible=false;
+                progress.Visible=true;
+                heading.Text=upgrade?L("Atualizando…","Updating…","Actualizando…"):L("Instalando…","Installing…","Instalando…");
+                detail.Text=L("O Windows está aplicando o pacote. Você pode continuar usando o ChatGPT.",
+                    "Windows is applying the package. You can keep using ChatGPT.",
+                    "Windows está aplicando el paquete. Puedes seguir usando ChatGPT.");
+                try{Result=await Task.Run(install);}catch{Result=1603;}
+                if(IsDisposed)return;
+                busy=false;
+                finished=true;
+                progress.Visible=false;
+                heading.Text=Result==0?L("Tudo pronto","All set","Todo listo"):
+                    Result==3010?L("Reinicialização necessária","Restart required","Reinicio necesario"):
+                    L("Instalação incompleta","Installation incomplete","Instalación incompleta");
+                detail.Text=Result==0?L("Abra o VeeDuplex Desktop no menu Iniciar.","Open VeeDuplex Desktop from Start.","Abre VeeDuplex Desktop desde Inicio."):
+                    Result==3010?L("Reinicie o Windows quando puder.","Restart Windows when convenient.","Reinicia Windows cuando puedas."):
+                    L("Feche apenas o VeeDuplex e tente novamente. Código ","Close only VeeDuplex and try again. Code ","Cierra solo VeeDuplex e inténtalo de nuevo. Código ")+Result;
+                action.Text=L("Concluir","Finish","Finalizar");
+                action.Visible=true;
+                action.Focus();
+            };
         }
     }
 }

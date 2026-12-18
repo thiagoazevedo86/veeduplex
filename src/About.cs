@@ -54,6 +54,17 @@ partial class Duplex {
         var support=Btn(T("support"),false,()=>Visit("https://github.com/sponsors/thiagoazevedo86"));
         support.Margin=new Thickness(0,8,0,0);body.Children.Add(support);
         var status=Paragraph(T("manual"));body.Children.Add(status);
+        var bar=new ProgressBar{Height=6,Maximum=100,Visibility=Visibility.Collapsed,
+            Margin=new Thickness(0,0,0,12),Foreground=System.Windows.Media.Brushes.SlateBlue};
+        body.Children.Add(bar);
+        System.Threading.CancellationTokenSource cancel=null;
+        var stop=Btn(T("cancel"),false,()=>{
+            if(cancel==null)return;
+            cancel.Cancel();
+            status.Text=T("canceling");
+        });
+        stop.Visibility=Visibility.Collapsed;
+        body.Children.Add(stop);
         Window dlg=null;
         var check=Btn(T("updates"),true,()=>{});
         Updates.Offer offer=null;
@@ -61,10 +72,13 @@ partial class Duplex {
 
         check.Click+=async(o,e)=>{
             check.IsEnabled=false;
+            bar.Visibility=Visibility.Visible;
+            bar.IsIndeterminate=true;
             string staged=null;
             try{
                 if(offer==null){
                     status.Text=T("checking");
+                    System.Windows.Automation.AutomationProperties.SetName(bar,status.Text);
                     var latest=await System.Threading.Tasks.Task.Run(()=>Updates.Check(!Installed()));
                     if(latest.Version<=Current){status.Text=T("current");return;}
                     status.Text=String.Format(T("available"),latest.Version);
@@ -77,21 +91,46 @@ partial class Duplex {
                 // Only the user can initiate setup. A check never starts a download.
                 if(working||quitting||!Installed()){status.Text=T("finish");return;}
                 installing=true;
-                status.Text=T("downloading");
-                body.IsEnabled=false;
-                staged=await System.Threading.Tasks.Task.Run(()=>Updates.Stage(offer,Current));
+                cancel=new System.Threading.CancellationTokenSource();
+                foreach(UIElement child in body.Children)
+                    if(child!=stop&&child!=bar&&child!=status)child.IsEnabled=false;
+                stop.Visibility=Visibility.Visible;
+                check.Visibility=Visibility.Collapsed;
+                Action<int> report=percent=>Dispatcher.Invoke(new Action(()=>{
+                    if(cancel.IsCancellationRequested)return;
+                    bar.IsIndeterminate=percent<0;
+                    if(percent>=0)bar.Value=percent;
+                    status.Text=percent<0?T("verifying"):String.Format(T("downloading"),percent);
+                    System.Windows.Automation.AutomationProperties.SetName(bar,status.Text);
+                }));
+                report(0);
+                staged=await System.Threading.Tasks.Task.Run(()=>Updates.Stage(offer,Current,cancel.Token,report));
+                cancel.Token.ThrowIfCancellationRequested();
+                stop.Visibility=Visibility.Collapsed;
+                status.Text=T("handoff");
+                System.Windows.Automation.AutomationProperties.SetName(bar,status.Text);
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
                 Updates.StartSetup(staged,offer,new System.Windows.Interop.WindowInteropHelper(dlg).Handle);
                 staged=null;
                 installing=false;
                 quitting=true;
                 dlg.Close();
                 tray.Visible=false;tray.Dispose();Close();
+            }catch(OperationCanceledException){
+                if(staged!=null)Updates.Discard(staged);
+                status.Text=T("canceled");
             }catch{
                 if(staged!=null)Updates.Discard(staged);
                 status.Text=T(offer==null?"offline":"installFailed");
                 offer=null;
                 check.Content=T("updates");
-            }finally{installing=false;body.IsEnabled=true;check.IsEnabled=true;}
+            }finally{
+                installing=false;
+                if(cancel!=null){cancel.Dispose();cancel=null;}
+                foreach(UIElement child in body.Children)child.IsEnabled=true;
+                stop.Visibility=bar.Visibility=Visibility.Collapsed;
+                check.Visibility=Visibility.Visible;
+            }
         };
         body.Children.Add(check);
         var releases=Btn(T("downloads"),false,()=>Visit("https://github.com/thiagoazevedo86/veeduplex/releases"));

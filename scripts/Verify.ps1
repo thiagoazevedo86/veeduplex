@@ -10,6 +10,7 @@ try {
     Write-Host 'PASS GitHub Sponsors destinations'
     & .\scripts\Build.ps1 -PreviewOnly
     & .\scripts\Test-Native.ps1
+    & .\tests\InstallerUi.ps1
     & .\scripts\Build-Installer.ps1
     & .\scripts\Package.ps1
     & .\tests\Security.ps1

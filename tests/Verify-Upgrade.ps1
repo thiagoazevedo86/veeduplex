@@ -65,7 +65,8 @@ Invoke-ProfileProbe 'seed'
 Assert-Links
 $before=@(Get-ProfileSnapshot)
 Record "PASS $baseline created three synthetic profiles, settings and four links; snapshot entries: $($before.Count)"
-if($Previous){
+if($Previous -or $PackageOnly){
+    if($PackageOnly){Record 'QA package upgrade only, interactive button not tested'}
     Invoke-TestProgram "$PSScriptRoot\NextSetup.exe" '--quiet'
 }else{
     . "$PSScriptRoot\Button-Upgrade.ps1"

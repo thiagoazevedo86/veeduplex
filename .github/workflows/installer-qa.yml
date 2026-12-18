@@ -1,0 +1,41 @@
+name: Installer branch QA
+
+on:
+  push:
+    branches: [codex/update-progress]
+
+permissions:
+  contents: read
+
+jobs:
+  package-test:
+    if: github.repository == 'thiagoazevedo86/veeduplex' && github.actor == 'thiagoazevedo86' && github.triggering_actor == 'thiagoazevedo86' && github.ref == 'refs/heads/codex/update-progress'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [clean, upgrade]
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify this commit and freeze the baseline inside this VM
+        run: |
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+          .\scripts\Verify.ps1
+          Compress-Archive -LiteralPath dist\VeeDuplex-Setup.exe,dist\VeeDuplex-Portable.zip,dist\SHA256SUMS.txt -DestinationPath "$env:RUNNER_TEMP\qa.zip"
+      - name: Build disposable next version
+        if: matrix.scenario == 'upgrade'
+        env:
+          QA_RUNNER: ${{ runner.environment }}
+        run: .\tests\Build-Upgrade.ps1
+      - name: Exercise package as a temporary standard user
+        env:
+          QA_RUNNER: ${{ runner.environment }}
+          QA_ALLOW_USER_MSI: 'true'
+          QA_UPGRADE: ${{ matrix.scenario == 'upgrade' }}
+        run: .\tests\Hosted-Install.ps1

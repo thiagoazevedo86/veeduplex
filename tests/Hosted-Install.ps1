@@ -1,5 +1,5 @@
 # Disposable GitHub-hosted Windows VM only. Never run against personal profiles.
-param([switch]$Guest,[switch]$Upgrade,[switch]$Previous,[switch]$ConfirmFixture)
+param([switch]$Guest,[switch]$Upgrade,[switch]$Previous,[switch]$ConfirmFixture,[switch]$PackageOnly)
 $ErrorActionPreference='Stop'
 
 function Invoke-TestProgram([string]$Path,[string]$Arguments,[int]$Expected=0) {
@@ -13,10 +13,10 @@ function Invoke-TestProgram([string]$Path,[string]$Arguments,[int]$Expected=0) {
 $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
 $admin=([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (!$Guest) {
-    if (!$admin -or $env:GITHUB_ACTIONS -ne 'true' -or $env:QA_RUNNER -ne 'github-hosted' -or
-        $env:GITHUB_REF -ne 'refs/heads/main' -or $env:GITHUB_EVENT_NAME -ne 'workflow_dispatch') {
-        throw 'Requires the manual hosted Windows job on main'
-    }
+    . "$PSScriptRoot\InstallerRunner.ps1"
+    Assert-InstallerRunner
+    if (!$admin) {throw 'Expected hosted runner administrator'}
+    $branchTest=Test-InstallerBranch
     $os=Get-CimInstance Win32_OperatingSystem
     Write-Host "OS: $($os.Caption) $($os.Version)"
     $policy='HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer'
@@ -42,7 +42,7 @@ if (!$Guest) {
         Write-Host "$hash  $file"
     }
     if ($env:QA_UPGRADE -eq 'true') {
-        if($env:QA_PREVIOUS -ne 'true'){
+        if(!$branchTest -and $env:QA_PREVIOUS -ne 'true'){
             Copy-Item "$PSScriptRoot\..\build\ButtonFixture.exe","$PSScriptRoot\Button-Upgrade.ps1" $root
         }
         Copy-Item "$PSScriptRoot\..\dist\VeeDuplex-Setup.exe" "$root\NextSetup.exe"
@@ -68,6 +68,7 @@ if (!$Guest) {
         Start-Service seclogon
         $argsLine='-NoLogo -NoProfile -NonInteractive -File "'+$root+'\Test.ps1" -Guest'
         if ($env:QA_UPGRADE -eq 'true') {$argsLine+=' -Upgrade'}
+        if ($branchTest -and $env:QA_UPGRADE -eq 'true') {$argsLine+=' -PackageOnly'}
         if ($env:QA_PREVIOUS -eq 'true') {$argsLine+=' -Previous'}
         if ($env:QA_CONFIRM_FIXTURE -eq 'true' -and $env:QA_UPGRADE -eq 'true' -and $env:QA_PREVIOUS -ne 'true') {$argsLine+=' -ConfirmFixture'}
         if ($configure) {

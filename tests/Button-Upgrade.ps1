@@ -120,10 +120,16 @@ while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
     $window=[Windows.Automation.AutomationElement]::FromHandle($setupProc.MainWindowHandle)
     $texts=$window.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
     $message=($texts | ForEach-Object {$_.Current.Name}) -join ' '
-    if($step -eq 0 -and (!$message.Contains('Install VeeDuplex for your Windows account only?') -or !$message.Contains($base))){continue}
-    if($step -eq 1 -and !$message.Contains('Installed. Open VeeDuplex Desktop from Start.')){continue}
+    $destination=@($texts | Where-Object {$_.Current.ControlType -eq [Windows.Automation.ControlType]::Edit -and $_.Current.Name -eq 'Destination'})
+    if($step -eq 0){
+        if(!$message.Contains('Update VeeDuplex') -or $destination.Count -ne 1){continue}
+        $value=$destination[0].GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+        if($value -ne $base){throw 'Unexpected update destination'}
+    }
+    if($step -eq 1 -and !$message.Contains('Open VeeDuplex Desktop from Start.')){continue}
     if(!$panel.WaitForExit(10000) -or $panel.ExitCode -ne 0){throw 'Panel did not exit cleanly'}
-    $ok=@($texts|Where-Object {$_.Current.AutomationId -eq '1' -and $_.Current.Name -eq 'OK'})
+    $expectedButton=if($step -eq 0){'Update'}else{'Finish'}
+    $ok=@($texts|Where-Object {$_.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $_.Current.Name -eq $expectedButton})
     if($ok.Count -ne 1){throw 'Unexpected setup dialog'}
     $ok[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     $step++
