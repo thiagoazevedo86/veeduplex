@@ -154,6 +154,7 @@ partial class Duplex {
                 secondary.Visibility=Visibility.Visible;
                 section.Text=T("updateTitle");
                 stop.Visibility=bar.Visibility=Visibility.Collapsed;
+                check.IsEnabled=true;
                 secondary.IsEnabled=true;
                 check.Visibility=Visibility.Visible;
             }
@@ -164,7 +165,10 @@ partial class Duplex {
         releases.Background=System.Windows.Media.Brushes.Transparent;
         releases.Margin=new Thickness(0,0,0,8);
         var reset=Btn(T("resetConsent"),false,()=>{
-            offer=null;check.Content=T("updates");consentedVersion=null;status.Text=Remember("")?T("cleared"):T("preferenceError");
+            offer=null;check.Content=T("updates");consentedVersion=null;
+            bool saved=Remember("");
+            status.Foreground=Ink(saved?"374463":"A83A26");
+            status.Text=T(saved?"cleared":"preferenceError");
         });
         reset.Background=System.Windows.Media.Brushes.Transparent;
         secondary.Children.Add(reset);body.Children.Add(secondary);

@@ -187,7 +187,7 @@ internal static class Setup {
                 if(busy)return;
                 if(finished){Close();return;}
                 busy=true;
-                box.Visible=cancel.Visible=action.Visible=false;
+                box.Visible=footer.Visible=cancel.Visible=action.Visible=false;
                 progress.Visible=true;
                 ClientSize=new Size(ClientSize.Width,progress.Bottom+logo.Height);
                 heading.Text=upgrade?L("Atualizando…","Updating…","Actualizando…"):L("Instalando…","Installing…","Instalando…");
@@ -211,7 +211,7 @@ internal static class Setup {
                     Result==3010?L("Reinicie o Windows quando puder.","Restart Windows when convenient.","Reinicia Windows cuando puedas."):
                     L("Feche apenas o VeeDuplex e tente novamente. Código ","Close only VeeDuplex and try again. Code ","Cierra solo VeeDuplex e inténtalo de nuevo. Código ")+Result;
                 action.Text=L("Concluir","Finish","Finalizar");
-                action.Visible=true;
+                footer.Visible=action.Visible=true;
                 action.Focus();
             };
         }
