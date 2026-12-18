@@ -42,7 +42,7 @@ jobs:
             build/screens/*.png
             build/installer-*.png
       - name: Render synthetic review sheets
-        if: matrix.scenario == 'clean'
+        if: matrix.scenario == 'clean' && contains(github.event.head_commit.message, '[visual-review]')
         run: .\tests\ReviewSheets.ps1
       - name: Build disposable next version
         if: matrix.scenario != 'clean'

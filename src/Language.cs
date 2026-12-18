@@ -12,7 +12,7 @@ partial class Duplex {
     static int locale;
     static readonly Dictionary<string,string[]> Copy=new Dictionary<string,string[]>{
         {"about", new[]{"Sobre","About","Acerca de"}},
-        {"by", new[]{"Criado por Thiago Azevedo na Veelix. Desenvolvemos software para simplificar o seu dia a dia.","Created by Thiago Azevedo at Veelix. We build software to simplify everyday work.","Creado por Thiago Azevedo en Veelix. Desarrollamos software para simplificar tu día a día."}},
+        {"by", new[]{"Criado por Thiago Azevedo na Veelix. Criamos software para facilitar sua rotina.","Created by Thiago Azevedo at Veelix. We build software to simplify everyday work.","Creado por Thiago Azevedo en Veelix. Desarrollamos software para simplificar tu día a día."}},
         {"manual", new[]{"Verifique se há uma versão nova no GitHub.","Check GitHub for a newer version.","Busca una versión nueva en GitHub."}},
         {"installUpdate", new[]{"Instalar atualização · {0}","Install update · {0}","Instalar actualización · {0}"}},
         {"zipUpdate", new[]{"Baixar ZIP portátil · {0}","Download portable ZIP · {0}","Descargar ZIP portátil · {0}"}},
@@ -32,7 +32,7 @@ partial class Duplex {
         {"resetConsent", new[]{"Voltar a pedir confirmação do ChatGPT","Ask about ChatGPT updates again","Volver a preguntar por cambios en ChatGPT"}},
         {"cleared", new[]{"Preferência redefinida.","Preference reset.","Preferencia restablecida."}},
         {"preferenceError", new[]{"Não foi possível salvar a preferência.","Could not save preference.","No se pudo guardar la preferencia."}},
-        {"remember", new[]{"Lembrar para este pacote e futuras versões que passarem nas verificações. Desfaça em Sobre.","Remember for this package and later versions that pass checks. Reset in About.","Recordar para este paquete y versiones posteriores que pasen las comprobaciones. Revoca en Acerca de."}},
+        {"remember", new[]{"Lembrar para este pacote e futuras versões que passarem nas verificações. Desfaça em Sobre.","Remember for this package and later versions that pass checks. Reset in About.","Recordar para esta y futuras versiones verificadas. Se revoca en «Acerca de»."}},
         {"recover", new[]{"Arquivar o registro de reabertura interrompida antes da última inicialização? O perfil ficará fechado.","Archive the interrupted launch record from before the last boot? The profile will remain closed.","¿Archivar el registro de reapertura interrumpida antes del último arranque? El perfil seguirá cerrado."}},
         {"recovered", new[]{"Registro arquivado. Confira o perfil antes de abrir.","Record archived. Check the profile before opening.","Registro archivado. Comprueba el perfil antes de abrir."}},
         {"legacy", new[]{"Outra versão do VeeDuplex está em execução. Encerre apenas o VeeDuplex perto do relógio e tente novamente.","Another VeeDuplex version is running. Exit only VeeDuplex from the tray and retry.","Otra versión de VeeDuplex está abierta. Cierra solo VeeDuplex junto al reloj y vuelve a intentarlo."}},
@@ -45,7 +45,7 @@ partial class Duplex {
         {"fourth", new[]{"Use Adicionar perfil para abrir a quarta janela.","Select Add profile to open a fourth window.","Selecciona Añadir perfil para abrir la cuarta ventana."}},
         {"three", new[]{"Perfil 3","Profile 3","Perfil 3"}},
         {"profiles", new[]{"Seus perfis","Your profiles","Tus perfiles"}},
-        {"refresh", new[]{"Rever","Refresh","Revisar"}},
+        {"refresh", new[]{"Atualizar lista","Refresh list","Actualizar lista"}},
         {"hide", new[]{"Ocultar","Hide","Ocultar"}},
         {"trayHint", new[]{"O X mantém o VeeDuplex perto do relógio.","Closing this panel keeps VeeDuplex in the tray.","Al cerrar, VeeDuplex sigue junto al reloj."}},
         {"editHint", new[]{"Use o lápis para mudar nome, cor e atalho.","Use the pencil to change a name, color or shortcut.","Usa el lápiz para cambiar el nombre, el color o el acceso directo."}},
@@ -71,7 +71,7 @@ partial class Duplex {
         {"ready", new[]{"Janela aberta. Confira a conta no ChatGPT antes de começar.","Window open. Check your ChatGPT account before you start.","Ventana abierta. Comprueba tu cuenta de ChatGPT antes de empezar."}},
         {"first", new[]{"Adicione um perfil para entrar com outra conta na nova janela.","Add a profile to sign in with another account in a new window.","Añade un perfil para iniciar sesión con otra cuenta en una ventana nueva."}},
         {"third", new[]{"Use Adicionar perfil para abrir uma terceira janela.","Select Add profile to open a third window.","Selecciona Añadir perfil para abrir una tercera ventana."}},
-        {"tip", new[]{"Dica: clique com o botão direito no ícone perto do relógio para escolher um perfil.","Right-click the tray icon next to the clock to choose a profile.","Haz clic derecho en el icono junto al reloj para elegir un perfil."}},
+        {"tip", new[]{"Clique com o botão direito no ícone da bandeja para escolher um perfil.","Right-click the tray icon next to the clock to choose a profile.","Haz clic derecho en el icono junto al reloj para elegir un perfil."}},
         {"needOriginal", new[]{"Abra o ChatGPT pelo menu Iniciar e clique em Rever.","Open ChatGPT from the Start menu, then select Refresh.","Abre ChatGPT desde el menú Inicio y selecciona Revisar."}},
         {"unsupported", new[]{"Pacote incompatível. Verifique a instalação oficial do ChatGPT na Microsoft Store.","Incompatible package. Check your official ChatGPT installation in Microsoft Store.","Paquete incompatible. Comprueba tu instalación oficial de ChatGPT en Microsoft Store."}},
         {"standardUser", new[]{"Abra sem executar como administrador.","Run as a standard user.","Ejecuta sin permisos de administrador."}},
@@ -180,6 +180,9 @@ partial class Duplex {
             Width=408,SizeToContent=SizeToContent.Height,Background=Background,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false};
         dlg.SourceInitialized+=(s,e)=>Caption(dlg);
         var box=new StackPanel{Margin=new Thickness(22)};
+        var title=Text(T("create")+slot,19,"151C36",true);
+        title.Margin=new Thickness(0,0,0,12);
+        box.Children.Add(title);
         var info=Text(T("question"),14,"233052");info.TextWrapping=TextWrapping.Wrap;info.TextTrimming=TextTrimming.None;
         box.Children.Add(info);
         var buttons=new DockPanel{Margin=new Thickness(0,20,0,0)};

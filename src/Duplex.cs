@@ -82,7 +82,12 @@ partial class Duplex : Window {
         InstallAppearance(head);
         InstallLanguage(head);
         head.Children.Add(new Image{Source=Icon,Width=38,Height=38,Margin=new Thickness(0,0,11,0)});
-        head.Children.Add(Text("VeeDuplex",19,"1A2140",true));body.Children.Add(head);
+        var wordmark=new StackPanel{Orientation=Orientation.Horizontal};
+        wordmark.Children.Add(Text("VeeDuplex",19,"1A2140",true));
+        wordmark.Children.Add(new Border{Background=Ink("EFEEFF"),CornerRadius=new CornerRadius(5),
+            Padding=new Thickness(7,2,7,2),Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Center,
+            Child=Text("Beta",12,"493FC0",true)});
+        head.Children.Add(wordmark);body.Children.Add(head);
         var section=new DockPanel();
         refresh=Btn(T("refresh"),false,()=>Run(0,"Status"));
         Right(section,refresh);section.Children.Add(heading);body.Children.Add(section);

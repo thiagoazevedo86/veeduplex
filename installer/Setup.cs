@@ -119,10 +119,11 @@ internal static class Setup {
             var path=new TextBox{Text=dest,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=BackColor,
                 ForeColor=dark?Color.FromArgb(192,196,214):Color.FromArgb(74,85,112),AccessibleName=L("Destino","Destination","Destino")};
             path.TabStop=false;
-            var location=new Label{Text=path.AccessibleName,ForeColor=detail.ForeColor,Font=new Font(Font,FontStyle.Bold)};
+            var location=new Label{Text=path.AccessibleName,Font=new Font(Font,FontStyle.Bold)};
+            location.ForeColor=this.ForeColor;
             location.SetBounds(26,196,444,24);
             path.SetBounds(28,222,444,28);
-            progress.SetBounds(28,222,444,9);
+            progress.SetBounds(28,206,444,9);
             progress.Style=ProgressBarStyle.Marquee;
             progress.Visible=false;
             progress.AccessibleName=L("Instalação","Installation","Instalación");
@@ -151,6 +152,7 @@ internal static class Setup {
                 busy=true;
                 location.Visible=path.Visible=cancel.Visible=action.Visible=false;
                 progress.Visible=true;
+                footer.BackColor=BackColor;
                 heading.Text=upgrade?L("Atualizando…","Updating…","Actualizando…"):L("Instalando…","Installing…","Instalando…");
                 detail.Text=L("O Windows está aplicando o pacote. Você pode continuar usando o ChatGPT.",
                     "Windows is applying the package. You can keep using ChatGPT.",
@@ -160,6 +162,10 @@ internal static class Setup {
                 busy=false;
                 finished=true;
                 progress.Visible=false;
+                footer.BackColor=dark?Color.FromArgb(25,26,32):Color.FromArgb(245,246,251);
+                heading.ForeColor=Result==0?(dark?Color.FromArgb(103,223,183):Color.FromArgb(6,115,81)):
+                    Result==3010?(dark?Color.FromArgb(255,202,131):Color.FromArgb(145,84,0)):
+                    (dark?Color.FromArgb(255,171,153):Color.FromArgb(162,46,33));
                 heading.Text=Result==0?L("Tudo pronto","All set","Todo listo"):
                     Result==3010?L("Reinicialização necessária","Restart required","Reinicio necesario"):
                     L("Instalação incompleta","Installation incomplete","Instalación incompleta");

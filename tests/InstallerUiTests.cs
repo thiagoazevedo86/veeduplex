@@ -31,6 +31,9 @@ class InstallerUiTests {
                     form.Opacity=0;
                     form.ShowInTaskbar=false;
                     form.Show();
+                    foreach(var label in form.Controls.OfType<Label>()){
+                        if(Math.Abs(label.ForeColor.GetBrightness()-form.BackColor.GetBrightness())<0.35f)return 8;
+                    }
                     var buttons=form.Controls.OfType<Panel>().Single().Controls.OfType<Button>().ToArray();
                     var progress=form.Controls.OfType<ProgressBar>().Single();
                     if(progress.Visible||buttons.Length!=2||calls!=0)return 1;

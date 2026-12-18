@@ -54,7 +54,7 @@ partial class Duplex {
         links.Children.Add(Btn("veelix.com.br",false,()=>Visit("https://veelix.com.br/")));
         var social=Btn("X  @thiagoazevedo",false,()=>Visit("https://x.com/thiagoazevedo"));
         social.Margin=new Thickness(8,0,0,0);links.Children.Add(social);intro.Children.Add(links);
-        var support=Btn(T("support"),false,()=>Visit("https://github.com/sponsors/thiagoazevedo86"));
+        var support=Btn("♡  "+T("support"),false,()=>Visit("https://github.com/sponsors/thiagoazevedo86"));
         support.Margin=new Thickness(0,8,0,0);intro.Children.Add(support);body.Children.Add(Card(intro));
         var status=Paragraph(T("manual"));body.Children.Add(status);
         var bar=new ProgressBar{Height=6,Maximum=100,Visibility=Visibility.Collapsed,
@@ -144,6 +144,8 @@ partial class Duplex {
         reset.Margin=new Thickness(0,8,0,0);body.Children.Add(reset);
         if(example&&previewUpdate)ShowOffer(status,check,new Updates.Offer{Version=new Version(Current.Major,Current.Minor,Current.Build+1)});
         if(example&&previewDownload){
+            foreach(UIElement item in body.Children)
+                if(item!=stop&&item!=bar&&item!=status)item.IsEnabled=false;
             bar.Visibility=stop.Visibility=Visibility.Visible;
             bar.Value=62;check.Visibility=Visibility.Collapsed;
             status.Text=String.Format(T("downloading"),62);
