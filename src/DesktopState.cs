@@ -44,7 +44,11 @@ internal sealed partial class DesktopState {
                 var row=new Row{Id=Convert.ToInt32(obj["ProcessId"]),Parent=Convert.ToInt32(obj["ParentProcessId"]),
                     Path=(string)obj["ExecutablePath"],Args=(string)obj["CommandLine"]};
                 bool desktop=String.Equals((string)obj["Name"],"ChatGPT.exe",StringComparison.OrdinalIgnoreCase);
-                if(desktop)Package.Require(String.Equals(row.Path,exe,StringComparison.OrdinalIgnoreCase)&&!String.IsNullOrEmpty(row.Args));
+                if(desktop){
+                    // Incomplete WMI data is not proof that a process has exited.
+                    Package.Require(!String.IsNullOrEmpty(row.Path)&&!String.IsNullOrEmpty(row.Args),"IncompleteSnapshot");
+                    Package.Require(String.Equals(row.Path,exe,StringComparison.OrdinalIgnoreCase));
+                }
                 if(row.Args==null)continue;
                 rows.Add(row);
                 for(int n=2;n<=ProfileStore.Last;n++)if(row.Args.IndexOf(slots[n].Home,StringComparison.OrdinalIgnoreCase)>=0)Residue[n]=true;

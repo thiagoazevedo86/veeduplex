@@ -43,9 +43,19 @@ internal sealed class Engine {
             if(!Package.Approved(engine.package.Build,confirm))return "Declined";
             return engine.Launch(slot,mode,before);
         }catch(InvalidOperationException e){
-            switch(e.Message){case "Unsupported":case "PendingLaunch":case "OpenOriginal":return e.Message;}
+            switch(e.Message){case "IncompleteSnapshot":case "Unsupported":case "PendingLaunch":case "OpenOriginal":return e.Message;}
         }catch(Exception){}
         return "Blocked";
+    }
+    internal static int RetrySeconds(string status,int failures){
+        if(status=="IncompleteSnapshot"||status=="OpenOriginal"){
+            if(failures==0)return 3;
+            if(failures==1)return 6;
+            return failures==2?12:30;
+        }
+        // Generic failures can be permanent. Do not keep polling them.
+        if(status=="Blocked"&&failures<3)return 5*(failures+1);
+        return 0;
     }
     internal static bool Reconcile(){
         try{

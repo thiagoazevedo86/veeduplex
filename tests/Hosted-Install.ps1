@@ -1,5 +1,5 @@
 # Disposable GitHub-hosted Windows VM only. Never run against personal profiles.
-param([switch]$Guest,[switch]$Upgrade,[switch]$Previous,[switch]$ConfirmFixture)
+param([switch]$Guest,[switch]$Upgrade,[switch]$Previous,[switch]$ConfirmFixture,[switch]$PackageOnly)
 $ErrorActionPreference='Stop'
 
 function Invoke-TestProgram([string]$Path,[string]$Arguments,[int]$Expected=0) {
@@ -13,10 +13,10 @@ function Invoke-TestProgram([string]$Path,[string]$Arguments,[int]$Expected=0) {
 $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
 $admin=([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (!$Guest) {
-    if (!$admin -or $env:GITHUB_ACTIONS -ne 'true' -or $env:QA_RUNNER -ne 'github-hosted' -or
-        $env:GITHUB_REF -ne 'refs/heads/main' -or $env:GITHUB_EVENT_NAME -ne 'workflow_dispatch') {
-        throw 'Requires the manual hosted Windows job on main'
-    }
+    . "$PSScriptRoot\InstallerRunner.ps1"
+    Assert-InstallerRunner
+    if (!$admin) {throw 'Expected hosted runner administrator'}
+    $branchTest=(Test-InstallerBranch) -and $env:QA_INTERACTIVE -ne 'true'
     $os=Get-CimInstance Win32_OperatingSystem
     Write-Host "OS: $($os.Caption) $($os.Version)"
     $policy='HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer'
@@ -26,7 +26,7 @@ if (!$Guest) {
     $name='VeeQA'+[guid]::NewGuid().ToString('N').Substring(0,10)
     $root=Join-Path $env:PUBLIC $name
     $zip="$env:RUNNER_TEMP\qa.zip"
-    if ($env:QA_PREVIOUS -eq 'true') {$zip="$env:RUNNER_TEMP\previous.zip"}
+    if ($env:QA_UPGRADE -eq 'true') {$zip="$env:RUNNER_TEMP\previous.zip"}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive=[IO.Compression.ZipFile]::OpenRead($zip)
     try {
@@ -42,7 +42,7 @@ if (!$Guest) {
         Write-Host "$hash  $file"
     }
     if ($env:QA_UPGRADE -eq 'true') {
-        if($env:QA_PREVIOUS -ne 'true'){
+        if(!$branchTest -and $env:QA_PREVIOUS -ne 'true'){
             Copy-Item "$PSScriptRoot\..\build\ButtonFixture.exe","$PSScriptRoot\Button-Upgrade.ps1" $root
         }
         Copy-Item "$PSScriptRoot\..\dist\VeeDuplex-Setup.exe" "$root\NextSetup.exe"
@@ -68,6 +68,7 @@ if (!$Guest) {
         Start-Service seclogon
         $argsLine='-NoLogo -NoProfile -NonInteractive -File "'+$root+'\Test.ps1" -Guest'
         if ($env:QA_UPGRADE -eq 'true') {$argsLine+=' -Upgrade'}
+        if ($branchTest -and $env:QA_UPGRADE -eq 'true') {$argsLine+=' -PackageOnly'}
         if ($env:QA_PREVIOUS -eq 'true') {$argsLine+=' -Previous'}
         if ($env:QA_CONFIRM_FIXTURE -eq 'true' -and $env:QA_UPGRADE -eq 'true' -and $env:QA_PREVIOUS -ne 'true') {$argsLine+=' -ConfirmFixture'}
         if ($configure) {
@@ -144,8 +145,8 @@ try {
     $link=Join-Path $start 'VeeDuplex Desktop.lnk'
     $key='HKCU:\Software\Veelix\VeeDuplex'
     $current='{6F204AA6-B723-4617-9EEC-3A3A753C94A9}'
-    $product=if($Previous){'{EC7BE807-9237-4709-B7D5-FF32897AF78B}'}else{$current}
-    $baseline=if($Previous){'0.2.4'}else{'0.2.5'}
+    $product=if($Upgrade){$current}else{'{AD0B6A66-E3C9-47A4-B881-E0DC1604D33A}'}
+    $baseline=if($Upgrade){'0.2.5'}else{'0.2.6'}
     $portable=Join-Path $homeDir ('QA port'+[char]225+'til')
     Expand-Archive "$PSScriptRoot\VeeDuplex-Portable.zip" $portable
     $expected=(Get-FileHash "$portable\VeeDuplex\VeeDuplex.exe").Hash
