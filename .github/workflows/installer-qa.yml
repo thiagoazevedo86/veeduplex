@@ -37,6 +37,8 @@ jobs:
         run: .\tests\Build-Upgrade.ps1
       - name: Check Defender and scan the staged packages
         if: matrix.scenario == 'interactive'
+        env:
+          QA_RUNNER: ${{ runner.environment }}
         run: .\tests\WindowsProtection.ps1
       - name: Exercise package as a temporary standard user
         env:
