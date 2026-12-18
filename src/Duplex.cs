@@ -32,7 +32,14 @@ partial class Duplex : Window {
         label.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
         label.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
         frame.AppendChild(label);
-        b.Template=new ControlTemplate(typeof(Button)){VisualTree=frame};
+        frame.Name="Chrome";
+        frame.SetValue(Border.BorderThicknessProperty,new Thickness(1));
+        frame.SetValue(Border.BorderBrushProperty,Brushes.Transparent);
+        var template=new ControlTemplate(typeof(Button)){VisualTree=frame};
+        var focus=new Trigger{Property=UIElement.IsKeyboardFocusedProperty,Value=true};
+        focus.Setters.Add(new Setter(Border.BorderBrushProperty,primary?Brushes.White:Brushes.MediumSlateBlue,"Chrome"));
+        template.Triggers.Add(focus);
+        b.Template=template;
         b.MouseEnter+=(o,e)=>b.Opacity=.78; b.MouseLeave+=(o,e)=>b.Opacity=1;
         b.IsEnabledChanged+=(o,e)=>b.Opacity=b.IsEnabled?1:.5;
         b.Click+=(o,e)=>click();
@@ -209,33 +216,51 @@ partial class Duplex : Window {
         Run(n,n==1?"Original":"Open");
     }
     void Reveal(){Show();WindowState=WindowState.Normal;Activate();Run(0,"Status");}
-    void InstallTray(){
-        tray=new Forms.NotifyIcon{Icon=new System.Drawing.Icon(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),Forms.SystemInformation.SmallIconSize),Text=T("trayTitle")};
+    static Forms.ContextMenuStrip NewTray(){
         var menu=new Forms.ContextMenuStrip();
         menu.Renderer=new Forms.ToolStripProfessionalRenderer(new TrayColors()){RoundedEdges=false};
         menu.Font=new System.Drawing.Font("Segoe UI",10);
         menu.ImageScalingSize=new System.Drawing.Size(22,22);
-        menu.Opening+=(o,e)=>{
-            while(menu.Items.Count>0){var item=menu.Items[0];var img=item.Image;menu.Items.RemoveAt(0);item.Dispose();if(img!=null)img.Dispose();}
-            menu.Items.Add(T("manage"),null,(s,a)=>Reveal());
-            for(int i=0;i<names.Length;i++){
-                int n=i+1;
-                if(states[i]=="Create")break;
-                if(states[i]=="Checking"||states[i]=="Blocked")continue;
-                menu.Items.Add(names[i],Badge(i,colors[i],32),(s,a)=>Pick(n));
+        return menu;
+    }
+    void FillTray(Forms.ContextMenuStrip menu){
+        while(menu.Items.Count>0){var item=menu.Items[0];var img=item.Image;menu.Items.RemoveAt(0);item.Dispose();if(img!=null)img.Dispose();}
+        menu.Items.Add(T("manage"),null,(s,a)=>Reveal());
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        for(int i=0;i<names.Length;i++){
+            int n=i+1;
+            if(states[i]=="Create")break;
+            if(states[i]=="Checking"||states[i]=="Blocked")continue;
+            var entry=menu.Items.Add(names[i],Badge(i,colors[i],32),(s,a)=>Pick(n));
+            entry.ToolTipText=states[i]=="Restore"?T("restore"):states[i]=="Visible"?T("show"):T("open");
+        }
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add(T("about"),null,(s,a)=>{Show();Activate();About();});
+        menu.Items.Add(T("exit"),null,(s,a)=>{
+            if(working||editing||aboutOpen){Show();Activate();Note(T("finish"));return;}
+            quitting=true;tray.Visible=false;tray.Dispose();Close();
+        });
+        menu.ForeColor=TrayColor("151C36");menu.BackColor=TrayColor("surface");
+        foreach(Forms.ToolStripItem entry in menu.Items)if(!(entry is Forms.ToolStripSeparator)){
+            entry.ForeColor=menu.ForeColor;entry.Padding=new Forms.Padding(5,5,14,5);
+        }
+    }
+    void PreviewTray(string destination){
+        using(var menu=NewTray()){
+            FillTray(menu);
+            menu.PerformLayout();
+            if(menu.Items.Count!=9||menu.ForeColor!=TrayColor("151C36"))throw new InvalidOperationException();
+            using(var bitmap=new System.Drawing.Bitmap(menu.Width,menu.Height)){
+                menu.DrawToBitmap(bitmap,new System.Drawing.Rectangle(System.Drawing.Point.Empty,menu.Size));
+                using(var stream=new FileStream(destination,FileMode.CreateNew))
+                    bitmap.Save(stream,System.Drawing.Imaging.ImageFormat.Png);
             }
-            menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add(T("about"),null,(s,a)=>{Show();Activate();About();});
-            menu.Items.Add(T("exit"),null,(s,a)=>{
-                if(working||editing||aboutOpen){Show();Activate();Note(T("finish"));return;}
-                quitting=true;tray.Visible=false;tray.Dispose();Close();
-            });
-            menu.ForeColor=TrayColor("151C36");menu.BackColor=TrayColor("surface");
-            foreach(Forms.ToolStripItem entry in menu.Items)if(!(entry is Forms.ToolStripSeparator)){
-                entry.ForeColor=menu.ForeColor;entry.Padding=new Forms.Padding(5,5,14,5);
-            }
-            e.Cancel=false;
-        };
+        }
+    }
+    void InstallTray(){
+        tray=new Forms.NotifyIcon{Icon=new System.Drawing.Icon(typeof(Duplex).Assembly.GetManifestResourceStream("VeeDuplex.ico"),Forms.SystemInformation.SmallIconSize),Text=T("trayTitle")};
+        var menu=NewTray();
+        menu.Opening+=(o,e)=>{FillTray(menu);e.Cancel=false;};
         Activated+=(s,e)=>{
             if(IsLoaded&&!editing&&!working&&(DateTime.UtcNow-lastCheck).TotalSeconds>12)
                 Dispatcher.BeginInvoke(new Action(()=>{if(IsActive&&!editing&&!working)Run(0,"Status");}),DispatcherPriority.Background);
@@ -247,14 +272,16 @@ partial class Duplex : Window {
         var app=new Application();
         InitLanguage(args);
         InitAppearance(args.Length>0&&args[0].StartsWith("--preview"));
-        if((args.Length==2||args.Length==3)&&(args[0]=="--preview"||args[0]=="--preview-about"||args[0]=="--preview-update"||args[0]=="--preview-edit")){
+        if((args.Length==2||args.Length==3)&&(args[0]=="--preview"||args[0]=="--preview-about"||args[0]=="--preview-update"||args[0]=="--preview-edit"||args[0]=="--preview-tray")){
             var preview=new Duplex(true);
             var expected=theme;
             preview.ChooseAppearance(dark?"light":"dark");
             if(((SolidColorBrush)preview.Background).Color!=Tone("F6F7FB"))throw new InvalidOperationException();
             preview.ChooseAppearance(expected);
             if(((SolidColorBrush)preview.Background).Color!=Tone("F6F7FB"))throw new InvalidOperationException();
-            preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen","Reopen"};preview.Render();if(args[0]=="--preview-update")preview.About(true);else if(args[0]=="--preview-about")preview.About();else if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
+            preview.names[0]=T("personal");preview.names[1]="Business";preview.names[2]=T("study");preview.states=new[]{"Visible","Restore","Reopen","Reopen"};preview.Render();
+            if(args[0]=="--preview-tray"){preview.PreviewTray(args[1]);return;}
+            if(args[0]=="--preview-update")preview.About(true);else if(args[0]=="--preview-about")preview.About();else if(args[0]=="--preview-edit")preview.Edit(1);else preview.Note(T("tip"));
             var view=(FrameworkElement)preview.Content;view.Measure(new Size(484,700));view.Arrange(new Rect(new Size(484,view.DesiredSize.Height)));view.UpdateLayout();
             var bitmap=new RenderTargetBitmap(484,(int)Math.Ceiling(view.ActualHeight),96,96,PixelFormats.Pbgra32);bitmap.Render(view);
             var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bitmap));

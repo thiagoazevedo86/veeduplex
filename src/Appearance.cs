@@ -92,8 +92,16 @@ partial class Duplex {
         AutomationProperties.SetName(appearance,(string)appearance.ToolTip);
     }
     static ContextMenu Flyout(Button anchor){
-        return new ContextMenu{PlacementTarget=anchor,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,
+        var menu=new ContextMenu{PlacementTarget=anchor,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,
             Background=Ink("surface"),Foreground=Ink("151C36"),BorderBrush=Ink("E3E5F0"),Padding=new Thickness(4)};
+        var item=new Style(typeof(MenuItem));
+        item.Setters.Add(new Setter(Control.ForegroundProperty,Ink("151C36")));
+        item.Setters.Add(new Setter(FrameworkElement.MinHeightProperty,32.0));
+        var highlight=new Trigger{Property=MenuItem.IsHighlightedProperty,Value=true};
+        highlight.Setters.Add(new Setter(Control.ForegroundProperty,Brushes.MidnightBlue));
+        item.Triggers.Add(highlight);
+        menu.ItemContainerStyle=item;
+        return menu;
     }
     static Button Symbol(string glyph,string label,Action click){
         var b=Btn(glyph,false,click);
