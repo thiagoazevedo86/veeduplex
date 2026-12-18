@@ -72,6 +72,13 @@ partial class Duplex : Window {
     readonly bool example;
     public Duplex(bool demo=false){
         example=demo;
+        retry.Tick+=RetryStatus;
+        Closed+=(s,e)=>retry.Stop();
+        IsVisibleChanged+=(s,e)=>{if(!IsVisible)retry.Stop();};
+        StateChanged+=(s,e)=>{
+            if(WindowState==WindowState.Minimized)retry.Stop();
+            else if(failures>0&&!working&&!editing&&!aboutOpen&&IsVisible)Run(0,"Status",true);
+        };
         Title="VeeDuplex "+Current+" Beta"; Width=502;SizeToContent=SizeToContent.Height;ResizeMode=ResizeMode.CanMinimize;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI");Background=Ink("F6F7FB");
@@ -153,8 +160,26 @@ partial class Duplex : Window {
         }));
     }
     string Call(int slot,string action){return Engine.Call(slot,action,ConfirmBuild);}
-    void Run(int slot,string action){
+    readonly DispatcherTimer retry=new DispatcherTimer(DispatcherPriority.Background);
+    int failures;
+    void RetryStatus(object sender,EventArgs args){
+        if(quitting||!IsVisible||WindowState==WindowState.Minimized){retry.Stop();return;}
+        if(working||editing||aboutOpen||queued!=0)return;
+        Run(0,"Status",true);
+    }
+    bool ScheduleRetry(string status){
+        int delay=Engine.RetrySeconds(status,failures);
+        if(delay==0||quitting||!IsVisible||WindowState==WindowState.Minimized)return false;
+        failures=Math.Min(3,failures+1);
+        retry.Interval=TimeSpan.FromSeconds(delay);
+        retry.Start();
+        Note(String.Format(T(status=="OpenOriginal"?"waitingOriginal":"retryStatus"),delay));
+        return true;
+    }
+    void Run(int slot,string action,bool automatic=false){
         if(working||editing||aboutOpen)return;
+        retry.Stop();
+        if(!automatic)failures=0;
         working=true;lastCheck=DateTime.UtcNow;refresh.IsEnabled=false;Render();
         Note(slot==0?T("checkingAll"):T("locating")+names[slot-1]+"…");
         System.Threading.Tasks.Task.Run(()=>{
@@ -171,15 +196,15 @@ partial class Duplex : Window {
                     return;
                 }
                 // Retry observation only. An Open or Create command is never replayed.
-                for(int attempt=0;attempt<4;attempt++){
+                for(int attempt=0;attempt<(automatic?1:4);attempt++){
                     if(attempt>0)Thread.Sleep(800*attempt);
                     status=Call(0,"Status");
-                    if(status=="PendingLaunch"&&Engine.Reconcile()){
+                    if(!automatic&&status=="PendingLaunch"&&Engine.Reconcile()){
                         result="Confirmed";status=Call(0,"Status");
                     }
-                    if(status!="PendingLaunch"&&status!="Blocked")break;
+                    if(status!="PendingLaunch"&&status!="Blocked"&&status!="IncompleteSnapshot")break;
                 }
-                if(slot==0&&status=="PendingLaunch"&&!askedRecovery&&Engine.TryRecover(n=>
+                if(!automatic&&slot==0&&status=="PendingLaunch"&&!askedRecovery&&Engine.TryRecover(n=>
                     (bool)Dispatcher.Invoke(new Func<bool>(()=>{
                         askedRecovery=true;queued=0;
                         return MessageBox.Show(this,names[n-1]+"\n\n"+T("recover"),"VeeDuplex",
@@ -192,7 +217,7 @@ partial class Duplex : Window {
                 working=false;refresh.IsEnabled=true;
                 string[] values=status.Split(',');
                 if(values.Length==names.Length-1){
-                    states=new[]{"Visible",values[0],values[1],values[2]};
+                    failures=0;states=new[]{"Visible",values[0],values[1],values[2]};
                     if(result=="Confirmed"){queued=0;Note(T("ready"));}
                     else if(result=="Recovered"){queued=0;Note(T("recovered"));}
                     else if(result=="Declined"){queued=0;Note(T("noLaunch"));}
@@ -204,7 +229,8 @@ partial class Duplex : Window {
                     else Note(T("tip"));
                 }else{
                     queued=0;states=new[]{"Blocked","Blocked","Blocked","Blocked"};
-                    Note(status=="OpenOriginal"?T("needOriginal"):status=="Unsupported"?T("unsupported"):status=="PendingLaunch"?T("pending"):T("blocked"),true);
+                    if(ScheduleRetry(status))states=new[]{"Checking","Checking","Checking","Checking"};
+                    else Note(status=="OpenOriginal"?T("needOriginal"):status=="Unsupported"?T("unsupported"):status=="PendingLaunch"?T("pending"):T("blocked"),true);
                 }
                 Render();Next();
             }));

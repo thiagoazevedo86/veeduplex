@@ -159,6 +159,14 @@ internal static class NativeTests {
         Reject(()=>Engine.VerifyTicket(ticket,now,now.AddSeconds(-5),"n","Restore","state",name),"future ticket");
     }
     static void Run(bool live){
+        Check(Engine.RetrySeconds("IncompleteSnapshot",0)==3,"retry transient snapshot");
+        Check(Engine.RetrySeconds("IncompleteSnapshot",1)==6,"retry backoff");
+        Check(Engine.RetrySeconds("IncompleteSnapshot",2)==12,"retry extended backoff");
+        Check(Engine.RetrySeconds("IncompleteSnapshot",50)==30,"retry ceiling");
+        Check(Engine.RetrySeconds("OpenOriginal",0)==3,"retry original");
+        Check(Engine.RetrySeconds("Blocked",2)==15&&Engine.RetrySeconds("Blocked",3)==0,"bounded generic retry");
+        foreach(string status in new[]{"PendingLaunch","Unsupported","Visible,Visible,Visible","Create","Open","Restore"})
+            Check(Engine.RetrySeconds(status,0)==0,"do not retry "+status);
         Compatibility();Late(2);Late(3);Late(4);Late(2,true);
         string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"QA perfis "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);

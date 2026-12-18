@@ -63,6 +63,8 @@ partial class Duplex {
         {"saved", new[]{"Perfil salvo","Saved profile","Perfil guardado"}},
         {"original", new[]{"Aberta · Original","Open · Original","Abierta · Original"}},
         {"visible", new[]{"Aberta","Open","Abierta"}},
+        {"retryStatus", new[]{"O Windows ainda não confirmou todas as janelas. Nova consulta em {0} s.","Waiting for window details. Checking again in {0} s.","Windows aún no ha confirmado todas las ventanas. Nueva consulta en {0} s."}},
+        {"waitingOriginal", new[]{"Abra ou mostre o ChatGPT original. Nova consulta em {0} s.","Open or show the original ChatGPT window. Checking again in {0} s.","Abre o muestra la ventana original de ChatGPT. Nueva consulta en {0} s."}},
         {"checkingAll", new[]{"Conferindo as janelas…","Checking windows…","Verificando las ventanas…"}},
         {"locating", new[]{"Localizando ","Finding ","Buscando "}},
         {"selected", new[]{"Janela selecionada.","Window selected.","Ventana seleccionada."}},

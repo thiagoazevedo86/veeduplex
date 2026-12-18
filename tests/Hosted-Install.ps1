@@ -26,7 +26,7 @@ if (!$Guest) {
     $name='VeeQA'+[guid]::NewGuid().ToString('N').Substring(0,10)
     $root=Join-Path $env:PUBLIC $name
     $zip="$env:RUNNER_TEMP\qa.zip"
-    if ($env:QA_PREVIOUS -eq 'true') {$zip="$env:RUNNER_TEMP\previous.zip"}
+    if ($env:QA_UPGRADE -eq 'true') {$zip="$env:RUNNER_TEMP\previous.zip"}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive=[IO.Compression.ZipFile]::OpenRead($zip)
     try {
@@ -145,8 +145,8 @@ try {
     $link=Join-Path $start 'VeeDuplex Desktop.lnk'
     $key='HKCU:\Software\Veelix\VeeDuplex'
     $current='{6F204AA6-B723-4617-9EEC-3A3A753C94A9}'
-    $product=if($Previous){'{EC7BE807-9237-4709-B7D5-FF32897AF78B}'}else{$current}
-    $baseline=if($Previous){'0.2.4'}else{'0.2.5'}
+    $product=if($Upgrade){$current}else{'{AD0B6A66-E3C9-47A4-B881-E0DC1604D33A}'}
+    $baseline=if($Upgrade){'0.2.5'}else{'0.2.6'}
     $portable=Join-Path $homeDir ('QA port'+[char]225+'til')
     Expand-Archive "$PSScriptRoot\VeeDuplex-Portable.zip" $portable
     $expected=(Get-FileHash "$portable\VeeDuplex\VeeDuplex.exe").Hash

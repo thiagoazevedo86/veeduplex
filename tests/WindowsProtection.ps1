@@ -53,8 +53,8 @@ for($n=1;$n -le 3;$n++){
     Start-Sleep -Seconds 12
 }
 if(!$ready){throw 'Unable to verify current signatures and active Defender'}
-Expand-Archive "$env:RUNNER_TEMP\qa.zip" "$env:RUNNER_TEMP\baseline-scan"
-foreach($file in @("$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Setup.exe","$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Portable.zip","dist\VeeDuplex-Setup.exe","build\ButtonFixture.exe")){
+Expand-Archive "$env:RUNNER_TEMP\previous.zip" "$env:RUNNER_TEMP\baseline-scan"
+foreach($file in @("$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Setup.exe","$env:RUNNER_TEMP\baseline-scan\VeeDuplex-Portable.zip","dist\VeeDuplex-Setup.exe","dist\VeeDuplex-Portable.zip","build\ButtonFixture.exe")){
     $p=(Resolve-Path $file).Path
     $hash=(Get-FileHash $p).Hash
     & $scanner -Scan -ScanType 3 -File $p
