@@ -11,14 +11,14 @@ Após configurar o perfil 3, use **Adicionar perfil** novamente.
 [MIT](LICENSE)
 
 
-**0.2.5** · Abra até quatro janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras três têm perfis locais próprios.
+**0.2.6** · Abra até quatro janelas do ChatGPT no Windows usando uma única instalação. A primeira é a sua janela normal. As outras três têm perfis locais próprios.
 
-Se a janela já abriu, aguarde ou clique em **Rever**. O painel verifica novamente a janela sem abrir outra cópia.
+Quando o Windows demora para identificar as janelas, o painel visível repete a consulta automaticamente. Para consultar antes, clique em **Atualizar lista**. A consulta não abre novas janelas.
 
 **Beta** · Windows 11 x64 · ChatGPT da Microsoft Store · Projeto independente, sem afiliação ou endosso da OpenAI.
 
 > [!IMPORTANT]
-> **Beta 0.2.5 sem assinatura digital**
+> **Beta 0.2.6 sem assinatura digital**
 >
 > A Microsoft está verificando o cadastro da Veelix como desenvolvedora. O VeeDuplex ainda não está na Microsoft Store. A solicitação de assinatura à SignPath Foundation está em análise. Se o Windows exibir um alerta, pare e mantenha as proteções ativas.
 
@@ -68,7 +68,7 @@ Clique no ícone roxo com o V branco e turquesa perto do relógio para abrir o p
 | Em segundo plano | Clique em **Restaurar** para recuperar a janela do mesmo processo. |
 | Perfil salvo | Clique em **Abrir**. Se a sessão expirou, o ChatGPT pode solicitar login. |
 | Aberta | Clique em **Mostrar**. Se o Windows conservar o foco na janela anterior, use **Alt + Tab**. |
-| Estado desatualizado | Clique em **Rever** e aguarde a verificação. |
+| Estado desatualizado | Clique em **Atualizar lista** e aguarde a verificação. |
 
 Fechar o painel pelo X apenas o oculta. Para sair do gerenciador, clique com o botão direito no ícone e escolha **Sair do VeeDuplex**. As janelas do ChatGPT continuam abertas.
 

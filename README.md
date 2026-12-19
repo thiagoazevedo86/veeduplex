@@ -6,14 +6,14 @@
 
 Use **Add profile** again after setting up profile 3.
 
-If a saved window opens before the panel confirms it, wait or select **Refresh**. The manager checks the existing window again without launching another copy.
+If Windows takes time to identify the windows, the visible panel retries automatically. Choose **Refresh list** to check sooner. Refreshing never launches a profile.
 
-**0.2.5** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to three more profiles from the system tray or Start menu.
+**0.2.6** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to three more profiles from the system tray or Start menu.
 
 [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
 
 > [!IMPORTANT]
-> **Unsigned Beta 0.2.5**
+> **Unsigned Beta 0.2.6**
 >
 > Microsoft is reviewing the Veelix developer account. VeeDuplex is not yet on the Microsoft Store. Our SignPath Foundation application is under review. If Windows warns you, stop and leave security protections on.
 
@@ -75,7 +75,7 @@ Click the purple V icon near the clock to open the panel, or right-click it to c
 | In the background | **Restore** brings back the existing window. |
 | Saved profile | **Open** starts the profile again. You may need to sign in if your session expired. |
 | Open | **Show** switches to the window. If Windows keeps the current window in front, use Alt + Tab. |
-| Out of date | Select **Refresh** and wait for verification. |
+| Out of date | Select **Refresh list** and wait for verification. |
 
 The X hides the panel. To exit the manager, right-click the tray icon and choose **Quit VeeDuplex**. ChatGPT windows stay open. To remove a shortcut, remove only the shortcut from the Start menu. Removing the manager does not delete profile data.
 

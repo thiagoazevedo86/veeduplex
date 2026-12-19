@@ -1,4 +1,4 @@
-# VeeDuplex 0.2.3 · Beta para Windows 11 x64
+# VeeDuplex 0.2.6 · Beta para Windows 11 x64
 
 ## Qual arquivo usar
 
