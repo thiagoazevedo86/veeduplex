@@ -10,6 +10,8 @@ try {
     Write-Host 'PASS GitHub Sponsors destinations'
     & .\scripts\Build.ps1 -PreviewOnly
     & .\scripts\Test-Native.ps1
+    & .\tests\InstallerUi.ps1
+    & .\tests\RefreshUi.ps1
     & .\scripts\Build-Installer.ps1
     & .\scripts\Package.ps1
     & .\tests\Security.ps1
@@ -61,17 +63,25 @@ try {
         }
     }
     Add-Type -AssemblyName System.Drawing
-    foreach($mode in '--preview','--preview-edit','--preview-about','--preview-update'){
+    $priorTheme=$env:VEEDUPLEX_PREVIEW_THEME
+    $screens=New-Item -ItemType Directory -Force -Path 'build/screens'
+    try{
+    foreach($mode in '--preview','--preview-edit','--preview-about','--preview-update','--preview-tray','--preview-create','--preview-compat','--preview-download'){
         $hashes=@()
+        foreach($theme in 'light','dark'){
+        $env:VEEDUPLEX_PREVIEW_THEME=$theme
         foreach($lang in 'pt','en','es'){
-            $png="$dir\$lang$mode.png"
+            $png="$dir\$lang-$theme$mode.png"
             $p=Start-Process "$root\VeeDuplex.exe" -ArgumentList "$mode ""$png"" $lang" -WindowStyle Hidden -PassThru
             if(!$p.WaitForExit(30000) -or $p.ExitCode -ne 0){throw "Preview failed $lang"}
             $image=[Drawing.Image]::FromFile($png)
-            try {if($image.Width -ne 484 -or $image.Height -lt 300){throw 'Unexpected dimensions'}} finally {$image.Dispose()}
+            try {if($mode -eq '--preview-tray'){if($image.Width -lt 90 -or $image.Height -lt 110){throw 'Empty tray preview'}}elseif($image.Width -ne 484 -or $image.Height -lt $(if($mode -in "--preview-create","--preview-compat"){100}else{300})){throw "Unexpected dimensions $mode $lang $theme $($image.Width)x$($image.Height)"}} finally {$image.Dispose()}
+            Copy-Item -LiteralPath $png -Destination $screens.FullName -Force
             $hashes+=(Get-FileHash $png).Hash
         }
-        if(($hashes | Sort-Object -Unique).Count -ne 3){throw "Duplicate translations $mode"}
+        }
+        if(($hashes | Sort-Object -Unique).Count -ne 6){throw "Duplicate translations $mode"}
     }
-    Write-Host 'Verified MSI payload, checksums, portable license, links and twelve previews.'
+    } finally {$env:VEEDUPLEX_PREVIEW_THEME=$priorTheme}
+    Write-Host 'Verified MSI payload, checksums, portable license, links and 48 themed previews.'
 } finally {Pop-Location}

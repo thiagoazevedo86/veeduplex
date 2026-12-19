@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.IO;
 using System.Net;
 using System.Diagnostics;
@@ -104,7 +105,27 @@ internal static class Updates {
             if(hash!=offer.Hash)throw new InvalidDataException();
         }
     }
-    internal static string Stage(Offer offer,Version current){
+    internal static void CopyVerified(Stream src,Stream file,Offer offer,CancellationToken token,Action<int> report){
+        var buf=new byte[65536];
+        var timer=Stopwatch.StartNew();
+        int last=-1;
+        while(true){
+            token.ThrowIfCancellationRequested();
+            int n=src.Read(buf,0,buf.Length);
+            token.ThrowIfCancellationRequested();
+            if(file.Length+n>offer.Size||timer.Elapsed.TotalSeconds>60)throw new InvalidDataException();
+            if(n==0)break;
+            file.Write(buf,0,n);
+            int percent=(int)(100L*file.Length/offer.Size);
+            if(report!=null&&percent!=last)report(percent);
+            last=percent;
+        }
+        if(file.Length!=offer.Size)throw new InvalidDataException();
+        if(report!=null)report(-1); // Verification has no measurable percentage.
+        token.ThrowIfCancellationRequested();
+        Verify(file,offer);
+    }
+    internal static string Stage(Offer offer,Version current,CancellationToken token=default(CancellationToken),Action<int> report=null){
         if(offer.Portable||offer.Version<=current||offer.Url==null)throw new InvalidDataException();
         var root=Path.GetTempPath();
         if(new DriveInfo(Path.GetPathRoot(root)).DriveType!=DriveType.Fixed)throw new IOException();
@@ -114,22 +135,17 @@ internal static class Updates {
         ProfileStore.DirectoryCheck(folder);
         string path=Path.Combine(folder,Setup);
         try{
+            token.ThrowIfCancellationRequested();
             using(var res=Download(offer.Url)){
                 if(res.StatusCode!=HttpStatusCode.OK||res.ContentLength!=offer.Size)throw new InvalidDataException();
                 using(var src=res.GetResponseStream())
                 using(var file=new FileStream(path,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None)){
-                    byte[] buf=new byte[65536];int n;
-                    var timer=Stopwatch.StartNew();
-                    while((n=src.Read(buf,0,buf.Length))>0){
-                        if(file.Length+n>offer.Size||timer.Elapsed.TotalSeconds>60)throw new InvalidDataException();
-                        file.Write(buf,0,n);
-                    }
-                    Verify(file,offer);
+                    CopyVerified(src,file,offer,token,report);
                 }
             }
             ValidateSetup(path,offer);
             return path;
-        }catch{Discard(path);throw;}
+        }catch{Discard(path);token.ThrowIfCancellationRequested();throw;}
     }
     internal static void ValidateSetup(string path,Offer offer){
         ProfileStore.DirectoryCheck(Path.GetDirectoryName(path));

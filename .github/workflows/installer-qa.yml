@@ -1,0 +1,66 @@
+name: Installer branch QA
+
+on:
+  push:
+    branches: [codex/update-progress]
+
+permissions:
+  contents: read
+
+jobs:
+  package-test:
+    if: github.repository == 'thiagoazevedo86/veeduplex' && github.actor == 'thiagoazevedo86' && github.triggering_actor == 'thiagoazevedo86' && github.ref == 'refs/heads/codex/update-progress'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [clean, upgrade, interactive]
+    env:
+      VEEDUPLEX_UI_PREVIEW: '1'
+      QA_INTERACTIVE: ${{ matrix.scenario == 'interactive' }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify this commit and freeze the baseline inside this VM
+        run: |
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+          .\scripts\Verify.ps1
+          Compress-Archive -LiteralPath dist\VeeDuplex-Setup.exe,dist\VeeDuplex-Portable.zip,dist\SHA256SUMS.txt -DestinationPath "$env:RUNNER_TEMP\qa.zip"
+      - name: Keep synthetic UI previews only
+        if: matrix.scenario == 'clean'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: VeeDuplex-theme-previews
+          retention-days: 5
+          if-no-files-found: error
+          path: |
+            build/screens/*.png
+            build/installer-*.png
+      - name: Render synthetic review sheets
+        if: matrix.scenario == 'clean' && contains(github.event.head_commit.message, '[visual-review]')
+        run: .\tests\ReviewSheets.ps1
+      - name: Build disposable next version
+        if: matrix.scenario != 'clean'
+        env:
+          QA_RUNNER: ${{ runner.environment }}
+        run: .\tests\Build-Upgrade.ps1
+      - name: Check Defender and scan the staged packages
+        if: matrix.scenario == 'interactive'
+        env:
+          QA_RUNNER: ${{ runner.environment }}
+        run: .\tests\WindowsProtection.ps1
+      - name: Exercise package as a temporary standard user
+        env:
+          QA_RUNNER: ${{ runner.environment }}
+          QA_CONFIRM_FIXTURE: ${{ matrix.scenario == 'interactive' }}
+          QA_ALLOW_USER_MSI: 'true'
+          QA_UPGRADE: ${{ matrix.scenario != 'clean' }}
+        run: .\tests\Hosted-Install.ps1
+      - name: Report SmartScreen evidence
+        if: always() && matrix.scenario == 'interactive'
+        run: .\tests\WindowsProtection.ps1 -Report
