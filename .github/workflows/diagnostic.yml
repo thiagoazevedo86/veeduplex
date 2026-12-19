@@ -1,0 +1,24 @@
+name: Isolated cancellation diagnostic
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'thiagoazevedo86/veeduplex' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/diagnose-attachment-cancel' && github.actor == 'thiagoazevedo86'
+    runs-on: windows-2025
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and compare cancellation without installing
+        shell: powershell
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          HOST_KIND: ${{ runner.environment }}
+        run: |
+          .\scripts\Build.ps1 -PreviewOnly
+          .\scripts\Build-Installer.ps1
+          .\tests\Probe.ps1
