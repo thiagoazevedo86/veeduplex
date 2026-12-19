@@ -10,14 +10,14 @@ Tras configurar el perfil 3, vuelve a usar **Añadir perfil**.
 
 [MIT](LICENSE)
 
-**0.2.5** · Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras tres usan perfiles locales separados.
+**0.2.6** · Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras tres usan perfiles locales separados.
 
-Si la ventana ya se abrió, espera o pulsa **Revisar**. El gestor vuelve a comprobarla sin abrir otra copia.
+Si Windows tarda en identificar las ventanas, el panel visible repite la consulta automáticamente. Pulsa **Actualizar lista** para comprobarlas antes. La consulta no abre perfiles.
 
 **Beta** · Windows 11 x64 · ChatGPT de Microsoft Store · Proyecto independiente, sin afiliación ni respaldo de OpenAI.
 
 > [!IMPORTANT]
-> **Beta 0.2.5 sin firma digital**
+> **Beta 0.2.6 sin firma digital**
 >
 > Microsoft está verificando la cuenta de desarrollador de Veelix. VeeDuplex aún no está en Microsoft Store. La solicitud a SignPath Foundation está en revisión. Si Windows muestra una alerta, detente y mantén activas las protecciones.
 
@@ -65,7 +65,7 @@ Haz clic en el icono morado con la V junto al reloj para abrir el panel, o haz c
 | En segundo plano | **Restaurar** recupera la ventana existente. |
 | Perfil guardado | **Abrir** vuelve a iniciar el perfil. Si la sesión caducó, ChatGPT puede pedirte que inicies sesión. |
 | Abierta | **Mostrar** trae la ventana al frente. Si Windows mantiene la anterior, usa Alt + Tab. |
-| Estado desactualizado | Pulsa **Revisar** y espera la verificación. |
+| Estado desactualizado | Pulsa **Actualizar lista** y espera la verificación. |
 
 La X oculta el panel. Para cerrar el gestor, haz clic derecho en el icono y elige **Salir de VeeDuplex**. Las ventanas de ChatGPT seguirán abiertas. Para quitar un acceso directo, elimina solo el acceso en el menú Inicio. Quitar el gestor conserva los datos de los perfiles.
 
