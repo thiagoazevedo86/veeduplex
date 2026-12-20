@@ -16,6 +16,8 @@ function Test-InstallerDatabase {
     }
     if((Read-Column 'SELECT `Name` FROM `_Tables`') -contains 'CustomAction'){throw 'Custom actions forbidden'}
     if((Read-Column 'SELECT `Property` FROM `Property`') -contains 'ALLUSERS'){throw 'Unexpected ALLUSERS'}
+    $code=Read-Column "SELECT `Value` FROM `Property` WHERE `Property`='ProductCode'"
+    if($code -ne '{E9DF74B8-0A66-4E12-9A63-4EE8B7917EA7}'){throw 'Unexpected product code for 0.2.7'}
     $roots=@(Read-Column 'SELECT `Root` FROM `Registry`')
     if(($roots -join ',') -ne '1,1'){throw "Unexpected registry hives [$roots]"}
     if(@(Read-Column 'SELECT `File` FROM `File`').Count -ne 2){throw 'Unexpected file count'}
