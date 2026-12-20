@@ -54,7 +54,7 @@ function Confirm-GuestFixture([switch]$Second) {
         $file.Directory.Parent.FullName -ne $env:TEMP -or
         ($file.Directory.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
         ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-        $file.VersionInfo.FileVersion -ne '0.2.6.0' -or
+        $file.VersionInfo.FileVersion -ne '0.2.7.0' -or
         (Get-FileHash -LiteralPath $file.FullName).Hash -ne $hash){throw 'Unexpected setup'}
     $zone=Get-Content -LiteralPath $file.FullName -Stream Zone.Identifier
     if($zone -notcontains 'ZoneId=3' -or $zone -notcontains "HostUrl=$($asset.browser_download_url)"){throw 'Unexpected source'}
@@ -71,14 +71,14 @@ function Confirm-GuestFixture([switch]$Second) {
         $script:firstPath=$file.FullName
     }
     $run[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-    Record 'PASS ordinary Run confirmation for hash verified 0.2.6 fixture'
+    Record 'PASS ordinary Run confirmation for hash verified 0.2.7 fixture'
     return $true
 }
 $setup="$PSScriptRoot\NextSetup.exe"
 $hash=(Get-FileHash $setup).Hash
 $asset=@{name='VeeDuplex-Setup.exe';state='uploaded';digest="sha256:$($hash.ToLowerInvariant())";size=(Get-Item $setup).Length
-    browser_download_url='https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.6-preview/VeeDuplex-Setup.exe'}
-$feed=@{tag_name='v0.2.6-preview';draft=$false;assets=@($asset)}
+    browser_download_url='https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.7-preview/VeeDuplex-Setup.exe'}
+$feed=@{tag_name='v0.2.7-preview';draft=$false;assets=@($asset)}
 [IO.File]::WriteAllText("$PSScriptRoot\feed.json",(ConvertTo-Json -InputObject @($feed) -Depth 5))
 Copy-Item "$PSScriptRoot\ButtonFixture.exe" $exe -Force
 $panel=Start-Process -FilePath $exe -WorkingDirectory $base -PassThru
@@ -116,7 +116,7 @@ while($timer.Elapsed.TotalSeconds -lt 70 -and $step -lt 2){
     if($setupProcesses.Count -ne 1){continue}
     $setupProc=$setupProcesses[0]
     if((Get-FileHash -LiteralPath $setupProc.Path).Hash -ne $hash){throw 'Different installer'}
-    if($setupProc.MainWindowTitle -notlike 'VeeDuplex 0.2.6 * Beta'){continue}
+    if($setupProc.MainWindowTitle -notlike 'VeeDuplex 0.2.7 * Beta'){continue}
     $window=[Windows.Automation.AutomationElement]::FromHandle($setupProc.MainWindowHandle)
     $texts=$window.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
     $message=($texts | ForEach-Object {$_.Current.Name}) -join ' '

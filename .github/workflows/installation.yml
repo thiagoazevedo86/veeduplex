@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       test_upgrade:
-        description: Test 0.2.5 to disposable 0.2.6 with synthetic profiles and shortcuts
+        description: Test 0.2.6 to disposable 0.2.7 with synthetic profiles and shortcuts
         type: boolean
         default: false
       previous:
@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       confirm_fixture:
-        description: Confirm Run and a distinct publisher prompt only for the verified disposable 0.2.6 fixture
+        description: Confirm Run and a distinct publisher prompt only for the verified disposable 0.2.7 fixture
         type: boolean
         default: false
       allow_user_msi:

@@ -18,7 +18,7 @@ partial class Duplex {
     }
     internal static string RouteQa(string url){
         if(url=="https://api.github.com/repos/thiagoazevedo86/veeduplex/releases?per_page=30")return qaUrl+"feed";
-        if(url=="https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.6-preview/VeeDuplex-Setup.exe")return qaUrl+"file";
+        if(url=="https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.7-preview/VeeDuplex-Setup.exe")return qaUrl+"file";
         throw new InvalidDataException();
     }
     static void TestButton(Duplex panel){
@@ -57,9 +57,9 @@ partial class Duplex {
             if(win==null)return;
             var body=(StackPanel)win.Content;
             var button=body.Children.OfType<Button>().SingleOrDefault(b=>b.IsEnabled&&
-                (string)b.Content==(phase==1?T("updates"):String.Format(T("installUpdate"),"0.2.6")));
+                (string)b.Content==(phase==1?T("updates"):String.Format(T("installUpdate"),"0.2.7")));
             if(button==null)return;
-            TraceQa(phase==1?"check":"install 0.2.6");
+            TraceQa(phase==1?"check":"install 0.2.7");
             if(++phase==3)timer.Stop();
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         };

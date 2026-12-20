@@ -68,6 +68,32 @@ internal static class Recovery {
     static void BeforeBoot(FileInfo f,DateTime boot){
         Package.Require(f.LastWriteTimeUtc<boot.AddMinutes(-1)&&f.CreationTimeUtc<boot.AddMinutes(-1));
     }
+    internal static string Review(ProfileStore profile,int slot,DateTime boot,DesktopState state,string package){
+        state.Native();
+        Package.Require(ProfileStore.Extra(slot));
+        if(state.Apps[slot]==null&&!state.Residue[slot]){
+            string ticket=profile.Read("reopen.pending");
+            string id=ticket.Split('|')[0];
+            if(Engine.ValidRequest(id)&&Directory.GetFileSystemEntries(profile.Home,id+".*").Length==0){
+                return Unclaimed(profile,slot,state.Fingerprint(),package,DateTime.UtcNow);
+            }
+        }
+        return Inspect(profile,slot,boot,state.Apps[slot]!=null,state.Residue[slot]);
+    }
+    internal static string Unclaimed(ProfileStore profile,int slot,string fingerprint,string package,DateTime now){
+        Package.Require(ProfileStore.Extra(slot)&&Path.GetFileName(profile.Home)==ProfileStore.Folder(slot));
+        profile.Validate(false);
+        var pending=ProfileStore.CheckFile(profile.PathOf("reopen.pending"),512);
+        // The worker must check freshness again after claiming, before Process.Start.
+        Package.Require(pending.LastWriteTimeUtc<now.AddMinutes(-2)&&pending.CreationTimeUtc<now.AddMinutes(-2));
+        string text=profile.Read("reopen.pending"),id=text.Split('|')[0];
+        Package.Require(Engine.ValidRequest(id)&&Package.SelectMain(new[]{package})==package);
+        var windows=fingerprint.Split('_');
+        Package.Require(windows.Length==ProfileStore.Last&&windows[slot-1]=="-"&&windows[0]!="-");
+        Package.Require(text==id+"|Reopen|"+fingerprint+"|"+package);
+        Package.Require(Directory.GetFileSystemEntries(profile.Home,id+".*").Length==0);
+        return text;
+    }
     internal static string Inspect(ProfileStore profile,int slot,DateTime boot,bool active,bool residue){
         Package.Require(!active&&!residue&&ProfileStore.Extra(slot));
         Package.Require(Path.GetFileName(profile.Home)==ProfileStore.Folder(slot));

@@ -1,9 +1,9 @@
-# VeeDuplex v0.2.6-preview · Beta · Windows 11 x64
+# VeeDuplex v0.2.7-preview · Beta · Windows 11 x64
 
-New light, dark and system themes, refreshed installer and clearer update progress. When Windows returns incomplete process details, the visible panel retries automatically without repeating a launch. The first waits are 3, 6 and 12 seconds, then 30 seconds. Incomplete or uncertain identities still block launch.
+A pending profile no longer blocks verified profiles. Select Recover to check an interrupted reopening. An expired, unclaimed request can be archived after confirmation. Recovery never launches a new process.
 
-**Português** — Novos temas, instalador renovado e progresso de download. Quando os dados das janelas estão incompletos, o painel visível repete a consulta sem abrir perfis. As verificações de identidade continuam ativas.
+**Português** — Uma pendência não bloqueia os outros perfis verificados. Selecione Recuperar para conferir uma reabertura interrompida. O arquivamento exige confirmação e mantém o perfil fechado.
 
-**Español** — Nuevos temas, instalador renovado y progreso de descarga. Si faltan datos de las ventanas, el panel visible vuelve a consultar sin abrir perfiles. Se mantienen las comprobaciones de identidad.
+**Español** — Una apertura pendiente ya no bloquea los demás perfiles verificados. Selecciona Recuperar para revisar un intento interrumpido. El archivado requiere confirmación y mantiene el perfil cerrado.
 
 Unsigned beta. Verify SHA-256 before installing. Keep Windows protections enabled. Exit only VeeDuplex before a manual upgrade. Portable users should extract to a new directory. Never share profile folders or authentication files.

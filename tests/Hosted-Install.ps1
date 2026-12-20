@@ -146,7 +146,7 @@ try {
     $key='HKCU:\Software\Veelix\VeeDuplex'
     $current='{6F204AA6-B723-4617-9EEC-3A3A753C94A9}'
     $product=if($Upgrade){$current}else{'{AD0B6A66-E3C9-47A4-B881-E0DC1604D33A}'}
-    $baseline=if($Upgrade){'0.2.5'}else{'0.2.6'}
+    $baseline=if($Upgrade){'0.2.6'}else{'0.2.7'}
     $portable=Join-Path $homeDir ('QA port'+[char]225+'til')
     Expand-Archive "$PSScriptRoot\VeeDuplex-Portable.zip" $portable
     $expected=(Get-FileHash "$portable\VeeDuplex\VeeDuplex.exe").Hash

@@ -159,6 +159,16 @@ internal static class NativeTests {
         Reject(()=>Engine.VerifyTicket(ticket,now,now.AddSeconds(-5),"n","Restore","state",name),"future ticket");
     }
     static void Run(bool live){
+        Check(Engine.Statuses(i=>{if(i==4)throw new InvalidOperationException("PendingLaunch");return i==2?"Restore":"Visible";})=="Restore,Visible,PendingLaunch","fourth pending");
+        Check(Engine.Statuses(i=>{if(i==2)throw new IOException();if(i==3)throw new InvalidOperationException("PendingLaunch");return "Reopen";})=="Blocked,PendingLaunch,Reopen","independent statuses");
+        int reads=0;
+        var observed=new DesktopState();
+        observed.Apps[1]=new DesktopState.App(123,DateTime.UtcNow);
+        Check(Engine.Observe(()=>{if(++reads<3)throw new InvalidOperationException("IncompleteSnapshot");return observed;})==observed&&reads==3,"third read recovers");
+        reads=0;
+        Reject(()=>Engine.Observe(()=>{reads++;throw new InvalidOperationException("Blocked");}),"identity stays blocked");
+        Check(reads==1,"no retry on identity mismatch");
+        Check(Engine.RetrySeconds("Timeout",0)==5&&Engine.RetrySeconds("Timeout",3)==0,"timeout ceiling");
         Check(Engine.RetrySeconds("IncompleteSnapshot",0)==3,"retry transient snapshot");
         Check(Engine.RetrySeconds("IncompleteSnapshot",1)==6,"retry backoff");
         Check(Engine.RetrySeconds("IncompleteSnapshot",2)==12,"retry extended backoff");
@@ -195,6 +205,20 @@ internal static class NativeTests {
             Reject(()=>p.Validate(false),"invalid configuration");
         }
         File.WriteAllText(p.Config,ProfileStore.StoreLine);
+        string pkgNow="OpenAI.Codex_26.1212.2500.0_x64__2p2nqsd0c76g0", fp="1-2-3-4_-_-_-";
+        string key=Guid.NewGuid().ToString("N"), marker=key+"|Reopen|"+fp+"|"+pkgNow;
+        ProfileStore.WriteNew(p.PathOf("reopen.pending"),marker);
+        DateTime later=DateTime.UtcNow.AddMinutes(3);
+        Func<string> review=()=>Recovery.Unclaimed(p,2,fp,pkgNow,later);
+        Reject(()=>Recovery.Unclaimed(p,2,fp,pkgNow,DateTime.UtcNow),"recent worker");
+        Reject(()=>Recovery.Unclaimed(p,2,fp+"x",pkgNow,later),"changed window");
+        Reject(()=>Recovery.Unclaimed(p,3,fp,pkgNow,later),"different profile");
+        Check(review()==marker,"expired unclaimed attempt");
+        ProfileStore.WriteNew(p.PathOf(key+".claim"),key);
+        Reject(()=>Recovery.Archive(p,marker,review),"claim after confirmation");
+        File.Delete(p.PathOf(key+".claim"));
+        Recovery.Archive(p,marker,review);
+        Check(!p.Pending&&p.Read(key+".interrupted")==marker,"unclaimed archived intact");
         string id=Guid.NewGuid().ToString("N"),ticketText=id+"|Reopen|1-2-3-4_-_-";
         ProfileStore.WriteNew(p.PathOf("reopen.pending"),ticketText);
         DateTime boot=DateTime.UtcNow.AddHours(2);

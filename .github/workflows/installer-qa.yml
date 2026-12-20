@@ -2,14 +2,14 @@ name: Installer branch QA
 
 on:
   push:
-    branches: [codex/update-progress]
+    branches: [codex/profile-isolation-027]
 
 permissions:
   contents: read
 
 jobs:
   package-test:
-    if: github.repository == 'thiagoazevedo86/veeduplex' && github.actor == 'thiagoazevedo86' && github.triggering_actor == 'thiagoazevedo86' && github.ref == 'refs/heads/codex/update-progress'
+    if: github.repository == 'thiagoazevedo86/veeduplex' && github.actor == 'thiagoazevedo86' && github.triggering_actor == 'thiagoazevedo86' && github.ref == 'refs/heads/codex/profile-isolation-027'
     runs-on: windows-2025
     timeout-minutes: 20
     strategy:

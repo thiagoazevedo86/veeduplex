@@ -1,6 +1,6 @@
 ﻿# Windows PowerShell 5.1 x64. Build only, no installation or registration.
 $ErrorActionPreference='Stop'
-$version='0.2.6'
+$version='0.2.7'
 $product='{AD0B6A66-E3C9-47A4-B881-E0DC1604D33A}'
 $upgrade='{5D56D3B6-08F6-4F71-9BD6-C5C2D54C3A8A}'
 $root=Split-Path $PSScriptRoot

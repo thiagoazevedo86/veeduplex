@@ -130,6 +130,11 @@ partial class Duplex : Window {
             var row=new DockPanel();
             var badge=Text((i+1).ToString("00"),16,"FFFFFF",true);badge.HorizontalAlignment=HorizontalAlignment.Center;
             row.Children.Add(new Border{Width=44,Height=44,CornerRadius=new CornerRadius(12),Background=Ink(palette[colors[i]]),Child=badge,Margin=new Thickness(0,0,14,0)});
+            if(state=="PendingLaunch"){
+                var recover=Btn(T("recoverAction"),false,()=>Run(i+1,"Recover"));
+                recover.Width=108;recover.IsEnabled=!working;
+                AutomationProperties.SetName(recover,recover.Content+" "+names[i]);Right(row,recover);
+            }
             if(state=="Restore"||state=="Reopen"||state=="Visible"){
                 var open=Btn(state=="Restore"?T("restore"):state=="Visible"?T("show"):T("open"),state!="Visible",()=>Run(i+1,i==0?"Original":"Open"));
                 open.Width=100;open.IsEnabled=!working;
@@ -141,14 +146,20 @@ partial class Duplex : Window {
             var edit=Btn("\uE70F",false,()=>Edit(i));edit.FontFamily=new FontFamily("Segoe MDL2 Assets");edit.FontSize=13;edit.Height=28;edit.Width=30;
             edit.Background=Brushes.Transparent;edit.Padding=new Thickness(0);edit.Margin=new Thickness(4,0,0,0);edit.ToolTip=T("editTip");edit.IsEnabled=!working;
             AutomationProperties.SetName(edit,T("customize")+names[i]);line.Children.Add(edit);stack.Children.Add(line);
-            string desc=state=="Checking"?T("checking"):state=="Blocked"?T("unverified"):state=="Restore"?T("background"):state=="Reopen"?T("saved"):i==0?T("original"):T("visible");
+            string desc=state=="PendingLaunch"?T("pendingRow"):state=="Checking"?T("checking"):state=="Blocked"?T("unverified"):state=="Restore"?T("background"):state=="Reopen"?T("saved"):i==0?T("original"):T("visible");
             var info=new DockPanel();
-            string tint=state=="Visible"?"08734F":state=="Restore"?"pending":state=="Blocked"?"A83A26":"596781";
+            string tint=state=="Visible"?"08734F":state=="Restore"?"pending":(state=="Blocked"||state=="PendingLaunch")?"A83A26":"596781";
             info.Children.Add(new Border{Width=7,Height=7,CornerRadius=new CornerRadius(4),Background=Ink(tint),Margin=new Thickness(0,1,7,0)});
             info.Children.Add(Text(desc,13,tint));stack.Children.Add(info);row.Children.Add(stack);rows.Children.Add(Card(row));
         }
     }
-    bool askedRecovery;
+    System.Threading.Tasks.Task<string> observation;
+    string Observe(int milliseconds){
+        // One read in flight at most. Never reuse a stale result after timeout.
+        if(observation!=null&&!observation.IsCompleted)return "Timeout";
+        observation=System.Threading.Tasks.Task.Run(()=>Call(0,"Status"));
+        return observation.Wait(milliseconds)?observation.Result:"Timeout";
+    }
     string consentedVersion;
     bool ConfirmBuild(string version){
         return (bool)Dispatcher.Invoke(new Func<bool>(()=>{
@@ -185,7 +196,17 @@ partial class Duplex : Window {
         System.Threading.Tasks.Task.Run(()=>{
             string result="Blocked", status="Blocked";
             try{
-                if(slot!=0)result=Call(slot,action);
+                if(action=="Recover"){
+                    result="Unsafe";
+                    if(Engine.Reconcile(slot))result="Confirmed";
+                    else if(Engine.TryRecover(slot,n=>(bool)Dispatcher.Invoke(new Func<bool>(()=>{
+                        result="Declined";
+                        bool yes=MessageBox.Show(this,names[n-1]+"\n\n"+T("recover"),"VeeDuplex",
+                            MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+                        if(yes)result="Unsafe";
+                        return yes;
+                    }))))result="Recovered";
+                }else if(slot!=0)result=Call(slot,action);
                 if(result.StartsWith("Window-")){
                     bool focused=SwitchTo(result);
                     Dispatcher.BeginInvoke(new Action(()=>{
@@ -196,21 +217,12 @@ partial class Duplex : Window {
                     return;
                 }
                 // Retry observation only. An Open or Create command is never replayed.
+                var timer=Stopwatch.StartNew();
                 for(int attempt=0;attempt<(automatic?1:4);attempt++){
                     if(attempt>0)Thread.Sleep(800*attempt);
-                    status=Call(0,"Status");
-                    if(!automatic&&status=="PendingLaunch"&&Engine.Reconcile()){
-                        result="Confirmed";status=Call(0,"Status");
-                    }
-                    if(status!="PendingLaunch"&&status!="Blocked"&&status!="IncompleteSnapshot")break;
-                }
-                if(!automatic&&slot==0&&status=="PendingLaunch"&&!askedRecovery&&Engine.TryRecover(n=>
-                    (bool)Dispatcher.Invoke(new Func<bool>(()=>{
-                        askedRecovery=true;queued=0;
-                        return MessageBox.Show(this,names[n-1]+"\n\n"+T("recover"),"VeeDuplex",
-                            MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
-                    })))){
-                    result="Recovered";status=Call(0,"Status");
+                    int remaining=12000-(int)timer.ElapsedMilliseconds;
+                    status=remaining>0?Observe(remaining):"Timeout";
+                    if(status!="Blocked"&&status!="IncompleteSnapshot")break;
                 }
             }catch(Exception){}
             Dispatcher.BeginInvoke(new Action(()=>{
@@ -218,9 +230,15 @@ partial class Duplex : Window {
                 string[] values=status.Split(',');
                 if(values.Length==names.Length-1){
                     failures=0;states=new[]{"Visible",values[0],values[1],values[2]};
-                    if(result=="Confirmed"){queued=0;Note(T("ready"));}
+                    int pending=Array.IndexOf(states,"PendingLaunch");
+                    int blocked=Array.IndexOf(states,"Blocked");
+                    if(action=="Recover")queued=0;
+                    if(result=="Unsafe")Note(String.Format(T("unsafeRecovery"),names[slot-1]),true);
+                    else if(result=="Confirmed"){queued=0;Note(T("ready"));}
                     else if(result=="Recovered"){queued=0;Note(T("recovered"));}
                     else if(result=="Declined"){queued=0;Note(T("noLaunch"));}
+                    else if(pending>=0)Note(String.Format(T("pendingHint"),names[pending]),true);
+                    else if(blocked>=0)Note(String.Format(T("blockedHint"),names[blocked]),true);
                     else if(slot!=0&&result!="Ready"&&result!="Visible") Note(T("unconfirmed"),true);
                     else if(result=="Ready")Note(T("ready"));
                     else if(values[0]=="Create")Note(T("first"));
@@ -230,7 +248,7 @@ partial class Duplex : Window {
                 }else{
                     queued=0;states=new[]{"Blocked","Blocked","Blocked","Blocked"};
                     if(ScheduleRetry(status))states=new[]{"Checking","Checking","Checking","Checking"};
-                    else Note(status=="OpenOriginal"?T("needOriginal"):status=="Unsupported"?T("unsupported"):status=="PendingLaunch"?T("pending"):T("blocked"),true);
+                    else Note(status=="Timeout"?T("timeout"):status=="OpenOriginal"?T("needOriginal"):status=="Unsupported"?T("unsupported"):status=="PendingLaunch"?T("pending"):T("blocked"),true);
                 }
                 Render();Next();
             }));
@@ -263,7 +281,7 @@ partial class Duplex : Window {
         for(int i=0;i<names.Length;i++){
             int n=i+1;
             if(states[i]=="Create")break;
-            if(states[i]=="Checking"||states[i]=="Blocked")continue;
+            if(states[i]=="PendingLaunch"||states[i]=="Checking"||states[i]=="Blocked")continue;
             var entry=menu.Items.Add(names[i],Badge(i,colors[i],32),(s,a)=>Pick(n));
             entry.ToolTipText=states[i]=="Restore"?T("restore"):states[i]=="Visible"?T("show"):T("open");
         }
