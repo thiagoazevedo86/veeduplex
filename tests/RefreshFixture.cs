@@ -9,7 +9,7 @@ partial class Duplex {
     string TestStatus(int slot,string action){
         if(slot!=0||action!="Status")Environment.FailFast("unexpected action");
         reads++;
-        return reads<=5?"IncompleteSnapshot":"Visible,Visible,Visible";
+        return reads==7?"Restore,Visible,PendingLaunch":reads<=5?"IncompleteSnapshot":"Visible,Visible,Visible";
     }
     internal static int VerifyRefresh(){
         var app=new Application();
@@ -25,6 +25,16 @@ partial class Duplex {
             }
             if(!p.working&&p.reads==6&&p.failures==0&&!p.retry.IsEnabled&&seen==2&&Array.TrueForAll(p.states,x=>x=="Visible")){
                 Console.WriteLine("PASS 5 failures, 1 recovery, 4 visible, timer stopped");
+                p.Run(0,"Status");return;
+            }
+            if(!p.working&&p.reads==7&&String.Join(",",p.states)=="Visible,Restore,Visible,PendingLaunch"){
+                Console.WriteLine("PASS pending fourth profile isolated");
+                var held=new System.Threading.Tasks.TaskCompletionSource<string>();
+                p.observation=held.Task;
+                if(p.Observe(10)!="Timeout"||p.reads!=7)throw new InvalidOperationException("duplicate read");
+                held.SetResult("Blocked");
+                if(p.Observe(2000)!="Visible,Visible,Visible"||p.reads!=8)throw new InvalidOperationException("stale result");
+                Console.WriteLine("PASS timed-out observation does not overlap or overwrite a fresh status");
                 p.ScheduleRetry("IncompleteSnapshot");p.Hide();
                 Console.WriteLine("Hidden timer="+p.retry.IsEnabled);
                 p.quitting=true;app.Shutdown(p.retry.IsEnabled?2:0);

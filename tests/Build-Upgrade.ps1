@@ -15,18 +15,18 @@ try {
     Expand-Archive dist\VeeDuplex-Portable.zip build\candidate-payload
     Copy-Item build\candidate-payload\VeeDuplex\VeeDuplex.exe build\payload -Force
     $pins=@{
-        'SHA256SUMS.txt'='7054a8f75ed012bbd7db2abe6d6e0b4ac4805b9b978b2aeb972d876513d3f03c'
-        'VeeDuplex-Setup.exe'='9d18badd6667c71cd3d5218096c6a8e511b7e8c05c3210bfd5bc597e135d470b'
-        'VeeDuplex-Portable.zip'='b1a88e8593b08d310b6d1234c81a38435b8fe8c7f890b56a013724d1622540c2'
+        'SHA256SUMS.txt'='7d27fb8738e34fd965f6aac304f0f376a4758386abd5f78ccdc15632f6123cfb'
+        'VeeDuplex-Setup.exe'='c539e9887370ae3f35e0d25fc27cca579ca49f584d7dfd54f6fdef3408be32c0'
+        'VeeDuplex-Portable.zip'='04c68084f07ea8f11ac094966516f772275055a68f6f657181a0cf360dc4cf80'
     }
-    $old=New-Item -ItemType Directory "$env:RUNNER_TEMP\release025"
+    $old=New-Item -ItemType Directory "$env:RUNNER_TEMP\release026"
     foreach($name in $pins.Keys){
         $path=Join-Path $old.FullName $name
-        Invoke-WebRequest "https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.5-preview/$name" -OutFile $path -UseBasicParsing
-        if((Get-FileHash $path).Hash -ne $pins[$name]){throw "Unexpected 0.2.5 asset $name"}
+        Invoke-WebRequest "https://github.com/thiagoazevedo86/veeduplex/releases/download/v0.2.6-preview/$name" -OutFile $path -UseBasicParsing
+        if((Get-FileHash $path).Hash -ne $pins[$name]){throw "Unexpected 0.2.6 asset $name"}
     }
     Compress-Archive -Path "$old\*" -DestinationPath "$env:RUNNER_TEMP\previous.zip"
-    Write-Host 'PASS pinned 0.2.5 release -> verified 0.2.6 candidate'
+    Write-Host 'PASS pinned 0.2.6 release -> verified 0.2.7 candidate'
         if (!(Test-InstallerBranch) -or $env:QA_INTERACTIVE -eq 'true') {
             # Instrument a disposable copy only. The real Windows attachment API and
             # unmodified setup still run. Redirect only the two HTTP calls to loopback.
@@ -35,7 +35,7 @@ try {
             Copy-Item tests\ButtonFixture.cs "$fixture\src\ButtonFixture.cs"
             # Only the loopback button test emulates the previous app version.
             $meta="$fixture\src\AssemblyInfo.cs"
-            [IO.File]::WriteAllText($meta,[IO.File]::ReadAllText($meta).Replace('0.2.6','0.2.5'),[Text.Encoding]::UTF8)
+            [IO.File]::WriteAllText($meta,[IO.File]::ReadAllText($meta).Replace('0.2.7','0.2.6'),[Text.Encoding]::UTF8)
             $app="$fixture\src\Duplex.cs"
             $client="$fixture\src\Updates.cs"
             [IO.File]::WriteAllText($app,[IO.File]::ReadAllText($app).Replace('panel.Run(0,"Status");','TestButton(panel);'),[Text.Encoding]::UTF8)

@@ -34,7 +34,7 @@ class InstallerUiTests {
             foreach(int outcome in new[]{1602,0,3010,1603,-1}){
                 int calls=0;
                 using(var gate=new ManualResetEvent(false))
-                using(var form=new Setup.InstallScreen("VeeDuplex 0.2.6 • Beta",@"C:\Users\Test\VeeDuplex Desktop",outcome!=1602,()=>{
+                using(var form=new Setup.InstallScreen("VeeDuplex 0.2.7 • Beta",@"C:\Users\Test\VeeDuplex Desktop",outcome!=1602,()=>{
                     Interlocked.Increment(ref calls);
                     if(!gate.WaitOne(5000)||outcome<0)throw new InvalidOperationException();
                     return outcome;

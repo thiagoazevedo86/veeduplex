@@ -16,6 +16,8 @@ function Test-InstallerDatabase {
     }
     if((Read-Column 'SELECT `Name` FROM `_Tables`') -contains 'CustomAction'){throw 'Custom actions forbidden'}
     if((Read-Column 'SELECT `Property` FROM `Property`') -contains 'ALLUSERS'){throw 'Unexpected ALLUSERS'}
+    $code=Read-Column "SELECT `Value` FROM `Property` WHERE `Property`='ProductCode'"
+    if($code -ne '{E9DF74B8-0A66-4E12-9A63-4EE8B7917EA7}'){throw 'Unexpected product code for 0.2.7'}
     $roots=@(Read-Column 'SELECT `Root` FROM `Registry`')
     if(($roots -join ',') -ne '1,1'){throw "Unexpected registry hives [$roots]"}
     if(@(Read-Column 'SELECT `File` FROM `File`').Count -ne 2){throw 'Unexpected file count'}
@@ -31,8 +33,8 @@ foreach($file in Get-ChildItem .github\workflows\*.yml){
 }
 $catalog=Get-Content src\Language.cs -Raw -Encoding UTF8
 $keys=@([regex]::Matches($catalog,'\{"([A-Za-z]+)", new\[\]\{"[^"]+","[^"]+","[^"]+"\}\}') | ForEach-Object {$_.Groups[1].Value})
-if($keys.Count -ne 113 -or ($keys | Sort-Object -Unique).Count -ne $keys.Count){throw 'Invalid translations'}
-foreach($key in 'theme','themeError','dark','light','system','installUpdate','zipUpdate','installHint','zipHint','downloading','verifying','handoff','canceling','canceled','installFailed'){
+if($keys.Count -ne 119 -or ($keys | Sort-Object -Unique).Count -ne $keys.Count){throw 'Invalid translations'}
+foreach($key in 'recoverAction','pendingRow','pendingHint','unsafeRecovery','blockedHint','timeout','theme','themeError','dark','light','system','installUpdate','zipUpdate','installHint','zipHint','downloading','verifying','handoff','canceling','canceled','installFailed'){
     if($key -cnotin $keys){throw 'Missing update translation'}
 }
 foreach($match in [regex]::Matches(((Get-Content src\*.cs -Encoding UTF8) -join ' '),'\bT\("([a-zA-Z]+)"\)')){

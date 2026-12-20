@@ -14,7 +14,19 @@ internal sealed class Engine {
         string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         for(int i=2;i<=ProfileStore.Last;i++)Profiles[i]=new ProfileStore(local,i);
     }
-    DesktopState Capture(){var s=new DesktopState(Exe,Profiles);s.Native();return s;}
+    DesktopState Capture(){
+        return Observe(()=>new DesktopState(Exe,Profiles));
+    }
+    internal static DesktopState Observe(Func<DesktopState> read){
+        // Retry only incomplete process metadata. No launch or activation is replayed.
+        for(int attempt=0;;attempt++){
+            try{var state=read();state.Native();return state;}
+            catch(InvalidOperationException ex){
+                if(ex.Message!="IncompleteSnapshot"||attempt>=2)throw;
+                Thread.Sleep(350*(attempt+1));
+            }
+        }
+    }
     internal string Mode(int slot,DesktopState state){
         var p=Profiles[slot];var a=state.Apps[slot];
         Package.Require(!p.Pending,"PendingLaunch");
@@ -29,11 +41,21 @@ internal sealed class Engine {
         Package.Require(a.Server&&a.Responding);
         return a.Visible?"Visible":"Restore";
     }
+    // Only isolate failures after verifying the shared package and original window.
+    internal static string Statuses(Func<int,string> read){
+        var modes=new string[ProfileStore.Last-1];
+        for(int i=2;i<=ProfileStore.Last;i++){
+            try{modes[i-2]=read(i);}
+            catch(InvalidOperationException ex){modes[i-2]=ex.Message=="PendingLaunch"?"PendingLaunch":"Blocked";}
+            catch(Exception){modes[i-2]="Blocked";}
+        }
+        return String.Join(",",modes);
+    }
     internal static string Call(int slot,string action,Func<string,bool> confirm=null){
         try{
             var engine=new Engine();
             var before=engine.Capture();
-            if(action=="Status")return String.Join(",",Enumerable.Range(2,ProfileStore.Last-1).Select(i=>engine.Mode(i,before)));
+            if(action=="Status")return Statuses(i=>engine.Mode(i,before));
             if(action=="Original"&&slot==1)return "Window-"+before.Apps[1].Key;
             Package.Require(ProfileStore.Extra(slot)&&(action=="Create"||action=="Open"));
             string mode=engine.Mode(slot,before);
@@ -54,14 +76,14 @@ internal sealed class Engine {
             return failures==2?12:30;
         }
         // Generic failures can be permanent. Do not keep polling them.
-        if(status=="Blocked"&&failures<3)return 5*(failures+1);
+        if((status=="Blocked"||status=="Timeout")&&failures<3)return 5*(failures+1);
         return 0;
     }
-    internal static bool Reconcile(){
+    internal static bool Reconcile(int slot){
         try{
             var engine=new Engine();
             var before=engine.Capture();
-            int slot=Enumerable.Range(2,ProfileStore.Last-1).Single(i=>engine.Profiles[i].Pending);
+            Package.Require(ProfileStore.Extra(slot));
             var profile=engine.Profiles[slot];
             if(!profile.Pending||before.Apps[slot]==null)return false;
             for(int i=2;i<=ProfileStore.Last;i++)if(i!=slot)engine.Mode(i,before);
@@ -75,21 +97,21 @@ internal sealed class Engine {
             return true;
         }catch(Exception){return false;}
     }
-    internal static bool TryRecover(Func<int,bool> confirm){
+    internal static bool TryRecover(int slot,Func<int,bool> confirm){
         try{
             var engine=new Engine();
             var before=engine.Capture();
-            for(int slot=2;slot<=ProfileStore.Last;slot++){
+            if(ProfileStore.Extra(slot)){
                 var profile=engine.Profiles[slot];
-                if(!profile.Pending)continue;
+                if(!profile.Pending)return false;
                 var boot=Recovery.Boot();
-                var approved=Recovery.Inspect(profile,slot,boot,before.Apps[slot]!=null,before.Residue[slot]);
+                var approved=Recovery.Review(profile,slot,boot,before,engine.package.FullName);
                 if(!confirm(slot))return false;
                 Recovery.Archive(profile,approved,()=>{
                     engine.package.Recheck();
                     var now=engine.Capture();
                     now.Unchanged(before);
-                    return Recovery.Inspect(profile,slot,boot,now.Apps[slot]!=null,now.Residue[slot]);
+                    return Recovery.Review(profile,slot,boot,now,engine.package.FullName);
                 });
                 return true;
             }
