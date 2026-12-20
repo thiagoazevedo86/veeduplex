@@ -214,6 +214,12 @@ internal static class NativeTests {
         Reject(()=>Recovery.Unclaimed(p,2,fp+"x",pkgNow,later),"changed window");
         Reject(()=>Recovery.Unclaimed(p,3,fp,pkgNow,later),"different profile");
         Check(review()==marker,"expired unclaimed attempt");
+        var active=new DesktopState();
+        active.Apps[1]=new DesktopState.App(1,DateTime.UtcNow);
+        active.Apps[2]=new DesktopState.App(2,DateTime.UtcNow);
+        Reject(()=>Recovery.Review(p,2,DateTime.UtcNow,active,pkgNow),"do not archive active profile");
+        active.Apps[2]=null;active.Residue[2]=true;
+        Reject(()=>Recovery.Review(p,2,DateTime.UtcNow,active,pkgNow),"do not archive profile with residue");
         ProfileStore.WriteNew(p.PathOf(key+".claim"),key);
         Reject(()=>Recovery.Archive(p,marker,review),"claim after confirmation");
         File.Delete(p.PathOf(key+".claim"));

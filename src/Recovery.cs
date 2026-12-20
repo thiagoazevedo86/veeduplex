@@ -72,6 +72,7 @@ internal static class Recovery {
         state.Native();
         Package.Require(ProfileStore.Extra(slot));
         if(state.Apps[slot]==null&&!state.Residue[slot]){
+            profile.Validate(false);
             string ticket=profile.Read("reopen.pending");
             string id=ticket.Split('|')[0];
             if(Engine.ValidRequest(id)&&Directory.GetFileSystemEntries(profile.Home,id+".*").Length==0){

@@ -29,6 +29,12 @@ partial class Duplex {
             }
             if(!p.working&&p.reads==7&&String.Join(",",p.states)=="Visible,Restore,Visible,PendingLaunch"){
                 Console.WriteLine("PASS pending fourth profile isolated");
+                var held=new System.Threading.Tasks.TaskCompletionSource<string>();
+                p.observation=held.Task;
+                if(p.Observe(10)!="Timeout"||p.reads!=7)throw new InvalidOperationException("duplicate read");
+                held.SetResult("Blocked");
+                if(p.Observe(2000)!="Visible,Visible,Visible"||p.reads!=8)throw new InvalidOperationException("stale result");
+                Console.WriteLine("PASS timed-out observation does not overlap or overwrite a fresh status");
                 p.ScheduleRetry("IncompleteSnapshot");p.Hide();
                 Console.WriteLine("Hidden timer="+p.retry.IsEnabled);
                 p.quitting=true;app.Shutdown(p.retry.IsEnabled?2:0);
