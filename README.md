@@ -8,12 +8,14 @@ Use **Add profile** again after setting up profile 3.
 
 If Windows takes time to identify the windows, the visible panel retries automatically. Choose **Refresh list** to check sooner. Refreshing never launches a profile.
 
-**0.2.6** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to three more profiles from the system tray or Start menu.
+If a launch remains pending after two minutes, select **Recover** on that profile. Review the prompt before archiving. Recovery keeps your data and never repeats a launch.
+
+**0.2.7** · Use separate ChatGPT accounts side by side on Windows 11. Keep your original window open and launch up to three more profiles from the system tray or Start menu.
 
 [Try the interactive demo](https://veeduplex.veelix.com.br/?lang=en) · [MIT license](LICENSE)
 
 > [!IMPORTANT]
-> **Unsigned Beta 0.2.6**
+> **Unsigned Beta 0.2.7**
 >
 > Microsoft is reviewing the Veelix developer account. VeeDuplex is not yet on the Microsoft Store. Our SignPath Foundation application is under review. If Windows warns you, stop and leave security protections on.
 

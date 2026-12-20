@@ -10,14 +10,16 @@ Tras configurar el perfil 3, vuelve a usar **Añadir perfil**.
 
 [MIT](LICENSE)
 
-**0.2.6** · Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras tres usan perfiles locales separados.
+Si una apertura sigue pendiente después de dos minutos, selecciona **Recuperar** en ese perfil. Revisa el aviso antes de archivar. La recuperación conserva tus datos y no repite la apertura.
+
+**0.2.7** · Abre hasta cuatro ventanas de ChatGPT en Windows con una sola instalación. La ventana original permanece abierta y las otras tres usan perfiles locales separados.
 
 Si Windows tarda en identificar las ventanas, el panel visible repite la consulta automáticamente. Pulsa **Actualizar lista** para comprobarlas antes. La consulta no abre perfiles.
 
 **Beta** · Windows 11 x64 · ChatGPT de Microsoft Store · Proyecto independiente, sin afiliación ni respaldo de OpenAI.
 
 > [!IMPORTANT]
-> **Beta 0.2.6 sin firma digital**
+> **Beta 0.2.7 sin firma digital**
 >
 > Microsoft está verificando la cuenta de desarrollador de Veelix. VeeDuplex aún no está en Microsoft Store. La solicitud a SignPath Foundation está en revisión. Si Windows muestra una alerta, detente y mantén activas las protecciones.
 

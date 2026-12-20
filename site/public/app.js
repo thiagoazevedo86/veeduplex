@@ -287,9 +287,9 @@ function activate(i,start=false){
 }
 function support(id){
  const [demo,link,title,description,give,star]=[
-  ['0.2.6 Beta · até 4 perfis','Apoiar','Apoie o VeeDuplex','Apoie o desenvolvimento e os testes do VeeDuplex com uma contribuição avulsa ou mensal. O apoio é opcional e todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
-  ['0.2.6 Beta · up to 4 profiles','Support','Support VeeDuplex','Help develop and test VeeDuplex with a one-time or monthly contribution. Support is optional and every feature stays free.','Support via GitHub Sponsors','Star on GitHub'],
-  ['0.2.6 Beta · hasta 4 perfiles','Apoyar','Apoya VeeDuplex','Apoya el desarrollo y las pruebas de VeeDuplex con una aportación única o mensual. El apoyo es opcional y todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
+  ['0.2.7 Beta · até 4 perfis','Apoiar','Apoie o VeeDuplex','Apoie o desenvolvimento e os testes do VeeDuplex com uma contribuição avulsa ou mensal. O apoio é opcional e todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
+  ['0.2.7 Beta · up to 4 profiles','Support','Support VeeDuplex','Help develop and test VeeDuplex with a one-time or monthly contribution. Support is optional and every feature stays free.','Support via GitHub Sponsors','Star on GitHub'],
+  ['0.2.7 Beta · hasta 4 perfiles','Apoyar','Apoya VeeDuplex','Apoya el desarrollo y las pruebas de VeeDuplex con una aportación única o mensual. El apoyo es opcional y todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
  ][id]
  $('#demoVersion').textContent=demo
  $('#supportLink').textContent=link
