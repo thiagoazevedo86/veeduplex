@@ -1,32 +1,33 @@
 # Site do VeeDuplex
 
-[veeduplex.veelix.com.br](https://veeduplex.veelix.com.br/) · Projeto Vercel `veeduplex` · Equipe `thiago-azevedos-projects`.
+A fonte oficial é [site/public no repositório público](https://github.com/thiagoazevedo86/veeduplex/tree/main/site/public). A [página de produção](https://veeduplex.veelix.com.br/) usa o projeto Vercel `veeduplex` da equipe `thiago-azevedos-projects`. O deploy é manual. Uma alteração no GitHub não atualiza o domínio por si só.
 
-## Desenvolvimento
+| Caminho | Responsabilidade |
+| --- | --- |
+| `public/index.html`, `app.js`, `style.css` | Página, idiomas e demonstração com dados fictícios |
+| `public/launch*.mp4`, `poster*.webp` | Vídeos e capas em português, inglês e espanhol |
+| `public/release.js` | Versão publicada, links, tamanhos, SHA-256, guia do Windows e verificador local |
+| `public/privacidade.html`, `privacy.js`, `analytics.js` | Política, idioma e escolha de cookies |
+| `public/vercel.json` | URLs e cabeçalhos de segurança |
+| `media.json`, `check.mjs`, `Publish.ps1` | Integridade das mídias, testes e publicação |
 
-Sirva somente a pasta `site/public` em um servidor HTTP local. Por exemplo, na raiz do repositório com Python disponível, execute `python -m http.server 8080 --bind 127.0.0.1 --directory site/public`. Abra http://127.0.0.1:8080/. Não há etapa de compilação.
+## Atualizar e testar
 
-As traduções ficam em `app.js`. Teste também `?lang=en` e `?lang=es`. A demonstração usa dados fictícios e mantém os nomes apenas na memória da página. Ela não abre o aplicativo nem acessa contas. Mantenha capturas livres de dados pessoais e confira os arquivos antes de liberar downloads.
+1. Parta de uma branch nova da main pública. Preserve a pasta completa. Mantenha instaladores no GitHub Releases e as credenciais fora do diretório público.
+2. Em `release.js`, ajuste `releaseVersion`, os tamanhos e SHA-256 em `releaseFiles` e o link da execução do GitHub Actions. Confira os textos nos três idiomas. O painel demonstrativo e os links usam a mesma variável de versão.
+3. Ao trocar um vídeo ou capa, reproduza e revise a mídia, depois registre seu novo SHA-256 em minúsculas em `media.json`. Mantenha os arquivos binários no Git. Evite dados pessoais em capturas ou gravações.
+4. Na raiz, use Node.js 22 ou superior e execute `node site/check.mjs`. O mesmo teste roda no GitHub Actions. Quando os binários estiverem publicados, execute `node site/check.mjs --downloads` para comparar o EXE e o ZIP com o manifesto e os dados do site. Esse teste baixa os arquivos em memória e não os executa.
+5. Na prévia, confira `?lang=pt`, `?lang=en` e `?lang=es` em computador e celular. Reproduza os vídeos, confira as capas, a galeria, o editor, o guia, o apoio e a privacidade. Recuse os cookies e confirme que a página funciona. Teste o verificador com os dois pacotes originais e cópias modificadas.
 
-## Downloads
+## Publicar
 
-A versão Beta v0.2.7-preview foi publicada sem assinatura. Para suspender os links, altere publicPreview em release.js para false, revise os textos da seção de perguntas e publique a pasta pública novamente.
+Use PowerShell 7, Git e a CLI da Vercel autenticada. Rode os comandos na raiz do repositório público. Quando a CLI estiver fora do PATH, informe o caminho do executável em `-Vercel`.
 
-Para uma nova versão, atualizar juntos o destino, o tamanho e o SHA-256 de cada binário em release.js com os valores conferidos no artefato do Actions. Repetir os testes com os arquivos originais e cópias de mesmo tamanho com um byte alterado. Atualizar os avisos nos três idiomas, na release e nos READMEs quando o estado do cadastro ou da assinatura mudar.
+- Após o commit, execute `./site/Publish.ps1` para uma prévia.
+- Após revisão, merge e CI verde, atualize a main local. Com autorização para publicar, execute `./site/Publish.ps1 -Production`.
+- O script confere a origem, alterações locais, arquivos obrigatórios e downloads. Em produção, também confere o commit remoto e compara os arquivos publicados. Para repetir a comparação, execute `node site/check.mjs --live`.
+- Se o domínio divergir, interrompa a divulgação, verifique o deployment e valide os vídeos e a versão do download antes de promover uma cópia anterior. Uma reversão pode incluir binários antigos. Não publique a partir de arquivos de build, cópias privadas ou diretórios temporários.
 
-## Publicação manual
+## Incidente de dezembro de 2026
 
-A Vercel recebe apenas o diretório público. Uma alteração no GitHub não atualiza automaticamente o site.
-
-1. Com a CLI da Vercel autenticada, entre em `site/public`.
-2. Execute `vercel link --project veeduplex --scope thiago-azevedos-projects` no primeiro uso e confira o projeto.
-3. Execute `vercel deploy` para prévia. Verifique a navegação, os idiomas, a edição e restauração de perfis, as capturas e as perguntas frequentes.
-4. Após aprovação, execute `vercel deploy --prod` nessa mesma pasta e confira o domínio HTTPS. Em caso de regressão, restaure o deployment anterior em Deployments na Vercel.
-
-## Validação de 15/12/2026
-
-Chrome em produção, HTTPS 200. Sem transbordamento horizontal nas larguras 320, 390, 860, 1024 e 1440 px em português, inglês e espanhol. Interações testadas em 320, 390 e 1440 px nos três idiomas. Nenhum erro de console ou resposta HTTP 4xx/5xx observado. O teste abrange a página e sua simulação. Não valida a instalação do aplicativo.
-
-## Project support
-
-The website, About dialog, three repository guides and GitHub funding button point to the maintainer's public GitHub Sponsors profile. Contributions are optional. No payment information is collected in VeeDuplex. Prices and frequency are managed on GitHub. Review the Store policy before submitting an MSIX. Never commit payout credentials or tax documents.
+O site de 18/12 continha 29 arquivos no envio à Vercel. As publicações de 19/12 e 20/12 partiram de uma cópia incompleta com 16 arquivos. Os testes de download não detectaram a falta das mídias. A restauração partiu dos 29 arquivos conferidos com a Vercel e manteve o verificador e os downloads da 0.2.7 Beta. O controle de versão e o teste obrigatório agora incluem os vídeos e suas capas. A CLI direta e o painel da Vercel ainda permitem publicações fora desse fluxo.

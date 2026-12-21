@@ -8,7 +8,15 @@
 <meta name="description" content="Use até quatro perfis do ChatGPT no Windows 11 com uma instalação do aplicativo oficial. Experimente a demonstração do VeeDuplex, um projeto independente da Veelix.">
 <meta property="og:title" content="VeeDuplex Beta — Um ChatGPT. Vários perfis.">
 <meta property="og:description" content="Organize suas contas em janelas separadas no Windows 11. Explore a demonstração interativa.">
-<meta property="og:image" content="https://veeduplex.veelix.com.br/vale.webp">
+<meta property="og:image" content="https://veeduplex.veelix.com.br/share.jpg">
+<meta property="og:url" content="https://veeduplex.veelix.com.br/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VeeDuplex — Até quatro perfis do ChatGPT no Windows 11">
+<meta name="twitter:description" content="Use suas contas lado a lado com uma única instalação. Gratuito e de código aberto.">
+<meta name="twitter:image" content="https://veeduplex.veelix.com.br/share.jpg">
+<meta name="twitter:image:alt" content="VeeDuplex. Um ChatGPT. Vários perfis. Disponível para Windows.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://veeduplex.veelix.com.br/">
 <link rel="icon" href="icon.png">
@@ -16,6 +24,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="release.js" defer></script>
 <script src="app.js" defer></script>
+<script defer src="analytics.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -33,9 +42,23 @@
 <p data-t="lead">Abra até quatro janelas do ChatGPT no Windows com uma única instalação. Alterne entre suas contas sem precisar sair de nenhuma delas.</p>
 <div class="actions"><button class="primary" id="start"><i data-i="play"></i><span data-t="demo">Experimentar demo</span></button><a class="more" href="#como"><span data-t="how">Como funciona</span><i data-i="down"></i></a></div>
 <div id="preview-status" hidden></div>
-<div class="meta"><i data-i="windows"></i>Windows 11 x64 <span>·</span> <span data-t="mit">Licença MIT</span> <span>·</span> <span data-t="free">Gratuito</span></div>
+<div class="meta"><i data-i="windows"></i>Windows 11 x64 <span>·</span> <a href="https://github.com/thiagoazevedo86/veeduplex" class="source">GitHub ↗</a> <span>·</span> <span data-t="mit">Licença MIT</span> <span>·</span> <span data-t="free">Gratuito</span></div>
 </div>
-<div class="stage" id="demo">
+<figure class="film">
+<button id="watch" aria-labelledby="filmTitle"><img src="poster.webp" width="1120" height="630" alt=""><span aria-hidden="true">▶</span></button>
+<video hidden controls playsinline preload="none" width="1920" height="1080" aria-labelledby="filmTitle"></video>
+<figcaption><span id="filmTitle"></span><span id="filmMeta"></span></figcaption>
+</figure>
+</div></section>
+<section class="wrap section showcase">
+<small>Windows 11</small>
+<h2 id="multi"></h2>
+<a href="profiles.png" id="expand"><img alt="" src="profiles.png" width="1920" height="1080" loading="lazy"><span></span></a>
+<dialog id="zoom" aria-labelledby="multi"><form method="dialog"><button></button></form><img src="profiles.png" loading="lazy" alt=""></dialog>
+</section>
+<section class="wrap practice">
+<div><small data-t="demo"></small><h2 data-t="profiles"></h2><p id="practiceInfo"></p></div>
+<div class="stage" id="demo" tabindex="-1">
 <div class="window">
 <div class="titlebar"><img src="icon.png" width="22" height="22" alt="">VeeDuplex <span class="controls" aria-hidden="true"><i data-i="minus"></i><i data-i="square"></i><i data-i="close"></i></span></div>
 <div class="inside"><div class="panelHead"><strong data-t="profiles">Seus perfis</strong><button id="reset"><i data-i="refresh"></i><span data-t="reset">Reiniciar</span></button></div>
@@ -59,6 +82,34 @@
 <a class="more" id="star" href="https://github.com/thiagoazevedo86/veeduplex" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#home"><img loading="lazy" src="icon.png" alt="" width="30" height="30">VeeDuplex</a><a id="supportLink" href="#support">Apoiar</a><p data-t="legal">Projeto independente, sem afiliação ou endosso da OpenAI.</p><a class="made" href="https://veelix.com.br/" target="_blank" rel="noopener"><span data-t="made">Criado pela</span> <strong>Veelix</strong> ↗</a></div></footer>
+<footer>
+<div class="wrap foot-grid">
+ <div class="foot-brand">
+  <a class="brand" href="#home"><img loading="lazy" src="icon.png" alt="" width="36" height="36">VeeDuplex</a>
+  <p data-t="legal">Projeto independente, sem afiliação ou endosso da OpenAI.</p>
+ </div>
+ <div class="foot-links">
+  <strong id="projectTitle">Projeto</strong>
+  <a href="https://github.com/thiagoazevedo86/veeduplex">GitHub ↗</a>
+  <a href="#faq" data-t="faq">Perguntas frequentes</a>
+  <a class="creator-x" href="https://x.com/thiagoazevedo" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zM17.61 20.644h2.039L6.486 3.24H4.298z"/></svg>@thiagoazevedo</a>
+  <a id="supportLink" href="#support">Apoiar</a>
+ </div>
+ <div class="foot-links">
+  <strong id="privacyTitle">Privacidade</strong>
+  <a class="policy" href="privacidade">Política de privacidade</a>
+  <button id="preferences" type="button"></button>
+  <a href="mailto:contato@veelix.com.br" id="contact">Contato</a>
+ </div>
+</div>
+<div class="wrap foot-base">
+ <span>© 2026 VeeDuplex <span aria-hidden="true"> · </span> <a href="https://github.com/thiagoazevedo86/veeduplex/blob/main/LICENSE" data-t="mit">Licença MIT</a></span>
+ <a class="made" href="https://veelix.com.br/" target="_blank" rel="noopener"><span data-t="made">Criado pela</span> <strong>Veelix</strong> ↗</a>
+</div>
+</footer>
+<aside id="metrics" aria-labelledby="metricsText" hidden>
+<p id="metricsText"></p><a class="policy" href="privacidade">Política de privacidade</a>
+<div><button id="decline"></button><button id="accept"></button></div>
+</aside>
 <dialog id="editor"><form id="edit"><div class="panelHead"><strong data-t="edit">Editar perfil</strong><button type="button" id="close" aria-label="Fechar"><i data-i="close"></i></button></div><label for="name" data-t="name">Nome do perfil</label><input id="name" maxlength="24" required pattern=".*\S.*" autocomplete="off"><button class="primary" data-t="save">Salvar na demo</button></form></dialog>
 </body></html>

@@ -4,3 +4,11 @@
 *.yml text eol=lf
 *.png binary
 *.ico binary
+*.mp4 binary
+*.webp binary
+*.woff2 binary
+*.jpg binary
+site/public/*.js text eol=lf
+site/public/*.css text eol=lf
+site/public/*.html text eol=lf
+site/public/*.txt text eol=lf
