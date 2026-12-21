@@ -25,6 +25,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify the complete multilingual website
+        run: node site/check.mjs
       - name: Build, test and verify unsigned Windows packages
         run: .\scripts\Verify.ps1
       - name: Prepare preview notes without publishing

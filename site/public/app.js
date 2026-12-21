@@ -287,9 +287,9 @@ function activate(i,start=false){
 }
 function support(id){
  const [demo,link,title,description,give,star]=[
-  ['0.2.7 Beta · até 4 perfis','Apoiar','Apoie o VeeDuplex','Apoie o desenvolvimento e os testes do VeeDuplex com uma contribuição avulsa ou mensal. O apoio é opcional e todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
-  ['0.2.7 Beta · up to 4 profiles','Support','Support VeeDuplex','Help develop and test VeeDuplex with a one-time or monthly contribution. Support is optional and every feature stays free.','Support via GitHub Sponsors','Star on GitHub'],
-  ['0.2.7 Beta · hasta 4 perfiles','Apoyar','Apoya VeeDuplex','Apoya el desarrollo y las pruebas de VeeDuplex con una aportación única o mensual. El apoyo es opcional y todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
+  [releaseVersion+' Beta · até 4 perfis','Apoiar','Apoie o VeeDuplex','Doações avulsas ou mensais podem ajudar a pagar um certificado de assinatura de código, além de financiar o desenvolvimento e os testes. O apoio é opcional. Todos os recursos continuam gratuitos.','Apoiar pelo GitHub Sponsors','Dar uma estrela no GitHub'],
+  [releaseVersion+' Beta · up to 4 profiles','Support','Support VeeDuplex','One-time or monthly donations can help pay for a code signing certificate, development and testing. Support is optional. Every feature remains free.','Support via GitHub Sponsors','Star on GitHub'],
+  [releaseVersion+' Beta · hasta 4 perfiles','Apoyar','Apoya VeeDuplex','Las donaciones puntuales o mensuales pueden ayudar a pagar un certificado de firma de código, el desarrollo y las pruebas. El apoyo es opcional. Todas las funciones siguen siendo gratuitas.','Apoyar con GitHub Sponsors','Dar una estrella en GitHub']
  ][id]
  $('#demoVersion').textContent=demo
  $('#supportLink').textContent=link
@@ -317,12 +317,48 @@ function translate(){
    else if(i<6)$('#tools').insertAdjacentHTML('beforeend','<div class="tool"><i>'+icon(symbol)+'</i><div><h3>'+heading+'</h3><p>'+body+'</p></div></div>')
    else $('#questions').insertAdjacentHTML('beforeend','<details><summary>'+heading+'</summary><p>'+body+'</p></details>')
  })
+ const suffix=lang.value==='pt'?'':'-'+lang.value
+ const video=$('.film video')
+ const source='launch'+suffix+'.mp4'
+ if(video.getAttribute('src')!==source){
+  video.pause()
+  video.hidden=true
+  $('#watch').hidden=false
+  video.lang=document.documentElement.lang
+  video.poster='poster'+suffix+'.webp'
+  $('#watch img').src=video.poster
+  $('#filmMeta').textContent=['PT-BR · 0:33','EN · 0:32','ES · 0:31'][id]
+  video.src=source
+ }
+ const [film,multi,expand,practice]=[
+  ['Veja o VeeDuplex em ação','Quatro perfis lado a lado','Ampliar captura','Experimente abrir uma janela ou renomear um perfil. A simulação usa dados fictícios e não acessa suas contas.'],
+  ['See VeeDuplex in action','Four profiles side by side','Enlarge screenshot','Try opening a window or renaming a profile. This simulation uses sample data and never accesses your accounts.'],
+  ['VeeDuplex en acción','Cuatro perfiles en paralelo','Ampliar captura','Prueba a abrir una ventana o cambiar el nombre de un perfil. La simulación usa datos ficticios y no accede a tus cuentas.']
+ ][id]
+ $('#filmTitle').textContent=film
+ $('#multi').textContent=multi
+ $('#practiceInfo').textContent=practice
+ $('#expand span').textContent=expand+' ⤢'
+ $('#zoom button').textContent=t.close+' ×'
+ $('#zoom img').alt=multi+' · Windows 11'
  presentRelease(id)
  render()
 }
 lang.onchange=()=>{let u=new URL(location.href);u.searchParams.set('lang',lang.value);history.replaceState(null,'',u);translate()}
 $('#reset').onclick=()=>{names=[];states=[0,1,2,2];render()}
-$('#start').onclick=()=>{states=[0,1,2,2];activate(1,true);$('#demo').scrollIntoView({block:'nearest'})}
+$('#watch').onclick=()=>{
+ const video=$('.film video')
+ $('#watch').hidden=true
+ video.hidden=false
+ video.focus({preventScroll:true})
+ video.play().catch(()=>{ /* Native controls remain available if autoplay is restricted. */ })
+}
+$('#expand').onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ $('#zoom').showModal()
+}
+$('#start').onclick=()=>{states=[0,1,2,2];activate(1,true);$('#demo').focus({preventScroll:true});$('#demo').scrollIntoView({block:'center'})}
 $('#edit').onsubmit=e=>{e.preventDefault();let n=$('#name').value.trim();if(!n)return;names[editing]=n;$('#editor').close();render(t.updated);$('#rows').children[editing].querySelector('button').focus({preventScroll:true})}
 $('#close').onclick=()=>$('#editor').close()
 function menu(open){$('#nav').classList.toggle('open',open);$('.burger').setAttribute('aria-expanded',String(open))}
